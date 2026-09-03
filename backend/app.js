@@ -43,8 +43,10 @@ const corsOptions = {
     // Allow any localhost port for local development
     if (/^https?:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
     if (ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
-    // Deny unknown origins
-    callback(new Error('Origin not allowed by CORS'));
+    // Allow any Vercel app dynamically
+    if (origin.endsWith('.vercel.app')) return callback(null, true);
+    // Deny unknown origins gracefully instead of throwing 500 error
+    callback(null, false);
   },
   credentials: true,
   optionsSuccessStatus: 200,
