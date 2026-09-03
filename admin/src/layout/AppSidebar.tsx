@@ -550,26 +550,33 @@ const AppSidebar: React.FC = () => {
         className={`py-8 flex ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
           }`}
       >
-        <Link to="/" className="flex items-end ">
+        <Link to="/" className="flex items-center">
           {isExpanded || isHovered || isMobileOpen ? (
             <>
               <img
-                className="dark:hidden h-11"
+                className="dark:hidden h-10 w-auto object-contain"
                 src="/images/logo/divyam_dark.jpeg"
                 alt="Logo"
               />
               <img
-                className="hidden dark:block h-11"
+                className="hidden dark:block h-10 w-auto object-contain"
                 src="/images/logo/divyam_dark.jpeg"
                 alt="Logo"
               />
             </>
           ) : (
-            <img
-              className="dark:hidden h-11"
-              src="/images/logo/divyam_dark.jpeg"
-              alt="Logo"
-            />
+            <>
+              <img
+                className="dark:hidden h-8 w-8 object-contain"
+                src="/images/logo/divyam_dark.jpeg"
+                alt="Logo"
+              />
+              <img
+                className="hidden dark:block h-8 w-8 object-contain"
+                src="/images/logo/divyam_dark.jpeg"
+                alt="Logo"
+              />
+            </>
           )}
         </Link>
       </div>

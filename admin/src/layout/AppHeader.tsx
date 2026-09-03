@@ -85,12 +85,12 @@ const AppHeader: React.FC = () => {
 
           <Link to="/" className="lg:hidden">
             <img
-              className="dark:hidden"
+              className="dark:hidden h-10 w-auto object-contain"
               src="./images/logo/divyam_dark.jpeg"
               alt="Logo"
             />
             <img
-              className="hidden dark:block"
+              className="hidden dark:block h-10 w-auto object-contain"
               src="./images/logo/divyam_dark.jpeg"
               alt="Logo"
             />

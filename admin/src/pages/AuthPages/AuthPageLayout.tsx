@@ -19,7 +19,7 @@ export default function AuthLayout({
             <div className="flex flex-col items-center max-w-xs">
               <Link to="/" className="block mb-4">
                 <img
-                  className="h-24"
+                  className="h-24 w-auto object-contain"
                   src="/images/logo/divyam_dark.jpeg"
                   alt="Logo"
                 />
