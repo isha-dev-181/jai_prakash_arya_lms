@@ -12,6 +12,7 @@ import UserService from "../service/userService.js";
 import { getUserLeaderboard } from "../service/leaderboardService.js"; // <-- Add this import
 import { Token } from "../utils/index.js"; // contains generateToken, setTokensCookies, etc.
 import { initRedis } from "../config/redisClient.js";
+import bcrypt from "bcryptjs";
 import emailService from "../utils/emailService.js";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
@@ -2560,7 +2561,7 @@ export const checkDeviceApprovalStatus = async (req, res) => {
 // Update user role (Admin only)
 export const updateUserRole = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.params.userId || req.params.id;
     const { role } = req.body;
 
     if (!userId) {
@@ -2572,16 +2573,17 @@ export const updateUserRole = async (req, res) => {
       });
     }
 
-    if (!role || !['admin', 'instructor', 'student'].includes(role)) {
+    const validRoles = ['super_admin', 'admin', 'instructor', 'student', 'news_editor'];
+    if (!role || !validRoles.includes(role)) {
       return res.status(400).json({
         success: false,
-        message: 'Valid role is required (admin, instructor, or student)',
+        message: `Valid role is required (${validRoles.join(', ')})`,
         data: {},
         err: { message: 'Invalid role' },
       });
     }
 
-    const user = await userService.getUserById(userId);
+    const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({
         success: false,
@@ -2591,16 +2593,13 @@ export const updateUserRole = async (req, res) => {
       });
     }
 
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { role },
-      { new: true }
-    ).select('-password');
+    user.role = role;
+    await user.save();
 
     return res.status(200).json({
       success: true,
-      message: 'User role updated successfully',
-      data: { user: updatedUser },
+      message: `User role successfully changed to ${role}`,
+      data: { user },
       err: {},
     });
   } catch (error) {
@@ -2613,6 +2612,280 @@ export const updateUserRole = async (req, res) => {
     });
   }
 };
+
+// Admin: Get all users with filters, search, pagination, and role counts
+export const getAllUsersForAdmin = async (req, res) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+    const search = req.query.search?.trim() || '';
+    const role = req.query.role?.trim();
+    const status = req.query.status?.trim();
+
+    const query = {};
+
+    if (search) {
+      const searchRegex = new RegExp(search, 'i');
+      query.$or = [
+        { fullName: searchRegex },
+        { email: searchRegex },
+        { phone: searchRegex },
+      ];
+    }
+
+    if (role && role !== 'all') {
+      query.role = role;
+    }
+
+    if (status && status !== 'all') {
+      query.status = status;
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [users, total, stats] = await Promise.all([
+      User.find(query)
+        .select('-password -otp -passwordResetToken -passwordResetExpiry')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      User.countDocuments(query),
+      User.aggregate([
+        {
+          $group: {
+            _id: null,
+            totalUsers: { $sum: 1 },
+            superAdmins: { $sum: { $cond: [{ $eq: ['$role', 'super_admin'] }, 1, 0] } },
+            admins: { $sum: { $cond: [{ $eq: ['$role', 'admin'] }, 1, 0] } },
+            instructors: { $sum: { $cond: [{ $eq: ['$role', 'instructor'] }, 1, 0] } },
+            students: { $sum: { $cond: [{ $eq: ['$role', 'student'] }, 1, 0] } },
+            newsEditors: { $sum: { $cond: [{ $eq: ['$role', 'news_editor'] }, 1, 0] } },
+            activeUsers: { $sum: { $cond: [{ $eq: ['$status', 'active'] }, 1, 0] } },
+            bannedUsers: { $sum: { $cond: [{ $eq: ['$isBanned', true] }, 1, 0] } },
+          },
+        },
+      ]),
+    ]);
+
+    const statsData = stats[0] || {
+      totalUsers: 0,
+      superAdmins: 0,
+      admins: 0,
+      instructors: 0,
+      students: 0,
+      newsEditors: 0,
+      activeUsers: 0,
+      bannedUsers: 0,
+    };
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        users,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit) || 1,
+        },
+        stats: statsData,
+      },
+    });
+  } catch (error) {
+    console.error('❌ Get All Users For Admin Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve users',
+      err: error.message,
+    });
+  }
+};
+
+// Admin: Create new user with custom role
+export const adminCreateNewUser = async (req, res) => {
+  try {
+    const { fullName, email, password, role, phone, status, is_verify } = req.body;
+
+    if (!fullName || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Full name, email, and password are required',
+      });
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid email address',
+      });
+    }
+
+    const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'A user with this email already exists',
+      });
+    }
+
+    const validRoles = ['super_admin', 'admin', 'instructor', 'student', 'news_editor'];
+    const assignedRole = role && validRoles.includes(role) ? role : 'student';
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    const newUser = await User.create({
+      fullName: fullName.trim(),
+      email: email.toLowerCase().trim(),
+      password: hashedPassword,
+      role: assignedRole,
+      phone: phone?.trim() || '',
+      status: status || 'active',
+      is_verify: is_verify !== undefined ? is_verify : true,
+      emailVerified: is_verify !== undefined ? is_verify : true,
+    });
+
+    const sanitizedUser = newUser.toObject();
+    delete sanitizedUser.password;
+
+    return res.status(201).json({
+      success: true,
+      message: `User created successfully with role ${assignedRole}`,
+      data: { user: sanitizedUser },
+    });
+  } catch (error) {
+    console.error('❌ Admin Create User Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to create user',
+    });
+  }
+};
+
+// Admin: Update user details
+export const adminUpdateUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { fullName, email, phone, role, status, is_verify, isBanned, skipDeviceApproval, password } = req.body;
+
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    if (email && email.toLowerCase().trim() !== user.email) {
+      const emailExists = await User.findOne({
+        email: email.toLowerCase().trim(),
+        _id: { $ne: id },
+      });
+      if (emailExists) {
+        return res.status(400).json({
+          success: false,
+          message: 'Email is already in use by another user',
+        });
+      }
+      user.email = email.toLowerCase().trim();
+    }
+
+    if (fullName) user.fullName = fullName.trim();
+    if (phone !== undefined) user.phone = phone.trim();
+    if (status) user.status = status;
+    if (isBanned !== undefined) user.isBanned = isBanned;
+    if (is_verify !== undefined) {
+      user.is_verify = is_verify;
+      user.emailVerified = is_verify;
+    }
+    if (skipDeviceApproval !== undefined) user.skipDeviceApproval = skipDeviceApproval;
+
+    const validRoles = ['super_admin', 'admin', 'instructor', 'student', 'news_editor'];
+    if (role && validRoles.includes(role)) {
+      user.role = role;
+    }
+
+    if (password && password.trim().length >= 6) {
+      const salt = await bcrypt.genSalt(10);
+      user.password = await bcrypt.hash(password.trim(), salt);
+    }
+
+    await user.save();
+
+    const sanitized = user.toObject();
+    delete sanitized.password;
+
+    return res.status(200).json({
+      success: true,
+      message: 'User updated successfully',
+      data: { user: sanitized },
+    });
+  } catch (error) {
+    console.error('❌ Admin Update User Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to update user',
+    });
+  }
+};
+
+// Admin: Toggle user status (active / inactive)
+export const toggleUserStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    user.status = user.status === 'active' ? 'inactive' : 'active';
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: `User status changed to ${user.status}`,
+      data: { user: { _id: user._id, status: user.status } },
+    });
+  } catch (error) {
+    console.error('❌ Toggle User Status Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to toggle user status',
+    });
+  }
+};
+
+// Admin: Delete user
+export const deleteUserByAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    await User.findByIdAndDelete(id);
+
+    return res.status(200).json({
+      success: true,
+      message: 'User deleted permanently',
+    });
+  } catch (error) {
+    console.error('❌ Admin Delete User Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to delete user',
+    });
+  }
+};
+
 
 
 

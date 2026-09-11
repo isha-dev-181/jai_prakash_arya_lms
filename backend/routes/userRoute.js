@@ -2,7 +2,8 @@ import express from 'express';
 import {
   signup, updateProfile, login, getUserById, blockUser, changeUserPassword, forgotPassword, resetPassword, getMyProfile, deleteDocument, getUserDashboard, deleteUser, getOverviewDashboard, deleteEducation, createUserByAdmin, logoutAllSessions, updateFcmToken, sendTestNotification, banOrShadowBanUser, unbanUser,   listDeviceApprovalRequests,
   manageDeviceRequest, checkDeviceApprovalStatus, requestDeviceApproval,
-  searchUsers, sendOtpviaemail, verifyOtpviaemail, googleLogin, updateUserRole
+  searchUsers, sendOtpviaemail, verifyOtpviaemail, googleLogin, updateUserRole,
+  getAllUsersForAdmin, adminCreateNewUser, adminUpdateUser, toggleUserStatus, deleteUserByAdmin
 } from '../controllers/userController.js';
 import { getStudentWebProfile } from '../controllers/studentWebController.js';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
@@ -108,6 +109,43 @@ userRouter.put(
   passport.authenticate("jwt", { session: false }),
   isAdmin,
   updateUserRole
+);
+
+// Admin User & Role Management Routes
+userRouter.get(
+  '/admin/all-users',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  isAdmin,
+  getAllUsersForAdmin
+);
+userRouter.post(
+  '/admin/create-user-account',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  isAdmin,
+  adminCreateNewUser
+);
+userRouter.put(
+  '/admin/update-user/:id',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  isAdmin,
+  adminUpdateUser
+);
+userRouter.put(
+  '/admin/toggle-status/:id',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  isAdmin,
+  toggleUserStatus
+);
+userRouter.delete(
+  '/admin/delete-user/:id',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  isAdmin,
+  deleteUserByAdmin
 );
 
 userRouter.get(

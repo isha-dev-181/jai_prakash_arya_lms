@@ -19,7 +19,7 @@ import {
 } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
 import SidebarWidget from "./SidebarWidget";
-import { Files, Tag, UserCircle2Icon, Bell, MessageCircle, Bot } from "lucide-react";
+import { Files, Tag, UserCircle2Icon, Bell, MessageCircle, Bot, Users } from "lucide-react";
 
 type NavSubItem = {
   name: string;
@@ -77,6 +77,16 @@ const navItems: NavItem[] = [
     icon: <UserCircleIcon />,
     name: "Jobs",
     path: "/jobs",
+  },
+  {
+    icon: <PageIcon />,
+    name: "Leads",
+    path: "/leads",
+  },
+  {
+    icon: <Users className="w-5 h-5" />,
+    name: "Users & Roles",
+    path: "/users",
   },
   {
     icon: <PageIcon />,

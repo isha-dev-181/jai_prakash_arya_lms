@@ -28,18 +28,18 @@ export const login = createAsyncThunk<
   AuthResponse,
   LoginCredentials,
   { rejectValue: string }
->("auth/login", async (credentials, { rejectWithValue }) => {
+>('auth/login', async (credentials, { rejectWithValue }) => {
   try {
     const response = await axiosInstance.post<ApiResponse<AuthResponse>>(
-      `${API_BASE_URL}/login`,
+      '/login',
       {
         email: credentials.email,
         password: credentials.password,
-        platform: "web",
+        platform: 'web',
       },
       {
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
       }
     );

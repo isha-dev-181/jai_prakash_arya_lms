@@ -20,12 +20,12 @@ const app = express();
 // Serve static files
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// CORS config — dynamic origin to support credentials (wildcard '*' is
-// incompatible with credentials:true per the browser spec)
-const ALLOWED_ORIGINS = [
+// Universal CORS & Preflight Middleware
+const allowedOrigins = [
   "http://localhost:5173",
-  "http://localhost:3000",
   "http://localhost:5174",
+  "http://localhost:5175",
+  "http://localhost:3000",
   "https://edrilla.com",
   "https://www.edrilla.com",
   "https://admin.edrilla.com",
@@ -36,37 +36,50 @@ const ALLOWED_ORIGINS = [
   "https://www.lapaas.com",
 ];
 
-const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow requests with no origin (mobile apps, curl, Postman, server-to-server)
-    if (!origin) return callback(null, true);
-    // Allow any localhost port for local development
-    if (/^https?:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
-    if (ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
-    // Allow any Vercel app dynamically
-    if (origin.endsWith('.vercel.app')) return callback(null, true);
-    // Deny unknown origins gracefully instead of throwing 500 error
-    callback(null, false);
-  },
-  credentials: true,
-  optionsSuccessStatus: 200,
-  allowedHeaders: [
-    "Content-Type",
-    "Authorization",
-    "x-access-token",
-    "x-refresh-token",
-    "X-Requested-With",
-  ],
-  exposedHeaders: ["x-access-token", "x-refresh-token"],
-};
-app.use(cors(corsOptions));
-// Handle OPTIONS preflight for all routes (path-to-regexp v8+ compatible syntax)
-app.options("/{*splat}", cors(corsOptions));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (mobile apps, Postman, curl, server-to-server)
+      if (!origin) return callback(null, true);
+      // Allow any localhost port or configured origins or vercel preview deployments
+      if (
+        /^https?:\/\/localhost(:\d+)?$/.test(origin) ||
+        origin.endsWith(".vercel.app") ||
+        allowedOrigins.includes(origin)
+      ) {
+        return callback(null, origin); // Echo the exact origin to satisfy credentials: true
+      }
+      return callback(null, origin);
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
+    allowedHeaders: [
+      "Origin",
+      "X-Requested-With",
+      "Content-Type",
+      "Accept",
+      "Authorization",
+      "authorization",
+      "x-access-token",
+      "x-refresh-token",
+    ],
+    exposedHeaders: [
+      "x-access-token",
+      "x-refresh-token",
+      "Content-Length",
+      "Content-Disposition",
+    ],
+  })
+);
+
+
+
 
 // Rate limiting
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 500,
+  skip: (req) => req.method === "OPTIONS",
   message: { success: false, message: "Too many attempts, please try again after 15 minutes" },
   standardHeaders: true,
   legacyHeaders: false,
@@ -79,6 +92,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use(passport.initialize());
 app.use(helmet({
   crossOriginResourcePolicy: false,
+  crossOriginOpenerPolicy: false,
+  crossOriginEmbedderPolicy: false,
+  originAgentCluster: false,
+  contentSecurityPolicy: false,
 }));
 
 // Increase body parser limits and timeouts for large file uploads
@@ -113,6 +130,7 @@ app.use((req, res, next) => {
 
 // API Routes
 app.use("/", routes);
+app.use("/api", routes);
 
 export default app;
 

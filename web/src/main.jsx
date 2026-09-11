@@ -31,7 +31,7 @@ import './index.css'
 import App from './App.jsx'
 import { connectSocket } from './redux/slices/chat'
 
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '1234567890-dummygoogleclientid.apps.googleusercontent.com';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

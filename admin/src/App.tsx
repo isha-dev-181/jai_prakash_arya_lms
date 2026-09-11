@@ -73,6 +73,8 @@ import ChatPage from "./pages/Chat/ChatPage";
 import AITool from "./pages/AITool/AITool";
 import SecurityIncidents from "./pages/Security/Incidents";
 import ZoomMeetings from "./pages/LiveClasses/ZoomMeetings";
+import LeadPipeline from "./pages/Leads/LeadPipeline";
+import PublicLeadForm from "./pages/Leads/PublicLeadForm";
 import { AdminTrackerProvider } from "./components/AdminActivityTracker";
 
 // Lazy load pages
@@ -96,6 +98,7 @@ const CategoryList = lazy(() => import("./pages/CategoryList"));
 const AppLayout = lazy(() => import("./layout/AppLayout"));
 const Home = lazy(() => import("./pages/Dashboard/Home"));
 const AddReporter = lazy(() => import("./pages/Reporters/AddReporter"));
+const UserManagement = lazy(() => import("./pages/Users/UserManagement"));
 const CreateCertificateTemplate = lazy(
   () => import("./pages/Certification/CreateCertificateTemplate")
 );
@@ -110,6 +113,9 @@ export default function App() {
         <ScrollToTop />
         <Suspense fallback={<div className="text-center mt-20">Loading...</div>}>
           <Routes>
+            {/* Public Standalone Lead Form Route */}
+            <Route path="/form/:formId" element={<PublicLeadForm />} />
+
             {/* Public Routes - Only accessible when NOT authenticated */}
             <Route
               path="/signin"
@@ -122,6 +128,8 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
                 <Route index path="/" element={<Home />} />
+                <Route path="/leads" element={<LeadPipeline />} />
+                <Route path="/users" element={<UserManagement />} />
                 <Route path="/profile" element={<UserProfiles />} />
                 <Route path="/calendar" element={<Calendar />} />
                 <Route path="/add-category" element={<AddCategory />} />

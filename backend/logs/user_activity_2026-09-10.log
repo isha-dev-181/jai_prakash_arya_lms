@@ -1,0 +1,9 @@
+{"timestamp":"2026-09-10T13:11:00.662Z","event":"page_view","page":"/login","userId":"guest","meta":{"title":"Divyam Fincap Services"},"serverReceivedAt":"2026-09-10T13:11:00.942Z","ip":"::1"}
+{"timestamp":"2026-09-10T13:11:00.683Z","event":"page_view","page":"/login","userId":"guest","meta":{"title":"Divyam Fincap Services"},"serverReceivedAt":"2026-09-10T13:11:03.362Z","ip":"::1"}
+{"timestamp":"2026-09-10T13:11:07.265Z","event":"page_view","page":"/login","userId":"guest","meta":{"title":"Divyam Fincap Services"},"serverReceivedAt":"2026-09-10T13:11:07.278Z","ip":"::1"}
+{"timestamp":"2026-09-10T13:11:07.273Z","event":"page_view","page":"/login","userId":"guest","meta":{"title":"Divyam Fincap Services"},"serverReceivedAt":"2026-09-10T13:11:12.289Z","ip":"::1"}
+{"timestamp":"2026-09-10T13:11:28.921Z","event":"click","page":"/login","userId":"guest","meta":{"element":"button","text":"SIGN IN","class":"signin-btn ","name":"SIGN IN"},"serverReceivedAt":"2026-09-10T13:11:30.687Z","ip":"::1"}
+{"timestamp":"2026-09-10T13:11:30.733Z","event":"page_view","page":"/dashboard","userId":"6aa2a945e1527811230bceb9","meta":{"title":"Divyam Fincap Services"},"serverReceivedAt":"2026-09-10T13:11:35.747Z","ip":"::1"}
+{"event":"test","serverReceivedAt":"2026-09-10T13:11:54.821Z","ip":"::1"}
+{"timestamp":"2026-09-10T16:11:29.427Z","event":"page_view","page":"/","userId":"guest","meta":{"title":"Divyam Fincap Services"},"serverReceivedAt":"2026-09-10T16:12:51.084Z","ip":"::1"}
+{"timestamp":"2026-09-10T16:12:52.894Z","event":"page_view","page":"/login","userId":"guest","meta":{"title":"Divyam Fincap Services"},"serverReceivedAt":"2026-09-10T16:12:57.922Z","ip":"::1"}

@@ -1,7 +1,19 @@
 import axios, { AxiosInstance, AxiosResponse, AxiosError } from 'axios';
 
-// API base URL
-const API_BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.edrilla.com/';
+// API base URL - falls back to current host port 5000 if not set or accessing via local network IP
+const getBaseUrl = () => {
+  if (import.meta.env.VITE_BASE_URL) {
+    const envUrl = import.meta.env.VITE_BASE_URL;
+    // If env is localhost but browser is accessed via IP, dynamically adjust
+    if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && envUrl.includes('localhost')) {
+      return envUrl.replace('localhost', window.location.hostname);
+    }
+    return envUrl;
+  }
+  return typeof window !== 'undefined' ? `http://${window.location.hostname}:5000` : 'http://localhost:5000';
+};
+
+const API_BASE_URL = getBaseUrl();
 
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
