@@ -1,57 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, ShieldAlert, Shield, Award, Newspaper, GraduationCap, Check } from 'lucide-react';
 import Button from '../../components/ui/button/Button';
-import { UserItem, UserRole } from '../../services/userService';
+import { UserItem } from '../../services/userService';
+import { roleService, RoleItem } from '../../services/roleService';
 
 interface ChangeRoleModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (userId: string, newRole: UserRole) => Promise<void>;
+  onSave: (userId: string, newRole: string) => Promise<void>;
   user: UserItem | null;
 }
-
-const ROLES: { id: UserRole; name: string; description: string; icon: any; color: string; badgeBg: string }[] = [
-  {
-    id: 'super_admin',
-    name: 'Super Admin',
-    description: 'Master administrative privileges with access to all settings and records.',
-    icon: ShieldAlert,
-    color: 'text-purple-600 dark:text-purple-400',
-    badgeBg: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
-  },
-  {
-    id: 'admin',
-    name: 'Admin',
-    description: 'System management access for courses, users, analytics, and operational tasks.',
-    icon: Shield,
-    color: 'text-brand-500',
-    badgeBg: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
-  },
-  {
-    id: 'instructor',
-    name: 'Instructor',
-    description: 'Course creation, lesson editing, assignment reviews, and student engagement.',
-    icon: Award,
-    color: 'text-emerald-600 dark:text-emerald-400',
-    badgeBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-  },
-  {
-    id: 'news_editor',
-    name: 'News Editor',
-    description: 'Editorial control over articles, news announcements, and content publication.',
-    icon: Newspaper,
-    color: 'text-amber-600 dark:text-amber-400',
-    badgeBg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-  },
-  {
-    id: 'student',
-    name: 'Student',
-    description: 'Standard learner account with access to course enrollments and quizzes.',
-    icon: GraduationCap,
-    color: 'text-blue-600 dark:text-blue-400',
-    badgeBg: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-  },
-];
 
 export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
   isOpen,
@@ -59,11 +17,22 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
   onSave,
   user,
 }) => {
-  const [selectedRole, setSelectedRole] = useState<UserRole>(user?.role || 'student');
+  const [selectedRole, setSelectedRole] = useState<string>(user?.role || 'admin');
+  const [dynamicRoles, setDynamicRoles] = useState<RoleItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    if (isOpen) {
+      roleService.getRoles().then((res) => {
+        if (res.success && res.data) {
+          setDynamicRoles(res.data);
+        }
+      }).catch(console.error);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
     if (user) {
       setSelectedRole(user.role);
     }
@@ -122,38 +91,37 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
             </div>
           )}
 
-          {ROLES.map((r) => {
-            const isSelected = selectedRole === r.id;
-            const Icon = r.icon;
+          {dynamicRoles.map((r) => {
+            const isSelected = selectedRole === r.key || selectedRole === r.name;
             return (
               <button
-                key={r.id}
+                key={r._id}
                 type="button"
-                onClick={() => setSelectedRole(r.id)}
+                onClick={() => setSelectedRole(r.key)}
                 className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3 ${
                   isSelected
-                    ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-500/10 ring-2 ring-brand-500/20'
+                    ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-500/10 ring-2 ring-indigo-500/20'
                     : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800/50'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <div className={`p-2 rounded-lg bg-gray-100 dark:bg-gray-800 ${r.color}`}>
-                    <Icon className="w-4 h-4" />
+                  <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                    <Shield className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="text-sm font-bold text-gray-900 dark:text-white">{r.name}</span>
-                      {user.role === r.id && (
+                      {(user.role === r.key || user.role === r.name) && (
                         <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
                           Current Role
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{r.description}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{r.description || 'Custom permission role'}</p>
                   </div>
                 </div>
                 {isSelected && (
-                  <div className="w-5 h-5 rounded-full bg-brand-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
                     <Check className="w-3 h-3" />
                   </div>
                 )}

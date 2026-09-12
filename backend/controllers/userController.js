@@ -332,6 +332,7 @@ export const getMyProfile = async (req, res) => {
           email: user.email,
           fullName: user.fullName,
           is_verify: user.is_verify,
+          role: user.role,
           roles: user.roles,
           profilePicture: user.profilePicture,
           enrolledCourses: user.enrolledCourses,
@@ -1766,14 +1767,12 @@ export const getOverviewDashboard = async (req, res) => {
   try {
     //console.log("📊 Fetching overview dashboard data");
 
-    // Allow admin, instructor, and student roles (temporary for development)
-    const allowedRoles = ['admin', 'super_admin', 'instructor', 'student'];
     const userRole = req.user.role || (req.user.roles && req.user.roles[0]);
 
-    if (!allowedRoles.includes(userRole) && !req.user.roles?.some(r => allowedRoles.includes(r))) {
+    if (!userRole) {
       return res.status(403).json({
         success: false,
-        message: "Access denied. Admin, Instructor, or Student privileges required.",
+        message: "Access denied. Valid user role required.",
         data: {},
         err: { message: "Unauthorized access" },
       });
@@ -2573,11 +2572,10 @@ export const updateUserRole = async (req, res) => {
       });
     }
 
-    const validRoles = ['super_admin', 'admin', 'instructor', 'student', 'news_editor'];
-    if (!role || !validRoles.includes(role)) {
+    if (!role || typeof role !== 'string' || !role.trim()) {
       return res.status(400).json({
         success: false,
-        message: `Valid role is required (${validRoles.join(', ')})`,
+        message: 'A valid role is required',
         data: {},
         err: { message: 'Invalid role' },
       });
@@ -2729,8 +2727,7 @@ export const adminCreateNewUser = async (req, res) => {
       });
     }
 
-    const validRoles = ['super_admin', 'admin', 'instructor', 'student', 'news_editor'];
-    const assignedRole = role && validRoles.includes(role) ? role : 'student';
+    const assignedRole = role && typeof role === 'string' && role.trim() ? role.trim() : 'admin';
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
@@ -2801,9 +2798,8 @@ export const adminUpdateUser = async (req, res) => {
     }
     if (skipDeviceApproval !== undefined) user.skipDeviceApproval = skipDeviceApproval;
 
-    const validRoles = ['super_admin', 'admin', 'instructor', 'student', 'news_editor'];
-    if (role && validRoles.includes(role)) {
-      user.role = role;
+    if (role && typeof role === 'string' && role.trim()) {
+      user.role = role.trim();
     }
 
     if (password && password.trim().length >= 6) {

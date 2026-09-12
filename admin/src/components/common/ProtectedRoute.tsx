@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Navigate, Outlet, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { ShieldAlert, ArrowLeft } from "lucide-react";
 import {
     selectIsAuthenticated,
     selectCurrentUser,
@@ -10,13 +11,53 @@ import {
     setCredentials,
 } from "../../store/slices/authslice";
 import type { AppDispatch } from "../../store";
+import { roleService } from "../../services/roleService";
 
-// Roles that are allowed into this admin panel
-const ALLOWED_ROLES = ["admin", "ADMIN", "super_admin", "SUPER_ADMIN", "moderator", "MODERATOR", "news_editor"];
+// Helper to check if role is allowed in Admin panel (any role except 'student')
+const isAllowedRole = (role?: string | null): boolean => {
+    if (!role) return false;
+    const r = String(role).trim().toLowerCase();
+    return r !== "student";
+};
+
+// Map URL paths to permission keys
+const getPermKeyForPath = (pathname: string): string | null => {
+    const p = pathname.toLowerCase();
+    if (p === "/" || p === "") return "dashboard";
+    if (p.startsWith("/banner")) return "banner";
+    if (p.startsWith("/courses") || p.startsWith("/bundles")) return "courses";
+    if (p.startsWith("/categories") || p.startsWith("/add-category")) return "categories";
+    if (p.startsWith("/events") || p.startsWith("/event")) return "events";
+    if (p.startsWith("/jobs")) return "jobs";
+    if (p.startsWith("/leads") || p.startsWith("/form-elements")) return "leads";
+    if (p.startsWith("/users") || p.startsWith("/roles")) return "users";
+    if (p.startsWith("/news")) return "news";
+    if (p.startsWith("/forum")) return "forum";
+    if (p.startsWith("/students")) return "students";
+    if (p.startsWith("/reporters")) return "reporters";
+    if (p.startsWith("/assignments")) return "assignments";
+    if (p.startsWith("/queries")) return "queries";
+    if (p.startsWith("/requests") || p.startsWith("/support-tickets")) return "requests";
+    if (p.startsWith("/chat")) return "chat";
+    if (p.startsWith("/coupons")) return "coupons";
+    if (p.startsWith("/device-approvals")) return "device_approvals";
+    if (p.startsWith("/testimonials")) return "testimonials";
+    if (p.startsWith("/ai-tool")) return "ai_tool";
+    if (p.startsWith("/leaderboard")) return "leaderboard";
+    if (p.startsWith("/security")) return "security";
+    if (p.startsWith("/sales")) return "sales_analytics";
+    if (p.startsWith("/send-notification") || p.startsWith("/notification-history")) return "notifications";
+    if (p.startsWith("/certificates")) return "certifications";
+    if (p.startsWith("/live-classes")) return "live_classes";
+    if (p.startsWith("/filters")) return "filters";
+    if (p.startsWith("/quiz")) return "quizzes";
+    return null;
+};
 
 const ProtectedRoute = () => {
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const isAuthenticated = useSelector(selectIsAuthenticated);
     const currentUser = useSelector(selectCurrentUser);
@@ -24,6 +65,8 @@ const ProtectedRoute = () => {
 
     // Track whether we've completed the server-side verification
     const [serverVerified, setServerVerified] = useState(false);
+    const [rolePermissions, setRolePermissions] = useState<Record<string, { read: boolean }> | null>(null);
+    const [permissionsLoaded, setPermissionsLoaded] = useState(false);
 
     useEffect(() => {
         const verify = async () => {
@@ -31,38 +74,29 @@ const ProtectedRoute = () => {
                 localStorage.getItem("accessToken") || localStorage.getItem("token");
 
             if (!token) {
-                // No token at all — clear anything stale and redirect
                 dispatch(clearCredentials());
                 setServerVerified(true);
+                setPermissionsLoaded(true);
                 return;
             }
 
             const isCookieSession = token === "cookie-session";
-
-            // Always hit the server to get the REAL user & role.
-            // This prevents anyone from faking their role in localStorage/Redux.
             const result = await dispatch(checkAuthStatus());
 
             if (checkAuthStatus.fulfilled.match(result)) {
-                // /me may not return `role` — fall back to localStorage (set at login)
                 const serverRole =
                     result.payload?.user?.role || localStorage.getItem("role");
-                if (!serverRole || !ALLOWED_ROLES.includes(String(serverRole).trim())) {
-                    // Authenticated on the server, but role is NOT allowed in this panel
+                if (!isAllowedRole(serverRole)) {
                     dispatch(clearCredentials());
                     navigate("/signin", { replace: true });
+                } else {
+                    await fetchUserRolePermissions(serverRole);
                 }
             } else {
-                // Server rejected the token.
-                // For cookie-based sessions: /me may legitimately fail if the endpoint
-                // doesn't support cookie auth. Fall back to the stored user+role instead
-                // of immediately logging the user out right after login.
                 if (isCookieSession) {
                     const savedUser = localStorage.getItem("user");
                     const savedRole = localStorage.getItem("role");
-                    if (savedUser && savedRole && ALLOWED_ROLES.includes(savedRole.trim())) {
-                        // /me failed but the login just completed and stored valid credentials.
-                        // Restore Redux state so the render-level isAuthenticated guard passes.
+                    if (savedUser && savedRole && isAllowedRole(savedRole)) {
                         try {
                             const parsedUser = JSON.parse(savedUser);
                             dispatch(
@@ -71,6 +105,7 @@ const ProtectedRoute = () => {
                                     token: "cookie-session",
                                 })
                             );
+                            await fetchUserRolePermissions(savedRole);
                         } catch {
                             dispatch(clearCredentials());
                             navigate("/signin", { replace: true });
@@ -80,7 +115,6 @@ const ProtectedRoute = () => {
                         navigate("/signin", { replace: true });
                     }
                 } else {
-                    // JWT-based session with a real token that was rejected by the server
                     dispatch(clearCredentials());
                     navigate("/signin", { replace: true });
                 }
@@ -90,9 +124,31 @@ const ProtectedRoute = () => {
         };
 
         verify();
-        // Run once per mount (each route navigation mounts ProtectedRoute)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const fetchUserRolePermissions = async (role: string) => {
+        const r = String(role).trim().toLowerCase();
+        if (r === "admin" || r === "super_admin") {
+            setRolePermissions(null); // Full access
+            setPermissionsLoaded(true);
+            return;
+        }
+        try {
+            const res = await roleService.getRoles();
+            if (res.success && res.data) {
+                const found = res.data.find(
+                    (item) => item.key === r || item.name.toLowerCase() === r
+                );
+                if (found && found.permissions) {
+                    setRolePermissions(found.permissions);
+                }
+            }
+        } catch (e) {
+            console.error("Failed to fetch role permissions in ProtectedRoute:", e);
+        } finally {
+            setPermissionsLoaded(true);
+        }
+    };
 
     useEffect(() => {
         const handleUnauthorized = () => {
@@ -104,11 +160,7 @@ const ProtectedRoute = () => {
         return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
     }, [dispatch, navigate]);
 
-    // --- Render logic ---
-
-    // Still waiting for server response — show a neutral loading state
-    // (never render panel content before verification completes)
-    if (!serverVerified || authStatus === "loading") {
+    if (!serverVerified || authStatus === "loading" || !permissionsLoaded) {
         return (
             <div
                 style={{
@@ -134,15 +186,52 @@ const ProtectedRoute = () => {
         );
     }
 
-    // Not authenticated → redirect
     if (!isAuthenticated) {
         return <Navigate to="/signin" replace />;
     }
 
-    // Role check: prefer Redux state, fall back to localStorage set at login time
-    const serverRole = currentUser?.role || localStorage.getItem("role");
-    if (!serverRole || !ALLOWED_ROLES.includes(String(serverRole).trim())) {
+    const serverRole = (currentUser?.role || localStorage.getItem("role") || "").trim().toLowerCase();
+    if (!isAllowedRole(serverRole)) {
         return <Navigate to="/signin" replace />;
+    }
+
+    // Check path permissions for custom non-admin roles
+    if (serverRole !== "admin" && serverRole !== "super_admin" && rolePermissions) {
+        const permKey = getPermKeyForPath(location.pathname);
+        if (permKey) {
+            const perm = rolePermissions[permKey];
+            if (perm && perm.read === false) {
+                return (
+                    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-6">
+                        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-8 max-w-md w-full text-center shadow-xl space-y-5">
+                            <div className="w-16 h-16 bg-rose-100 dark:bg-rose-950/50 rounded-full flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
+                                <ShieldAlert className="w-8 h-8" />
+                            </div>
+                            <div className="space-y-2">
+                                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                                    Access Denied
+                                </h2>
+                                <p className="text-sm text-gray-600 dark:text-gray-300">
+                                    You do not have permission to access the{" "}
+                                    <span className="font-semibold text-gray-900 dark:text-white capitalize">
+                                        {permKey.replace(/_/g, " ")}
+                                    </span>{" "}
+                                    module. Please contact an Administrator to update your permissions.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => navigate("/")}
+                                className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20"
+                            >
+                                <ArrowLeft className="w-4 h-4" />
+                                Return to Dashboard
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+        }
     }
 
     return <Outlet />;

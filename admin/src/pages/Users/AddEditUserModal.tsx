@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { X, User as UserIcon, Mail, Phone, Lock, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import Button from '../../components/ui/button/Button';
 import Input from '../../components/form/input/InputField';
-import { UserItem, CreateUserData, UpdateUserData, UserRole, UserStatus } from '../../services/userService';
+import { UserItem, CreateUserData, UpdateUserData, UserStatus } from '../../services/userService';
+import { roleService, RoleItem } from '../../services/roleService';
 
 interface AddEditUserModalProps {
   isOpen: boolean;
@@ -10,14 +11,6 @@ interface AddEditUserModalProps {
   onSave: (data: CreateUserData | UpdateUserData) => Promise<void>;
   user?: UserItem | null;
 }
-
-const ROLES: { id: UserRole; name: string; description: string; badgeClass: string }[] = [
-  { id: 'super_admin', name: 'Super Admin', description: 'Full system access & destructive privileges', badgeClass: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300' },
-  { id: 'admin', name: 'Admin', description: 'Access to management panels and LMS operations', badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' },
-  { id: 'instructor', name: 'Instructor', description: 'Can create courses, manage lessons & grading', badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' },
-  { id: 'news_editor', name: 'News Editor', description: 'Manages articles, news posts & publications', badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
-  { id: 'student', name: 'Student', description: 'Enrolled learner in courses & community', badgeClass: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' },
-];
 
 export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
   isOpen,
@@ -29,20 +22,34 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('student');
+  const [role, setRole] = useState<string>('admin');
   const [status, setStatus] = useState<UserStatus>('active');
   const [isVerify, setIsVerify] = useState<boolean>(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dynamicRoles, setDynamicRoles] = useState<RoleItem[]>([]);
 
   const isEditing = Boolean(user?._id);
+
+  useEffect(() => {
+    if (isOpen) {
+      roleService.getRoles().then((res) => {
+        if (res.success && res.data) {
+          setDynamicRoles(res.data);
+          if (!user && res.data.length > 0) {
+            setRole(res.data[0].key);
+          }
+        }
+      }).catch(console.error);
+    }
+  }, [isOpen, user]);
 
   useEffect(() => {
     if (user) {
       setFullName(user.fullName || '');
       setEmail(user.email || '');
       setPhone(user.phone || '');
-      setRole(user.role || 'student');
+      setRole(user.role || 'admin');
       setStatus(user.status || 'active');
       setIsVerify(user.is_verify ?? true);
       setPassword('');
@@ -51,7 +58,7 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
       setEmail('');
       setPhone('');
       setPassword('');
-      setRole('student');
+      setRole('admin');
       setStatus('active');
       setIsVerify(true);
     }
@@ -219,13 +226,13 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
               Assign System Role <span className="text-rose-500">*</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {ROLES.map((r) => {
-                const isSelected = role === r.id;
+              {dynamicRoles.map((r) => {
+                const isSelected = role === r.key || role === r.name;
                 return (
                   <button
-                    key={r.id}
+                    key={r._id}
                     type="button"
-                    onClick={() => setRole(r.id)}
+                    onClick={() => setRole(r.key)}
                     className={`text-left p-3 rounded-xl border transition-all flex flex-col justify-between ${
                       isSelected
                         ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-500/10 ring-1 ring-brand-500'
@@ -234,11 +241,11 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-bold text-gray-900 dark:text-white">{r.name}</span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${r.badgeClass}`}>
-                        {r.id}
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+                        {r.key}
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-1">{r.description}</p>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-1">{r.description || 'Custom permission role'}</p>
                   </button>
                 );
               })}

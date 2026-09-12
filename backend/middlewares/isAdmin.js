@@ -7,7 +7,7 @@ const ADMIN_ROLES = ['admin', 'super_admin', 'instructor'];
 export const hasAdminRole = (user) => {
   if (!user) return false;
   const roles = Array.isArray(user.roles) ? user.roles : [user.role || user.roles];
-  return roles.some((r) => ADMIN_ROLES.includes(r));
+  return roles.some((r) => r && String(r).trim().toLowerCase() !== 'student');
 };
 
 export const isAdmin = (req, res, next) => {

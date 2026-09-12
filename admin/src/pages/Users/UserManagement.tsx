@@ -23,6 +23,7 @@ import {
   Eye,
   SlidersHorizontal,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Button from '../../components/ui/button/Button';
 import {
@@ -33,6 +34,7 @@ import {
   CreateUserData,
   UpdateUserData,
 } from '../../services/userService';
+import { roleService, RoleItem } from '../../services/roleService';
 import { AddEditUserModal } from './AddEditUserModal';
 import { ChangeRoleModal } from './ChangeRoleModal';
 
@@ -47,6 +49,7 @@ const ROLE_TABS: { id: string; label: string; role?: UserRole }[] = [
 
 export const UserManagement: React.FC = () => {
   const [users, setUsers] = useState<UserItem[]>([]);
+  const [dynamicRoles, setDynamicRoles] = useState<RoleItem[]>([]);
   const [stats, setStats] = useState<UserStats>({
     totalUsers: 0,
     superAdmins: 0,
@@ -77,6 +80,22 @@ export const UserManagement: React.FC = () => {
 
   const [deleteConfirmUser, setDeleteConfirmUser] = useState<UserItem | null>(null);
   const [actionDropdownId, setActionDropdownId] = useState<string | null>(null);
+
+  // Fetch Dynamic Roles
+  const fetchDynamicRoles = useCallback(async () => {
+    try {
+      const res = await roleService.getRoles();
+      if (res.success && res.data) {
+        setDynamicRoles(res.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch dynamic roles:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDynamicRoles();
+  }, [fetchDynamicRoles]);
 
   // Fetch Users
   const fetchUsers = useCallback(async () => {
@@ -199,42 +218,51 @@ export const UserManagement: React.FC = () => {
     }
   };
 
-  const getRoleBadge = (role: UserRole) => {
-    switch (role) {
+  const getRoleBadge = (roleKey: string) => {
+    const found = dynamicRoles.find((r) => r.key === roleKey || r.name.toLowerCase() === roleKey?.toLowerCase());
+    const label = found ? found.name : roleKey ? roleKey.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : 'Student';
+
+    switch (roleKey) {
       case 'super_admin':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
             <ShieldAlert className="w-3.5 h-3.5" />
-            Super Admin
+            {label}
           </span>
         );
       case 'admin':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
             <Shield className="w-3.5 h-3.5" />
-            Admin
+            {label}
           </span>
         );
       case 'instructor':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
             <Award className="w-3.5 h-3.5" />
-            Instructor
+            {label}
           </span>
         );
       case 'news_editor':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
             <Newspaper className="w-3.5 h-3.5" />
-            News Editor
+            {label}
           </span>
         );
       case 'student':
-      default:
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
             <GraduationCap className="w-3.5 h-3.5" />
-            Student
+            {label}
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+            <Shield className="w-3.5 h-3.5" />
+            {label}
           </span>
         );
     }
@@ -257,6 +285,13 @@ export const UserManagement: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          <Link
+            to="/roles"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 font-semibold text-xs transition"
+          >
+            <Shield className="w-4 h-4" />
+            Roles & Permissions
+          </Link>
           <Button
             type="button"
             variant="outline"
@@ -351,7 +386,10 @@ export const UserManagement: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2">
         {/* Role Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full scrollbar-none">
-          {ROLE_TABS.map((tab) => {
+          {[
+            { id: 'all', label: 'All Users' },
+            ...dynamicRoles.map((r) => ({ id: r.key, label: r.name })),
+          ].map((tab) => {
             const isActive = selectedTab === tab.id;
             return (
               <button

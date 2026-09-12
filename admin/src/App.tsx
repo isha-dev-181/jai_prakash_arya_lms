@@ -99,6 +99,11 @@ const AppLayout = lazy(() => import("./layout/AppLayout"));
 const Home = lazy(() => import("./pages/Dashboard/Home"));
 const AddReporter = lazy(() => import("./pages/Reporters/AddReporter"));
 const UserManagement = lazy(() => import("./pages/Users/UserManagement"));
+const RolesPermissionsPage = lazy(() =>
+  import("./pages/Users/RolesPermissionsPage").then((m) => ({
+    default: m.RolesPermissionsPage,
+  }))
+);
 const CreateCertificateTemplate = lazy(
   () => import("./pages/Certification/CreateCertificateTemplate")
 );
@@ -130,6 +135,7 @@ export default function App() {
                 <Route index path="/" element={<Home />} />
                 <Route path="/leads" element={<LeadPipeline />} />
                 <Route path="/users" element={<UserManagement />} />
+                <Route path="/roles" element={<RolesPermissionsPage />} />
                 <Route path="/profile" element={<UserProfiles />} />
                 <Route path="/calendar" element={<Calendar />} />
                 <Route path="/add-category" element={<AddCategory />} />

@@ -21,6 +21,8 @@ import { useSidebar } from "../context/SidebarContext";
 import SidebarWidget from "./SidebarWidget";
 import { Files, Tag, UserCircle2Icon, Bell, MessageCircle, Bot, Users } from "lucide-react";
 
+import { roleService } from "../services/roleService";
+
 type NavSubItem = {
   name: string;
   path: string;
@@ -34,6 +36,7 @@ type NavItem = {
   icon: React.ReactNode;
   path?: string;
   subItems?: NavSubItem[];
+  permKey?: string;
 };
 
 const navItems: NavItem[] = [
@@ -41,201 +44,179 @@ const navItems: NavItem[] = [
     icon: <GridIcon />,
     name: "Dashboard",
     path: "/",
+    permKey: "dashboard",
   },
 
   {
     icon: <ListIcon />,
     name: "Courses",
-    path: "/courses/all/courses"    // subItems: [
-    //   { name: "Add Course", path: "/courses/add" },
-    //   { name: "Courses List", path: "/courses/all/courses" },
-    // ],
+    path: "/courses/all/courses",
+    permKey: "courses",
   },
 
-  // {
-  //   icon: <BoxCubeIcon />,
-  //   name: "Course Bundle",
-  //   path: "/bundles/all",
-  // },
   {
     icon: <BoxCubeIcon />,
     name: "Categories",
     path: "/categories",
-
+    permKey: "categories",
   },
   {
     icon: <PageIcon />,
     name: "Banner",
     path: "/banner",
+    permKey: "banner",
   },
   {
     icon: <CalenderIcon />,
     name: "Events",
     path: "/events",
+    permKey: "events",
   },
   {
     icon: <UserCircleIcon />,
     name: "Jobs",
     path: "/jobs",
+    permKey: "jobs",
   },
   {
     icon: <PageIcon />,
     name: "Leads",
     path: "/leads",
+    permKey: "leads",
   },
   {
     icon: <Users className="w-5 h-5" />,
     name: "Users & Roles",
-    path: "/users",
+    permKey: "users",
+    subItems: [
+      { name: "User Accounts", path: "/users" },
+      { name: "Roles & Permissions", path: "/roles" },
+    ],
   },
   {
     icon: <PageIcon />,
     name: "News",
     path: "/news",
+    permKey: "news",
   },
 
   {
     icon: <PageIcon />,
     name: "Forums",
     path: "/forum",
+    permKey: "forum",
   },
   {
     icon: <UserCircleIcon />,
     name: "Students",
     path: "/students/all",
-
+    permKey: "students",
   },
   {
     icon: <UserCircleIcon />,
     name: "Add Reporter",
     path: "/reporters/add",
+    permKey: "reporters",
   },
   {
     icon: <TableIcon />,
     name: "Assignment Submissions",
-    path: "/assignments/submissions"
+    path: "/assignments/submissions",
+    permKey: "assignments",
   },
   {
     icon: <UserCircle2Icon />,
     name: "Student Queries",
-    path: "/queries/all"
+    path: "/queries/all",
+    permKey: "queries",
   },
   {
     icon: <TableIcon />,
     name: "Support Requests",
-    path: "/requests"
+    path: "/requests",
+    permKey: "requests",
   },
   {
     icon: <MessageCircle />,
     name: "Chat",
-    path: "/chat"
+    path: "/chat",
+    permKey: "chat",
   },
   {
     icon: <Tag />,
     name: "Coupons",
-    path: "/coupons/all"
+    path: "/coupons/all",
+    permKey: "coupons",
   },
   {
     icon: <TableIcon />,
     name: "Device Approvals",
-    path: "/device-approvals"
+    path: "/device-approvals",
+    permKey: "device_approvals",
   },
   {
     icon: <MessageCircle />,
     name: "Testimonials",
-    path: "/testimonials"
+    path: "/testimonials",
+    permKey: "testimonials",
   },
   {
     icon: <Bot />,
     name: "AI Tool",
-    path: "/ai-tool"
+    path: "/ai-tool",
+    permKey: "ai_tool",
   },
   {
     icon: <PieChartIcon />,
     name: "Leaderboard Settings",
-    path: "/leaderboard-setting"
+    path: "/leaderboard-setting",
+    permKey: "leaderboard",
   },
-  // {
-  //   icon: <TaskIcon />,
-  //   name: "Personality Test",
-  //   path: "/personality-test"
-  // },
   {
     icon: <PageIcon />,
     name: "Security",
+    permKey: "security",
     subItems: [
       { name: "Incidents", path: "/security/incidents" },
     ],
   },
-  // {
-  //   icon: <Files />,
-  //   name: "Analytics",
-  //   subItems: [
-  //     { name: "Dashboard", path: "/files/all" },
-  //     { name: "Video  Logs", path: "/files/sessions" },
-  //     { name: "Performance", path: "/files/projects" },
-  //   ],
-  // },
-
-
-
-
-  //sales analytics
   {
     icon: <TableIcon />,
     name: "Sales Analytics",
+    permKey: "sales_analytics",
     subItems: [
       { name: "User", path: "/sales/user" },
       { name: "Course", path: "/sales/course" },
       { name: "Bundle", path: "/sales/bundle" },
     ],
-  }
-  ,
-
+  },
   {
     icon: <Bell />,
     name: "Notifications",
+    permKey: "notifications",
     subItems: [
       { name: "Send Notifications", path: "/send-notification" },
       { name: "Notification History", path: "/notification-history" },
     ],
   },
-
-
-
   {
     icon: <PieChartIcon />,
     name: "Certifications",
+    permKey: "certifications",
     subItems: [
       {
         name: "All Templates",
         path: "/certificates-template/all",
       },
       { name: "Add Template", path: "/certificates-template/add" },
-      // {
-      //   name: "Certificates",
-      //   path: "/certificates",
-      //   subItems: [
-      //     { name: "Quiz Certificates", path: "/certificates/quiz" },
-      //     { name: "Completion Certificates", path: "/certificates/completion" },
-      //     { name: "Certificate Templates", path: "/certificates/templates" },
-      //     { name: "Create New Template", path: "/certificates/templates/new" },
-      //   ],
-      // },
-      // { name: "Gradebook", path: "/grades/gradebook" },
-      // { name: "Reports", path: "/grades/reports" },
     ],
   },
   {
     icon: <VideoIcon />,
     name: "Live Classes",
     path: "/live-classes",
+    permKey: "live_classes",
   },
-  // {
-  //   icon: <CalenderIcon />,
-  //   name: "Calendar",
-  //   path: "/calendar",
-  // },
 ];
 
 const othersItems: NavItem[] = [
@@ -272,6 +253,32 @@ const AppSidebar: React.FC = () => {
       return null;
     }
   });
+
+  const [rolePermissions, setRolePermissions] = useState<Record<string, { read: boolean }> | null>(null);
+
+  useEffect(() => {
+    const fetchRolePermissions = async () => {
+      if (!userRole || userRole === "admin" || userRole === "super_admin") {
+        setRolePermissions(null);
+        return;
+      }
+      try {
+        const res = await roleService.getRoles();
+        if (res.success && res.data) {
+          const found = res.data.find(
+            (r) => r.key === userRole || r.name.toLowerCase() === userRole.toLowerCase()
+          );
+          if (found && found.permissions) {
+            setRolePermissions(found.permissions);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load role permissions for sidebar:", err);
+      }
+    };
+
+    fetchRolePermissions();
+  }, [userRole]);
 
   const [openSubmenu, setOpenSubmenu] = useState<string[]>([]);
   const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
@@ -537,10 +544,17 @@ const AppSidebar: React.FC = () => {
     </ul>
   );
 
-  const filteredNavItems =
-    userRole === "news_editor"
-      ? navItems.filter((nav) => nav.name === "News")
-      : navItems;
+  const filteredNavItems = navItems.filter((nav) => {
+    if (!userRole || userRole === "admin" || userRole === "super_admin") {
+      return true;
+    }
+    if (!rolePermissions) {
+      return true;
+    }
+    if (!nav.permKey) return true;
+    const perm = rolePermissions[nav.permKey];
+    return Boolean(perm?.read);
+  });
 
   return (
     <aside

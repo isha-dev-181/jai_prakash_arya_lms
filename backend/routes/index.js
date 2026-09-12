@@ -69,6 +69,7 @@ import zoomRouter from "./zoomRoutes.js"; // Zoom router
 import adminActivityLogRouter from "./adminActivityLogRoutes.js";
 import activityLogRouter from "./activityLogRoutes.js";
 import leadRouter from "./leadRoutes.js";
+import roleRouter from "./roleRoutes.js";
 import { Route } from "express";
 
 router.get("/", (req, res) => {
@@ -141,6 +142,7 @@ router.use("/zoom", zoomRouter); // Zoom routes
 router.use("/admin-activity-logs", adminActivityLogRouter);
 router.use("/activity-logs", activityLogRouter);
 router.use("/", leadRouter);
+router.use("/roles", roleRouter);
 
 // Image upload route for EditorJS (requires authentication)
 const handleMulterError = (err, req, res, next) => {
