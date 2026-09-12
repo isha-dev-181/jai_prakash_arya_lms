@@ -36,13 +36,13 @@ const EasyMoneySection = () => {
         })
       }
 
-      reveal('.em-title',   { opacity: 0, y: 60, filter: 'blur(16px)' }, { duration: 1.5, ease: 'power4.out', stagger: 0.12 })
-      reveal('.em-video',   { opacity: 0, y: 50, scale: 0.96 },          { duration: 1.6, ease: 'power3.out' })
-      reveal('.em-desc',    { opacity: 0, y: 30 },                        { duration: 1.1, ease: 'power3.out' })
-      reveal('.em-sub',     { opacity: 0, y: 40 },                        { duration: 1.1, ease: 'power3.out' })
-      reveal('.em-problem', { opacity: 0, x: -24, scale: 0.95 },          { duration: 0.7, ease: 'power3.out', stagger: 0.08 })
-      reveal('.em-outcome', { opacity: 0, x: 24, scale: 0.95 },           { duration: 0.7, ease: 'power3.out', stagger: 0.08 })
-      reveal('.em-cta',     { opacity: 0, y: 30 },                        { duration: 1.2, ease: 'power3.out' })
+      reveal('.em-title', { opacity: 0, y: 60, filter: 'blur(16px)' }, { duration: 1.5, ease: 'power4.out', stagger: 0.12 })
+      reveal('.em-video', { opacity: 0, y: 50, scale: 0.96 }, { duration: 1.6, ease: 'power3.out' })
+      reveal('.em-desc', { opacity: 0, y: 30 }, { duration: 1.1, ease: 'power3.out' })
+      reveal('.em-sub', { opacity: 0, y: 40 }, { duration: 1.1, ease: 'power3.out' })
+      reveal('.em-problem', { opacity: 0, x: -24, scale: 0.95 }, { duration: 0.7, ease: 'power3.out', stagger: 0.08 })
+      reveal('.em-outcome', { opacity: 0, x: 24, scale: 0.95 }, { duration: 0.7, ease: 'power3.out', stagger: 0.08 })
+      reveal('.em-cta', { opacity: 0, y: 30 }, { duration: 1.2, ease: 'power3.out' })
 
     }, ref)
     return () => ctx.revert()
@@ -67,7 +67,7 @@ const EasyMoneySection = () => {
       {/* ══ VIDEO ══ */}
       <div className="em-video relative group mb-16">
         {/* Corner brackets */}
-        {['top-0 left-0 border-t-2 border-l-2','top-0 right-0 border-t-2 border-r-2','bottom-0 left-0 border-b-2 border-l-2','bottom-0 right-0 border-b-2 border-r-2'].map((pos, i) => (
+        {['top-0 left-0 border-t-2 border-l-2', 'top-0 right-0 border-t-2 border-r-2', 'bottom-0 left-0 border-b-2 border-l-2', 'bottom-0 right-0 border-b-2 border-r-2'].map((pos, i) => (
           <div key={i} className={`absolute ${pos} border-accent z-30 w-8 h-8 opacity-0 group-hover:opacity-100 transition-all duration-500`} style={{ transitionDelay: `${i * 60}ms` }} />
         ))}
         {/* Top HUD */}
@@ -83,7 +83,7 @@ const EasyMoneySection = () => {
           <span className="font-Montserrat text-[8px] text-description/80 tracking-widest italic">Agency Framework / Lapaas</span>
           <div className="flex items-center gap-2">
             <div className="w-1 h-1 bg-accent rounded-full" />
-            <span className="font-Montserrat text-[8px] text-accent tracking-[0.4em] uppercase">Sahil Khanna</span>
+            <span className="font-Montserrat text-[8px] text-accent tracking-[0.4em] uppercase">Arpit Kabra</span>
           </div>
         </div>
         {/* Scanline */}
@@ -101,7 +101,7 @@ const EasyMoneySection = () => {
 
       {/* ══ DESCRIPTION ══ */}
       <p className="em-desc font-Montserrat text-sm text-description leading-[2.1] tracking-wide text-center max-w-3xl mx-auto mb-24">
-        Learn the exact formula Sahil Khanna perfected over 14 years of running a 150+ person agency. Now, with just three team members, he is successfully running a 7-figure business. It's the perfect formula to easily generate $2,000+ per month and achieve your financial goals.
+        Learn the exact formula <span className="text-accent">Arpit Kabra</span> perfected over 14 years of running a 150+ person agency. Now, with just three team members, he is successfully running a 7-figure business. It's the perfect formula to easily generate $2,000+ per month and achieve your financial goals.
       </p>
 
       {/* ═══ MORE THAN A COURSE ═══ */}
@@ -124,7 +124,7 @@ const EasyMoneySection = () => {
           {problems.map((p, i) => (
             <div key={i} className="em-problem group flex items-center gap-5 px-6 py-5 bg-red-500/[0.06] border-l-2 border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.05)] transition-all duration-500">
               <div className="w-8 h-8 rounded-full border border-red-500/60 flex items-center justify-center shrink-0 bg-red-500/20 shadow-[0_0_15px_rgba(239,68,68,0.4)]">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="4"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="4"><path d="M18 6L6 18M6 6l12 12" /></svg>
               </div>
               <span className="font-Montserrat text-sm text-red-500 font-normal tracking-wide uppercase italic">{p}</span>
             </div>
@@ -141,7 +141,7 @@ const EasyMoneySection = () => {
           {outcomes.map((o, i) => (
             <div key={i} className="em-outcome group flex items-start gap-5 px-6 py-5 bg-accent/[0.05] border-l-2 border-accent shadow-[0_0_30px_rgba(139, 92, 246,0.08)] transition-all duration-500">
               <div className="w-8 h-8 rounded-full border border-accent/60 flex items-center justify-center shrink-0 bg-accent/20 shadow-[0_0_15px_rgba(139, 92, 246,0.5)]">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="4"><path d="M20 6L9 17l-5-5"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="4"><path d="M20 6L9 17l-5-5" /></svg>
               </div>
               <span className="font-Montserrat text-sm text-accent font-normal tracking-wide leading-relaxed uppercase">{o}</span>
             </div>
@@ -155,13 +155,13 @@ const EasyMoneySection = () => {
           Stand Out from Your <span className="text-accent underline-lime">Competitors</span>
         </h3>
         <div className="flex items-center justify-center gap-8">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="1.5" className="opacity-30 hidden md:block"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="1.5" className="opacity-30 hidden md:block"><path d="M5 12h14m-7-7 7 7-7 7" /></svg>
           <button className="group relative bg-accent px-16 py-8 overflow-hidden transition-all duration-500 hover:scale-[1.03] active:scale-95 flex flex-col items-center gap-2">
             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
             <span className="relative z-10 font-Montserrat text-dark text-sm font-black tracking-[0.4em] uppercase">YES, I WANT TO BE CEO OF MY LIFE</span>
             <span className="relative z-10 font-Montserrat text-dark/50 text-[9px] tracking-[0.2em] italic">(with Expert Guidance)</span>
           </button>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="1.5" className="opacity-30 hidden md:block rotate-180"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="1.5" className="opacity-30 hidden md:block rotate-180"><path d="M5 12h14m-7-7 7 7-7 7" /></svg>
         </div>
       </div>
 

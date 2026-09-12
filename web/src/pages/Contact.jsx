@@ -285,11 +285,11 @@ const Contact = () => {
                                             For general inquiries, course-related questions, or technical assistance:
                                         </p>
                                         <div className="pt-2">
-                                            <a 
-                                                href="mailto:support@edrilla.com" 
+                                            <a
+                                                href="mailto:info@divyamfin.com"
                                                 className="font-jetbrains text-lg font-bold text-slate-900 hover:text-amber-600 transition-colors"
                                             >
-                                                support@edrilla.com
+                                                info@divyamfin.com
                                             </a>
                                         </div>
                                         <p className="font-jetbrains text-[9px] text-slate-500 uppercase tracking-wider">
@@ -301,9 +301,9 @@ const Contact = () => {
                                     <div className="space-y-2 pt-4 border-t border-slate-100">
                                         <h3 className="font-newsreader text-xl italic text-amber-800 font-bold">{t('officeAddress')}</h3>
                                         <div className="font-jetbrains text-sm text-slate-800 leading-relaxed">
-                                            <p className="font-bold text-slate-900">Lapaas Digital Private Limited</p>
-                                            <p className="text-slate-600">Sec 11, Rohini</p>
-                                            <p className="text-slate-600">New Delhi, India</p>
+                                            <p className="font-bold text-slate-900">OFFICE</p>
+                                            <p className="text-slate-600">6th Floor, 612, Vakratunda Corporate Park, Off Aarey Road, Near Udipi Vihar Hotel,</p>
+                                            <p className="text-slate-600">Goregaon East, Mumbai- 400063, Maharashtra</p>
                                         </div>
                                     </div>
 
@@ -318,7 +318,7 @@ const Contact = () => {
                             </div>
 
                             {/* Social Grid */}
-                            <div className="pt-8 mt-8 border-t border-slate-100">
+                            {/* <div className="pt-8 mt-8 border-t border-slate-100">
                                 <h3 className="font-newsreader text-xl italic text-amber-800 font-bold mb-3">{t('socialMedia')}</h3>
                                 <div className="flex flex-col gap-2">
                                     <div className="font-jetbrains text-xs text-slate-600">
@@ -328,10 +328,10 @@ const Contact = () => {
                                         Instagram – <a href="https://www.instagram.com/sahilkhannaofficial" target="_blank" rel="noopener noreferrer" className="text-amber-800 font-bold hover:underline transition-all">@sahilkhannaofficial</a>
                                     </div>
                                     <div className="font-jetbrains text-xs text-slate-600">
-                                        LinkedIn – <a href="https://www.linkedin.com/in/sahil-khanna-lapaas" target="_blank" rel="noopener noreferrer" className="text-amber-800 font-bold hover:underline transition-all">Sahil Khanna</a>
+                                        LinkedIn – <a href="https://www.linkedin.com/in/sahil-khanna-lapaas" target="_blank" rel="noopener noreferrer" className="text-amber-800 font-bold hover:underline transition-all">Arpit Kabra</a>
                                     </div>
                                 </div>
-                            </div>
+                            </div> */}
 
                             {/* Corner Brackets */}
                             <div className="absolute top-4 left-4 w-4 h-4 border-l border-t border-slate-200" />

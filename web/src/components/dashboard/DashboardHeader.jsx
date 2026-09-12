@@ -132,8 +132,8 @@ const DashboardHeader = () => {
 
         <div className="dash-menu-item absolute top-0 left-0 w-full p-6 flex items-center justify-between z-20">
           <div className="flex items-center gap-2.5">
-            <img src="/divyam_dark.jpeg" alt="Divyam Fincap Services Logo" className="h-8 w-8 object-contain" />
-            <span className="font-newsreader italic text-xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
+            <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="h-8 w-8 object-contain" />
+            {/* <span className="font-newsreader italic text-xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span> */}
           </div>
           <button
             onClick={toggleMenu}
@@ -216,8 +216,8 @@ const DashboardHeader = () => {
       <div className="flex items-center gap-6">
         {/* DASHBOARD LOGO */}
         <Link to="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity text-slate-900">
-          <img src="/divyam_dark.jpeg" alt="Divyam Fincap Services Logo" className="h-8 w-8 object-contain" />
-          <span className="font-newsreader italic text-xl font-bold tracking-tight text-slate-900 hidden sm:block">Divyam Fincap Services</span>
+          <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="h-8 w-8 object-contain" />
+          {/* <span className="font-newsreader italic text-xl font-bold tracking-tight text-slate-900 hidden sm:block">Divyam Fincap Services</span> */}
         </Link>
 
         <nav className="hidden [@media(min-width:1300px)]:flex items-center gap-6">

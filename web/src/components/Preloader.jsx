@@ -162,7 +162,7 @@ const Preloader = ({ onComplete }) => {
                     className="font-signature text-4xl sm:text-5xl lg:text-6xl text-accent/90 whitespace-nowrap px-4"
                     style={{ fontFamily: "'Mrs Saint Delafield', cursive" }}
                 >
-                    Sahil Khanna
+                    Arpit Kabra
                 </div>
             </div>
         </div>

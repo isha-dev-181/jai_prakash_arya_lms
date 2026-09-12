@@ -33,6 +33,7 @@ import DashboardQuiz from './pages/DashboardQuiz'
 import DashboardAssignment from './pages/DashboardAssignment'
 import DashboardReading from './pages/DashboardReading'
 import SessionExpiredPopup from './components/SessionExpiredPopup'
+import ProtectedRoute from './components/ProtectedRoute'
 import DashboardLiveClasses from './pages/DashboardLiveClasses'
 import Contact from './pages/Contact'
 import { TrackerProvider } from './components/ActivityTracker'
@@ -77,7 +78,7 @@ const AppContent = () => {
 
   // Tactical Path Matching
   const isDashboard = location.pathname.startsWith('/dashboard')
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/checkout'
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/reset-password' || location.pathname === '/checkout'
   const isCleanPage = isDashboard || isAuthPage
 
   const lenisRef = React.useRef(null)
@@ -302,7 +303,7 @@ const AppContent = () => {
             <Route path="/checkout" element={<Checkout />} />
 
             {/* Nested Tactical Dashboard (v2.1 Routing) */}
-            <Route path="/dashboard">
+            <Route path="/dashboard" element={<ProtectedRoute />}>
               <Route index element={<Dashboard />} />
               <Route path="profile" element={<Profile />} />
               <Route path="purchases" element={<Purchases />} />

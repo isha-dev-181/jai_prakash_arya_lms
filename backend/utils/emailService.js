@@ -350,7 +350,7 @@ class EmailService {
             <p class="message-text">If you have any questions or need assistance, our support team is here for you.</p>
             <div class="signature">
                 <p class="signature-text">Happy learning!</p>
-                <p class="signature-name">Sahil Khanna</p>
+                <p class="signature-name">Arpit Kabra</p>
             </div>
         </div>
         <div class="footer">

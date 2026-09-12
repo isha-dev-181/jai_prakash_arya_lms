@@ -210,7 +210,7 @@ async function sendMail(to, name) {
     const html = emailTemplate.replace(/{{Name}}/g, name).replace(/{{Email}}/g, to);
 
     await transporter.sendMail({
-        from: `"Sahil Khanna | Edrilla" <${process.env.EMAIL_FROM || 'support@edrilla.com'}>`,
+        from: `"Arpit Kabra | Edrilla" <${process.env.EMAIL_FROM || 'support@edrilla.com'}>`,
         to,
         subject: '⚠️ ACTION REQUIRED: How to Join Your Live Classes & Access Recordings',
         html,
