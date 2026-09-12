@@ -36,6 +36,10 @@ import SessionExpiredPopup from './components/SessionExpiredPopup'
 import ProtectedRoute from './components/ProtectedRoute'
 import DashboardLiveClasses from './pages/DashboardLiveClasses'
 import Contact from './pages/Contact'
+import AboutUs from './pages/AboutUs'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import TermsAndConditions from './pages/TermsAndConditions'
+import RefundPolicy from './pages/RefundPolicy'
 import { TrackerProvider } from './components/ActivityTracker'
 
 import GlobalChatButton from './components/dashboard/GlobalChatButton'
@@ -295,6 +299,10 @@ const AppContent = () => {
             <Route path="/course-detail/:id" element={<CourseDetail />} />
             <Route path="/personality-test" element={<PersonalityTest />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsAndConditions />} />
+            <Route path="/refund-policy" element={<RefundPolicy />} />
 
             {/* Auth Routes */}
             <Route path="/login" element={<Login />} />

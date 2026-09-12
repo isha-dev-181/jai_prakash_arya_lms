@@ -105,15 +105,15 @@ const Footer = () => {
       </div>
 
       {/* Bottom Links & Legal Bar */}
-      <div className="footer-reveal max-w-6xl mx-auto w-full pt-10 border-t border-slate-900 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+      <div className="footer-reveal max-w-6xl mx-auto w-full pt-10 border-t border-slate-900 flex flex-col xl:flex-row items-center justify-between gap-6 relative z-10">
 
         {/* Nav Links */}
-        <div className="flex flex-wrap justify-center md:justify-start gap-x-8 gap-y-3 font-jetbrains text-xs uppercase tracking-wider font-bold text-slate-400">
-          <Link to="/privacy-policy" className="hover:text-amber-400 transition-colors">{t('privacyPolicy')}</Link>
-          <Link to="/courses" className="hover:text-amber-400 transition-colors">{t('services')}</Link>
-          <Link to="/news" className="hover:text-amber-400 transition-colors">{t('blog')}</Link>
-          <Link to="/gig" className="hover:text-amber-400 transition-colors">{t('work')}</Link>
-          <Link to="/contact" className="hover:text-amber-400 transition-colors">{t('contact')}</Link>
+        <div className="flex flex-wrap md:flex-nowrap justify-center xl:justify-start gap-x-4 lg:gap-x-6 gap-y-3 font-jetbrains text-[11px] lg:text-xs uppercase tracking-wider font-bold text-slate-400 w-full xl:w-auto">
+          <Link to="/about" className="hover:text-amber-400 transition-colors whitespace-nowrap">About Us</Link>
+          <Link to="/contact" className="hover:text-amber-400 transition-colors whitespace-nowrap">Contact</Link>
+          <Link to="/terms" className="hover:text-amber-400 transition-colors whitespace-nowrap">Terms & Conditions</Link>
+          <Link to="/privacy-policy" className="hover:text-amber-400 transition-colors whitespace-nowrap">Privacy Policy</Link>
+          <Link to="/refund-policy" className="hover:text-amber-400 transition-colors whitespace-nowrap">Refund Policy</Link>
         </div>
 
         {/* Tagline & Copyright */}
