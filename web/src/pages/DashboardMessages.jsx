@@ -51,7 +51,7 @@ const DashboardMessages = () => {
 
     const chats = [
         { id: 'prasad-1', initials: 'PH', name: 'Prasad Hol', lastMsg: 'You: hi', status: 'online' },
-        { id: 'sahil-1', initials: 'SK', name: 'Sahil Khanna', lastMsg: 'No messages yet', status: 'offline' },
+        { id: 'sahil-1', initials: 'SK', name: 'Arpit Kabra', lastMsg: 'No messages yet', status: 'offline' },
         { id: 'prasad-2', initials: 'PH', name: 'Prasad Hol', lastMsg: 'You: @Prasad Hol hii', status: 'online', unread: 3 },
         { id: 'jondon', initials: 'JD', name: 'Jon Don', lastMsg: 'Jon Don: Socket chal rha hai', status: 'online' },
         { id: 'support', initials: '🛠️', name: 'Support Team', lastMsg: '👋 Welcome! How can we help you?', status: 'online', unread: 1, isSupport: true, desc: '24/7 Available • Instant Response' }

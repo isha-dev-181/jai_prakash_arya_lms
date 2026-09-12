@@ -266,8 +266,8 @@ const Navbar = ({ isLoaded }) => {
         >
 
           <Link to="/" ref={logoRef} className="flex items-center hover:opacity-80 transition-opacity gap-2.5 text-slate-900">
-            <img src="/divyam_dark.jpeg" alt="Divyam Fincap Services Logo" className="w-12 h-12" />
-            <span className="font-newsreader italic text-xl md:text-2xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
+            <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="w-12 h-12" />
+            {/* <span className="font-newsreader italic text-xl md:text-2xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span> */}
           </Link>
 
           <div

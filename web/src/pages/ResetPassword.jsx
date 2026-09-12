@@ -63,7 +63,7 @@ const ResetPassword = () => {
     <div className="reset-page">
       <div className="reset-page__panel">
         <Link to="/" className="reset-page__logo flex items-center gap-2.5">
-          <img src="/divyam_dark.jpeg" alt="Divyam Fincap Services Logo" className="reset-page__logo-mark h-10 w-10 object-contain" />
+          <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="reset-page__logo-mark h-10 w-10 object-contain" />
           <span className="font-newsreader italic text-2xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
         </Link>
 

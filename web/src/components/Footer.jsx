@@ -54,8 +54,8 @@ const Footer = () => {
         {/* Brand Logo & Name Container */}
         <div className="footer-reveal mb-8">
           <Link to="/" className="flex items-center gap-3 group">
-            <img src="/divyam_dark.jpeg" alt="Logo" className="w-16 h-16" />
-            <span className="font-newsreader italic text-3xl font-bold tracking-tight text-white group-hover:text-amber-400 transition-colors">Divyam Fincap Services</span>
+            <img src="/divyam_dark.jpeg" alt="Logo" className="w-20 h-20" />
+            {/* <span className="font-newsreader italic text-3xl font-bold tracking-tight text-white group-hover:text-amber-400 transition-colors">Divyam Fincap Services</span> */}
           </Link>
         </div>
 

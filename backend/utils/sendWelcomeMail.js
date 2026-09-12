@@ -261,7 +261,7 @@ function getWelcomeEmailHTML(name, email) {
             
             <div class="signature">
                 <p class="signature-text">Happy learning!</p>
-                <p class="signature-name">Sahil Khanna</p>
+                <p class="signature-name">Arpit Kabra</p>
             </div>
         </div>
         
