@@ -564,12 +564,12 @@ const AppSidebar: React.FC = () => {
           {isExpanded || isHovered || isMobileOpen ? (
             <>
               <img
-                className="dark:hidden h-10 w-auto object-contain"
-                src="/images/logo/divyam_dark.jpeg"
+                className="dark:hidden h-15 w-auto object-contain"
+                src="/images/logo/divvyam_light.jpeg"
                 alt="Logo"
               />
               <img
-                className="hidden dark:block h-10 w-auto object-contain"
+                className="hidden dark:block h-15 w-auto object-contain"
                 src="/images/logo/divyam_dark.jpeg"
                 alt="Logo"
               />
@@ -577,12 +577,12 @@ const AppSidebar: React.FC = () => {
           ) : (
             <>
               <img
-                className="dark:hidden h-8 w-8 object-contain"
-                src="/images/logo/divyam_dark.jpeg"
+                className="dark:hidden h-15 w-15 object-contain"
+                src="/images/logo/admin/public/images/logo/divyam_dark.jpeg"
                 alt="Logo"
               />
               <img
-                className="hidden dark:block h-8 w-8 object-contain"
+                className="hidden dark:block h-15 w-15 object-contain"
                 src="/images/logo/divyam_dark.jpeg"
                 alt="Logo"
               />
