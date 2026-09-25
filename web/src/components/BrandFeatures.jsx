@@ -165,21 +165,21 @@ const BrandFeatures = () => {
       <div className="max-w-7xl mx-auto space-y-20">
         
         {/* Header Segment */}
-        <div className="features-header text-center space-y-8 mx-auto">
-           <div className="space-y-4">
-              <span className="font-jetbrains text-[9px] text-amber-700 tracking-[0.8em] font-black uppercase">{t('howWeHelp')}</span>
-              <h2 className="font-newsreader text-[clamp(3.5rem,8vw,6rem)] italic leading-[0.9] text-normal mb-8">
+        <div className="features-header text-center space-y-6 sm:space-y-8 mx-auto px-2">
+           <div className="space-y-3 sm:space-y-4">
+              <span className="font-jetbrains text-[9px] text-amber-700 tracking-[0.5em] sm:tracking-[0.8em] font-black uppercase">{t('howWeHelp')}</span>
+              <h2 className="font-newsreader text-[clamp(2.2rem,6vw,5rem)] italic leading-[1.05] text-normal mb-4 sm:mb-8">
                  {t('designedToGrow')}
               </h2>
            </div>
         </div>
 
         {/* 2x2 Grid Architecture */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10">
            {features.map((feature, i) => (
               <div 
                 key={i} 
-                className="feature-card-main group relative bg-white border border-slate-200 p-10 md:p-12 overflow-hidden flex flex-col md:flex-row gap-10 min-h-[500px] transition-all duration-500 hover:border-amber-400 hover:shadow-xl rounded-2xl"
+                className="feature-card-main group relative bg-white border border-slate-200 p-6 sm:p-8 md:p-12 overflow-hidden flex flex-col md:flex-row gap-6 md:gap-10 min-h-fit md:min-h-[500px] transition-all duration-500 hover:border-amber-400 hover:shadow-xl rounded-2xl"
               >
                  {/* Visual Area */}
                  <div className="md:order-2 flex-1 relative bg-slate-50 border border-slate-200 overflow-hidden group-hover:border-amber-300 transition-colors shadow-inner rounded-xl">

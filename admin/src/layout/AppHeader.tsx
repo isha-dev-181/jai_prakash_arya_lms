@@ -83,16 +83,11 @@ const AppHeader: React.FC = () => {
             {/* Cross Icon */}
           </button>
 
-          <Link to="/" className="lg:hidden">
+          <Link to="/" className="lg:hidden flex items-center bg-[#001c40] px-3 py-1.5 rounded-xl">
             <img
-              className="dark:hidden h-10 w-auto object-contain"
-              src="./images/logo/divyam_dark.jpeg"
-              alt="Logo"
-            />
-            <img
-              className="hidden dark:block h-10 w-auto object-contain"
-              src="./images/logo/divyam_dark.jpeg"
-              alt="Logo"
+              className="h-7 w-auto object-contain filter brightness-105"
+              src="/logo/divyam_logo.png"
+              alt="Divyam Fincap Services"
             />
           </Link>
 

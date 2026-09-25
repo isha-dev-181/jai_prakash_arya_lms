@@ -74,27 +74,27 @@ const LogoMarquee = () => {
   return (
     <section 
       ref={sectionRef} 
-      className="relative py-20 md:py-20 bg-dark z-10 select-none cursor-default overflow-hidden" 
+      className="relative py-12 md:py-20 bg-dark z-10 select-none cursor-default overflow-hidden" 
     >
       
       {/* The Tilt Container - Perspective shift animates via GSAP ScrollTrigger */}
       <div 
         ref={containerRef} 
-        className="flex flex-col gap-6 md:gap-10 will-change-transform"
+        className="flex flex-col gap-4 sm:gap-6 md:gap-10 will-change-transform"
       >
         
         {/* Row 1: High-Density Left */}
         <div className="relative flex whitespace-nowrap overflow-hidden">
           <div 
             ref={row1Ref} 
-            className="flex items-center gap-10 md:gap-16 px-4 will-change-transform"
+            className="flex items-center gap-6 sm:gap-10 md:gap-16 px-4 will-change-transform"
           >
             {denseLogos.map((logo, index) => (
               <img 
                 key={`r1-${index}`}
                 src={logo.path} 
                 alt={logo.name} 
-                className="pointer-events-auto h-10 md:h-16 lg:h-20 w-auto grayscale opacity-40 hover:grayscale-0 hover:opacity-100 hover:scale-110 transition-all duration-700 cursor-pointer"
+                className="pointer-events-auto h-8 sm:h-12 md:h-16 lg:h-20 w-auto grayscale opacity-40 hover:grayscale-0 hover:opacity-100 hover:scale-110 transition-all duration-700 cursor-pointer"
               />
             ))}
           </div>
@@ -104,14 +104,14 @@ const LogoMarquee = () => {
         <div className="relative flex whitespace-nowrap overflow-hidden">
           <div 
             ref={row2Ref} 
-            className="flex items-center gap-10 md:gap-16 px-4 will-change-transform"
+            className="flex items-center gap-6 sm:gap-10 md:gap-16 px-4 will-change-transform"
           >
             {denseLogos.map((logo, index) => (
               <img 
                 key={`r2-${index}`}
                 src={logo.path} 
                 alt={logo.name} 
-                className="pointer-events-auto h-10 md:h-16 lg:h-20 w-auto grayscale opacity-40 hover:grayscale-0 hover:opacity-100 hover:scale-110 transition-all duration-700 cursor-pointer"
+                className="pointer-events-auto h-8 sm:h-12 md:h-16 lg:h-20 w-auto grayscale opacity-40 hover:grayscale-0 hover:opacity-100 hover:scale-110 transition-all duration-700 cursor-pointer"
               />
             ))}
           </div>
@@ -120,8 +120,8 @@ const LogoMarquee = () => {
       </div>
 
       {/* Edge Gradient Masks to blend into background */}
-      <div className="absolute top-0 left-0 w-32 h-full bg-gradient-to-r from-dark to-transparent z-20" />
-      <div className="absolute top-0 right-0 w-32 h-full bg-gradient-to-l from-dark to-transparent z-20" />
+      <div className="absolute top-0 left-0 w-8 sm:w-20 md:w-32 h-full bg-gradient-to-r from-dark to-transparent z-20 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-8 sm:w-20 md:w-32 h-full bg-gradient-to-l from-dark to-transparent z-20 pointer-events-none" />
     </section>
   )
 }
