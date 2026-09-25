@@ -5,6 +5,7 @@ import { registerUser, googleLoginUser, clearAuthError, sendOtp, verifyOtp } fro
 import { useGoogleLogin } from '@react-oauth/google'
 import { useLanguage } from '../context/LanguageContext'
 import LanguageSelector from '../components/LanguageSelector'
+import DivyamLogo from '../components/DivyamLogo'
 import './Signup.css'
 
 const Signup = () => {
@@ -121,8 +122,8 @@ const Signup = () => {
       {/* Left Section: Signup Form */}
       <div className="signup-left">
         <div className="flex items-center justify-between w-full mb-8">
-          <Link to="/" className="signup-logo flex items-center gap-2.5">
-            <img src="/divyam_dark.jpeg" alt="Logo" className="w-12 h-12" />
+          <Link to="/" className="signup-logo group flex items-center gap-2.5">
+            <DivyamLogo size="w-11 h-11" rounded="rounded-xl" />
             <span className="font-newsreader italic text-2xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
           </Link>
           <LanguageSelector />

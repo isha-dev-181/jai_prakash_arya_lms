@@ -26,6 +26,7 @@ const Navbar = ({ isLoaded }) => {
 
   const navLinks = [
     { key: 'home', name: t('home'), path: '/' },
+    { key: 'aboutUs', name: t('aboutUs'), path: '/about' },
     { key: 'ourCourses', name: t('ourCourses'), path: '/courses' },
     { key: 'forum', name: t('forum'), path: '/forum' },
     { key: 'gig', name: t('gig'), path: '/gig' },
@@ -79,19 +80,21 @@ const Navbar = ({ isLoaded }) => {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      const isMobile = window.innerWidth < 768;
+
       // Set the initial pill state for Light Glass UI
       gsap.set(navContainerRef.current, {
-        top: '1.5rem',
-        width: '94%',
-        maxWidth: '1200px',
+        top: isMobile ? '0.75rem' : '1.25rem',
+        width: isMobile ? '94%' : '92%',
+        maxWidth: isMobile ? '560px' : '1240px',
         left: '50%',
         xPercent: -50,
       })
       gsap.set(innerNavRef.current, {
         borderRadius: '999px',
-        paddingTop: '0.85rem',
-        paddingBottom: '0.85rem',
-        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+        paddingTop: isMobile ? '0.45rem' : '0.65rem',
+        paddingBottom: isMobile ? '0.45rem' : '0.65rem',
+        backgroundColor: 'rgba(255, 255, 255, 0.94)',
         backdropFilter: 'blur(16px)'
       })
 
@@ -101,15 +104,15 @@ const Navbar = ({ isLoaded }) => {
           start: 'top -40',
           onEnter: () => {
             gsap.to(navContainerRef.current, {
-              top: '1rem',
+              top: '0.85rem',
               width: '90%',
-              maxWidth: '1400px',
+              maxWidth: '1380px',
               duration: 0.4,
               ease: 'power3.out',
               overwrite: 'auto'
             })
             gsap.to(innerNavRef.current, {
-              backgroundColor: 'rgba(255, 255, 255, 0.96)',
+              backgroundColor: 'rgba(255, 255, 255, 0.98)',
               backdropFilter: 'blur(24px)',
               duration: 0.4,
               ease: 'power3.out',
@@ -118,15 +121,15 @@ const Navbar = ({ isLoaded }) => {
           },
           onLeaveBack: () => {
             gsap.to(navContainerRef.current, {
-              top: '1.5rem',
-              width: '94%',
-              maxWidth: '1200px',
+              top: '1.25rem',
+              width: '92%',
+              maxWidth: '1240px',
               duration: 0.4,
               ease: 'power3.out',
               overwrite: 'auto'
             })
             gsap.to(innerNavRef.current, {
-              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              backgroundColor: 'rgba(255, 255, 255, 0.94)',
               backdropFilter: 'blur(16px)',
               duration: 0.4,
               ease: 'power3.out',
@@ -262,23 +265,36 @@ const Navbar = ({ isLoaded }) => {
       >
         <div
           ref={innerNavRef}
-          className="flex items-center justify-between bg-white/90 rounded-[2rem] md:rounded-full px-4 md:px-6 !py-3 border border-slate-200/80 shadow-sm backdrop-blur-2xl relative z-20 overflow-hidden will-change-[padding,background-color]"
+          className="flex items-center justify-between bg-white/95 rounded-full px-3.5 sm:px-5 md:px-6 py-1.5 md:py-2.5 border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-2xl relative z-20 overflow-hidden will-change-[padding,background-color]"
         >
 
-          <Link to="/" ref={logoRef} className="flex items-center hover:opacity-80 transition-opacity gap-2.5 text-slate-900">
-            <img src="/divyam_dark.jpeg" alt="Divyam Fincap Services Logo" className="w-12 h-12" />
-            <span className="font-newsreader italic text-xl md:text-2xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
+          {/* Brand Logo & Name */}
+          <Link to="/" ref={logoRef} className="flex items-center hover:opacity-85 transition-opacity gap-2 sm:gap-2.5 text-slate-900 shrink-0 min-w-0">
+            <img 
+              src="/divyam_dark.jpeg" 
+              alt="Divyam Fincap Services" 
+              className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-lg object-contain shadow-2xs" 
+            />
+            <div className="flex flex-col">
+              <span className="font-inter text-xs sm:text-sm md:text-lg font-extrabold tracking-tight text-slate-900 leading-tight whitespace-nowrap">
+                Divyam Fincap
+              </span>
+              <span className="font-inter text-[8px] sm:text-[9px] text-accent font-bold uppercase tracking-wider leading-none">
+                Services
+              </span>
+            </div>
           </Link>
 
+          {/* Desktop Navigation Links */}
           <div
             ref={linksWrapRef}
             onMouseLeave={handleLeave}
-            className="hidden xl:flex items-center gap-2 relative px-1 py-1"
+            className="hidden xl:flex items-center gap-1.5 relative px-1 py-0.5"
           >
             {/* Liquid Active Pill Indicator strictly scoped to nav links */}
             <div
               ref={pillRef}
-              className="absolute top-1/2 -translate-y-1/2 h-9 bg-amber-100 border border-amber-300 rounded-full pointer-events-none transition-all duration-300 z-0 opacity-0"
+              className="absolute top-1/2 -translate-y-1/2 h-8 bg-blue-50 border border-blue-200/80 rounded-full pointer-events-none transition-all duration-300 z-0 opacity-0 shadow-2xs"
             />
 
             {navLinks.map((link) => (
@@ -287,7 +303,7 @@ const Navbar = ({ isLoaded }) => {
                 to={link.path}
                 onMouseEnter={handleHover}
                 className={({ isActive }) =>
-                  `nav-link-item group px-5 py-2 rounded-full font-inter text-[10px] font-bold uppercase transition-all duration-300 tracking-[0.2em] relative z-10 ${isActive ? 'text-amber-900 font-black' : 'text-slate-700 hover:text-slate-900'
+                  `nav-link-item group px-4 py-1.5 rounded-full font-inter text-[11px] font-bold uppercase transition-all duration-300 tracking-wider relative z-10 ${isActive ? 'text-accent font-black' : 'text-slate-700 hover:text-slate-900'
                   }`
                 }
               >
@@ -296,25 +312,28 @@ const Navbar = ({ isLoaded }) => {
             ))}
           </div>
 
-          <div ref={buttonsWrapRef} className="flex items-center gap-3">
-            {/* Language Switcher in place of Personality Test */}
+          {/* Right Section: Action Button & Mobile Hamburger */}
+          <div ref={buttonsWrapRef} className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Language Switcher on Large Screens */}
             <LanguageSelector className="hidden xl:inline-block" />
 
             <Link
               to={token ? "/dashboard" : "/login"}
-              className="relative group bg-accent text-white font-black px-6 py-2.5 rounded-full font-inter text-[10px] uppercase tracking-[0.2em] overflow-hidden transition-all duration-300 hover:scale-[1.05] active:scale-95 shadow-accent-soft flex items-center justify-center gap-2"
+              className="relative group bg-accent hover:bg-[#002657] text-white font-bold px-3.5 sm:px-5 md:px-6 py-1.5 sm:py-2 md:py-2 rounded-full font-inter text-[10px] sm:text-[11px] md:text-xs uppercase tracking-wider overflow-hidden transition-all duration-300 hover:scale-[1.03] active:scale-95 shadow-accent-soft flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <span className="relative z-10">{token ? t('dashboard') : t('signIn')}</span>
-              <div className="absolute inset-0 bg-white/30 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out skew-x-12" />
+              <div className="absolute inset-0 bg-white/25 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out skew-x-12" />
             </Link>
 
+            {/* Mobile / Tablet Menu Button */}
             <button
               onClick={toggleMenu}
-              className="xl:hidden w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex flex-col items-center justify-center gap-[5px] relative z-[130] group hover:bg-accent/20 hover:border-accent/40 transition-colors"
+              className="xl:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100/90 border border-slate-200/80 flex flex-col items-center justify-center gap-[4px] relative z-[130] group hover:bg-blue-50 hover:border-blue-200 transition-colors cursor-pointer"
+              aria-label="Toggle menu"
             >
-              <span ref={line1Ref} className="w-4 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent" />
-              <span ref={line2Ref} className="w-5 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent" />
-              <span ref={line3Ref} className="w-4 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent" />
+              <span ref={line1Ref} className="w-3.5 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent rounded-full" />
+              <span ref={line2Ref} className="w-4.5 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent rounded-full" />
+              <span ref={line3Ref} className="w-3.5 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent rounded-full" />
             </button>
           </div>
         </div>
@@ -326,49 +345,51 @@ const Navbar = ({ isLoaded }) => {
         className="fixed inset-0 z-[110] h-[100dvh] overflow-hidden opacity-0 invisible"
       >
         <div ref={shutter1Ref} className="absolute inset-0 bg-slate-50 translate-x-full" />
-        <div ref={shutter2Ref} className="absolute inset-0 bg-amber-100/60 translate-x-full border-r border-amber-300/40 backdrop-blur-xl" />
+        <div ref={shutter2Ref} className="absolute inset-0 bg-blue-100/60 translate-x-full border-r border-blue-200/50 backdrop-blur-xl" />
         <div ref={shutter3Ref} className="absolute inset-0 bg-white translate-x-full overflow-hidden">
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')] [background-size:200px_200px]" />
 
           {/* Internal Menu Header */}
-          <header className="menu-header absolute top-0 left-0 w-full px-8 md:px-12 py-8 md:py-10 flex items-center justify-between z-50">
-            <Link to="/" onClick={toggleMenu} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-              <span className="font-newsreader italic text-xl md:text-2xl font-bold text-slate-900">Divyam Fincap Services</span>
+          <header className="menu-header absolute top-0 left-0 w-full px-6 md:px-12 py-6 md:py-8 flex items-center justify-between z-50">
+            <Link to="/" onClick={toggleMenu} className="flex items-center gap-2.5 hover:opacity-85 transition-opacity">
+              <img src="/divyam_dark.jpeg" alt="Divyam Logo" className="w-9 h-9 rounded-lg" />
+              <span className="font-inter text-base sm:text-xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
             </Link>
 
             <button
               onClick={toggleMenu}
-              className="group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center relative hover:scale-110 active:scale-90 transition-transform"
+              className="group w-10 h-10 md:w-12 md:h-12 flex items-center justify-center relative hover:scale-110 active:scale-90 transition-transform cursor-pointer"
+              aria-label="Close menu"
             >
-              <div className="absolute inset-0 bg-slate-100 rounded-full scale-0 group-hover:scale-100 transition-transform duration-500 ease-expo" />
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="relative transition-transform duration-700 group-hover:rotate-180">
-                <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-normal" />
+              <div className="absolute inset-0 bg-slate-100 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300" />
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="relative transition-transform duration-500 group-hover:rotate-180">
+                <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-800" />
               </svg>
             </button>
           </header>
 
-          <div className="relative z-10 flex flex-col items-center justify-center h-full gap-10 md:gap-16 px-8 text-center pt-28 md:pt-40 pb-12 overflow-y-auto">
-            <div className="flex flex-col items-center gap-6">
+          <div className="relative z-10 flex flex-col items-center justify-center h-full gap-8 md:gap-14 px-6 text-center pt-24 md:pt-36 pb-10 overflow-y-auto">
+            <div className="flex flex-col items-center gap-4 sm:gap-6">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.key}
                   to={link.path}
                   onClick={toggleMenu}
                   className={({ isActive }) =>
-                    `menu-item font-newsreader text-3xl sm:text-4xl md:text-8xl font-extralight transition-all duration-300 block ${isActive ? 'text-accent italic' : 'text-slate-800 opacity-60 hover:opacity-100 hover:tracking-wider'
+                    `menu-item font-inter text-2xl sm:text-3xl md:text-5xl font-bold transition-all duration-300 block ${isActive ? 'text-accent' : 'text-slate-800 opacity-60 hover:opacity-100 hover:tracking-wider'
                     }`
                   }
                 >
-                  <RollingText text={link.name} className="md:h-24 h-8 sm:h-10" />
+                  <RollingText text={link.name} className="h-7 sm:h-9 md:h-14" />
                 </NavLink>
               ))}
             </div>
 
-            <div className="menu-item flex flex-col items-center gap-12 pt-4">
+            <div className="menu-item flex flex-col items-center gap-8 pt-2">
               <LanguageSelector />
 
-              <div className="flex flex-col gap-8 items-center w-full px-4">
-                <div className="flex gap-6 items-center justify-center">
+              <div className="flex flex-col gap-6 items-center w-full px-4">
+                <div className="flex gap-5 items-center justify-center">
                   {socialLinks.map((social) => (
                     <a
                       key={social.name}
@@ -401,9 +422,9 @@ const Navbar = ({ isLoaded }) => {
                     </a>
                   ))}
                 </div>
-                <div className="flex flex-col gap-2 items-center text-center w-full">
-                  <p className="font-jetbrains text-[9px] tracking-[0.3em] sm:tracking-[0.6em] text-slate-500 uppercase italic whitespace-normal">Where Ambition Meets Execution</p>
-                  <p className="font-jetbrains text-[8px] tracking-[0.1em] sm:tracking-[0.2em] text-slate-400 uppercase whitespace-normal">© 2026 EDRILLA</p>
+                <div className="flex flex-col gap-1.5 items-center text-center w-full">
+                  <p className="font-jetbrains text-[9px] tracking-[0.25em] text-slate-500 uppercase whitespace-normal font-medium">Where Ambition Meets Execution</p>
+                  <p className="font-jetbrains text-[8px] tracking-[0.1em] text-slate-400 uppercase whitespace-normal font-semibold">© 2026 Divyam Fincap Services</p>
                 </div>
               </div>
             </div>

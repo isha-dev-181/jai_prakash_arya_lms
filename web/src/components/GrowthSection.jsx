@@ -86,7 +86,7 @@ const GrowthSection = () => {
 
         {/* Content Side */}
         <div className="growth-header flex flex-col gap-4 text-center md:text-left z-10">
-          <h2 className="font-newsreader text-[clamp(2rem,5vw,3.5rem)] italic leading-none text-normal">
+          <h2 className="font-inter text-[clamp(1.75rem,4vw,2.75rem)] font-black not-italic leading-tight text-normal">
             {t('growthHeadline')}
           </h2>
           <p className="max-w-md font-jetbrains text-[10px] md:text-xs text-white/60 tracking-[0.2em] leading-relaxed uppercase">

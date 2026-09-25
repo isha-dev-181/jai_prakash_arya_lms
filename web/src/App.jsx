@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-route
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
+import AboutUs from './pages/AboutUs'
 import Courses from './pages/Courses'
 import Forum from './pages/Forum'
 import Gigs from './pages/Gigs'
@@ -36,6 +37,7 @@ import SessionExpiredPopup from './components/SessionExpiredPopup'
 import DashboardLiveClasses from './pages/DashboardLiveClasses'
 import Contact from './pages/Contact'
 import { TrackerProvider } from './components/ActivityTracker'
+import BookConsultationModal from './components/BookConsultationModal'
 
 import GlobalChatButton from './components/dashboard/GlobalChatButton'
 // import Preloader from './components/Preloader'
@@ -286,6 +288,8 @@ const AppContent = () => {
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Home isLoaded={isLoaded} />} />
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/about-us" element={<Navigate to="/about" replace />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/forum" element={<Forum />} />
             <Route path="/gig" element={<Gigs />} />
@@ -379,6 +383,7 @@ const App = () => {
           message={sessionExpiredMsg}
           onClose={handlePopupClose}
         />
+        <BookConsultationModal />
       </TrackerProvider>
     </BrowserRouter>
   )

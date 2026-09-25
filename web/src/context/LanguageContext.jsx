@@ -4,6 +4,7 @@ const translations = {
   en: {
     // Navigation & General
     home: 'Home',
+    aboutUs: 'About Us',
     ourCourses: 'Our Courses',
     forum: 'Forum',
     gig: 'Gig',
@@ -242,17 +243,27 @@ const translations = {
     sendResetLinkBtn: 'SEND RESET LINK',
 
     // Hero & Landing
-    heroBadge: 'NEXT-GEN LEARNING PLATFORM',
-    heroTitleLine1: 'MASTER THE SKILLS FOR THE',
-    heroTitleLine2: 'DIGITAL FUTURE',
-    heroDesc: 'Accelerate your career with industry-aligned courses, real-world projects, live mentorship, and an active developer community.',
-    exploreCourses: 'EXPLORE COURSES',
-    getStarted: 'GET STARTED',
+    heroBadge: 'CHARTERED ACCOUNTANT-LED ADVISORY',
+    heroTitleLine1: 'Integrated Financial Advisory for',
+    heroTitleLine2: 'Growth, Capital & Wealth',
+    heroDesc: 'Specialising in structured debt syndication, strategic wealth management, and virtual CFO advisory backed by 15+ years of institutional treasury pedigree.',
+    exploreCourses: 'EXPLORE ADVISORY',
+    getStarted: 'BOOK CONSULTATION',
     activeLearners: 'Active Learners',
     activeStudents: 'Active Students',
     completionRate: 'Completion Rate',
     topRating: 'User Rating',
     averageRating: 'Average Rating',
+    joinStudents: 'Join 100,000+ ambitious learners',
+    verifiedReviews: '15K+ Verified Reviews',
+    expertInstructors: 'Expert-Led Instruction',
+    expertInstructorsDesc: 'Learn directly from senior industry practitioners & pioneers.',
+    handsOnProjects: 'Hands-On Capstone Projects',
+    handsOnProjectsDesc: 'Build portfolio-ready real world projects with expert review.',
+    recognizedCert: 'Verified Certification',
+    recognizedCertDesc: 'Industry-accredited credentials to power your career path.',
+    mentorSupport: '24/7 Dedicated Mentorship',
+    mentorSupportDesc: 'Personalized guidance, community forums, and live assistance.',
 
     // Gigs & Jobs
     gigsTitle: 'Gigs',
@@ -524,6 +535,7 @@ const translations = {
   hi: {
     // Navigation & General
     home: 'मुख्य पृष्ठ',
+    aboutUs: 'हमारे बारे में',
     ourCourses: 'हमारे कोर्स',
     forum: 'मंच (फोरम)',
     gig: 'गिग (नौकरियां)',
@@ -762,17 +774,27 @@ const translations = {
     sendResetLinkBtn: 'रीसेट लिंक भेजें',
 
     // Hero & Landing
-    heroBadge: 'नेक्स्ट-जनरेशन लर्निंग प्लेटफॉर्म',
-    heroTitleLine1: 'डिजिटल भविष्य के लिए',
-    heroTitleLine2: 'कौशल में महारत हासिल करें',
-    heroDesc: 'उद्योग-संरेखित पाठ्यक्रमों, वास्तविक दुनिया की परियोजनाओं, लाइव मेंटरशिप और सक्रिय डेवलपर समुदाय के साथ अपने करियर को गति दें।',
-    exploreCourses: 'कोर्स देखें',
-    getStarted: 'शुरू करें',
+    heroBadge: 'चार्टर्ड अकाउंटेंट-नेतृत्व वाली सलाहकार फर्म',
+    heroTitleLine1: 'एकीकृत वित्तीय सलाहकार सेवाएं',
+    heroTitleLine2: 'विकास, पूंजी और धन प्रबंधन',
+    heroDesc: '15+ वर्षों के संस्थागत ट्रेजरी अनुभव के साथ संरचित ऋण, रणनीतिक धन प्रबंधन और वर्चुअल सीएफओ सलाह।',
+    exploreCourses: 'सेवाएं देखें',
+    getStarted: 'परामर्श बुक करें',
     activeLearners: 'सक्रिय शिक्षार्थी',
     activeStudents: 'सक्रिय छात्र',
     completionRate: 'पूर्णता दर',
     topRating: 'उपयोगकर्ता रेटिंग',
     averageRating: 'औसत रेटिंग',
+    joinStudents: '100,000+ महत्वाकांक्षी शिक्षार्थियों से जुड़ें',
+    verifiedReviews: '15K+ सत्यापित समीक्षाएं',
+    expertInstructors: 'विशेषज्ञ-नेतृत्व वाला शिक्षण',
+    expertInstructorsDesc: 'वरिष्ठ उद्योग पेशेवरों और अग्रणी विशेषज्ञों से सीधे सीखें।',
+    handsOnProjects: 'व्यावहारिक कैपस्टोन प्रोजेक्ट्स',
+    handsOnProjectsDesc: 'विशेषज्ञ समीक्षा के साथ पोर्टफोलियो-तैयार प्रोजेक्ट बनाएं।',
+    recognizedCert: 'सत्यापित प्रमाणपत्र',
+    recognizedCertDesc: 'आपके करियर को गति देने के लिए उद्योग-मान्यता प्राप्त प्रमाणपत्र।',
+    mentorSupport: '24/7 समर्पित मेंटरशिप',
+    mentorSupportDesc: 'व्यक्तिगत मार्गदर्शन, सामुदायिक मंच और लाइव सहायता।',
 
     // Gigs & Jobs
     gigsTitle: 'गिग्स',

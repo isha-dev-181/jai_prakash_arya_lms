@@ -55,13 +55,13 @@ const SwimlaneRow = ({ category, courses, navigate }) => {
         <div 
           ref={rowRef}
           onScroll={handleScroll}
-          className="flex items-stretch gap-8 overflow-x-auto snap-x snap-mandatory scrollbar-none px-6 md:px-12 pb-10 pt-4 scroll-smooth"
+          className="flex items-stretch gap-5 sm:gap-8 overflow-x-auto snap-x snap-mandatory scrollbar-none px-4 sm:px-6 md:px-12 pb-8 sm:pb-10 pt-3 sm:pt-4 scroll-smooth"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {courses.map((course, i) => (
             <div
               key={i}
-              className="snap-start relative flex-shrink-0 w-[340px] sm:w-[400px] md:w-[480px] cursor-pointer group"
+              className="snap-start relative flex-shrink-0 w-[80vw] sm:w-[380px] md:w-[460px] max-w-[460px] cursor-pointer group"
               onClick={() => navigate(`/course-detail/${course._id || course.id}`)}
             >
               {/* Subtle Ambient Hover Glow */}
