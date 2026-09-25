@@ -443,4 +443,3 @@ const AboutUs = () => {
 }
 
 export default AboutUs
->>>>>>> isha/feature-lead

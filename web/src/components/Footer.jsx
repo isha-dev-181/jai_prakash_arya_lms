@@ -207,6 +207,10 @@ const Footer = () => {
                   >
                     {item.label}
                   </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* ── BOTTOM LEGAL & COPYRIGHT BAR ── */}
