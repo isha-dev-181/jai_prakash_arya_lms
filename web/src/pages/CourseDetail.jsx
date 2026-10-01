@@ -209,9 +209,14 @@ const CourseDetail = () => {
   const modules = course.modules?.length > 0 ? course.modules : DEFAULT_COURSE.modules
   const targetAudience = course.targetAudience?.length > 0 ? course.targetAudience : DEFAULT_COURSE.targetAudience
   const faqs = (course.faqs || course.faq)?.length > 0 ? (course.faqs || course.faq) : DEFAULT_COURSE.faq
-  const inclusions = DEFAULT_COURSE.inclusions
+  const inclusions = (course.inclusions?.length > 0 ? course.inclusions : (course.highlights?.length > 0 ? course.highlights : DEFAULT_COURSE.inclusions))
   const mentorName = course.mentorName || DEFAULT_COURSE.mentorName
   const mentorDescription = course.mentorDescription || DEFAULT_COURSE.mentorDescription
+  const batchCommencement = course.batchCommencement || (course.startDate ? new Date(course.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '8th August 2026')
+  const schedule = course.schedule || 'Saturday and Sunday, 10:00 AM to 12:30 PM IST'
+  const duration = course.duration ? (typeof course.duration === 'number' ? `${Math.round(course.duration / 60)} Hours` : course.duration) : '5 Live Sessions (12.5+ Hours)'
+  const priceDisplay = course.price !== undefined && course.price !== null ? (typeof course.price === 'number' ? `Rs. ${course.price.toLocaleString('en-IN')}` : `Rs. ${course.price}`) : 'Rs. 2,999'
+  const salePriceDisplay = course.salePrice !== undefined && course.salePrice !== null ? (typeof course.salePrice === 'number' ? `Rs. ${course.salePrice.toLocaleString('en-IN')}` : `Rs. ${course.salePrice}`) : 'Rs. 99'
 
   const heroDropdowns = [
     {
@@ -222,7 +227,7 @@ const CourseDetail = () => {
     {
       id: 'schedule',
       title: 'Batch Schedule & Live Class Details',
-      content: 'Commencing 8th August 2026. Live interactive sessions held every Saturday and Sunday from 10:00 AM to 12:30 PM IST (5 Live Sessions / 12.5+ Hours) with 6 months of high-definition recording access.'
+      content: `Commencing ${batchCommencement}. Live interactive sessions held every ${schedule} (${duration}) with recording access.`
     },
     {
       id: 'tools',
@@ -231,7 +236,7 @@ const CourseDetail = () => {
     }
   ]
 
-  const keyProducts = [
+  const keyProducts = (course.topic && course.topic.length > 0) ? course.topic : ((course.tags && course.tags.length > 0) ? course.tags : [
     'Cash Credit (CC)',
     'Overdraft (OD)',
     'Stock & Book Debts',
@@ -242,7 +247,7 @@ const CourseDetail = () => {
     'Loan Against Property (LAP)',
     'Lease Rental Discounting (LRD)',
     'CMA & MPBF Calculations'
-  ]
+  ])
 
   const toggleModule = (index) => {
     const newExpanded = new Set(expandedModules)
@@ -310,15 +315,15 @@ const CourseDetail = () => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                 <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">Batch Starts</span>
-                  <span className="text-xs font-bold text-slate-900">8th August 2026</span>
+                  <span className="text-xs font-bold text-slate-900">{batchCommencement}</span>
                 </div>
                 <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">Schedule</span>
-                  <span className="text-xs font-bold text-slate-900">Sat & Sun (10 AM)</span>
+                  <span className="text-xs font-bold text-slate-900">{schedule}</span>
                 </div>
                 <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">Duration</span>
-                  <span className="text-xs font-bold text-slate-900">5 Live Sessions</span>
+                  <span className="text-xs font-bold text-slate-900">{duration}</span>
                 </div>
                 <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">Access</span>
@@ -380,13 +385,13 @@ const CourseDetail = () => {
                   onClick={() => scrollToSection('enrolment-section')}
                   className="px-6 py-3.5 bg-accent hover:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all duration-200 cursor-pointer"
                 >
-                  Enrol Full Course — Rs. 2,999
+                  Enrol Full Course — {priceDisplay}
                 </button>
                 <button
                   onClick={() => scrollToSection('enrolment-section')}
                   className="px-6 py-3.5 bg-white border border-slate-300 hover:border-accent text-slate-800 hover:text-accent rounded-xl text-xs sm:text-sm font-bold shadow-xs transition-all duration-200 cursor-pointer"
                 >
-                  Trial First Session — Rs. 99
+                  Trial First Session — {salePriceDisplay}
                 </button>
                 <button
                   onClick={() => scrollToSection('curriculum-section')}
@@ -406,11 +411,11 @@ const CourseDetail = () => {
                 </span>
                 <div className="flex items-baseline justify-between">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-black text-slate-900">Rs. 2,999</span>
+                    <span className="text-3xl font-black text-slate-900">{priceDisplay}</span>
                     <span className="text-xs font-semibold text-slate-500">Full Access</span>
                   </div>
                   <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                    Trial: Rs. 99
+                    Trial: {salePriceDisplay}
                   </span>
                 </div>
               </div>
@@ -423,7 +428,7 @@ const CourseDetail = () => {
                     cardTab === 'inclusions' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Inclusions (10)
+                  Inclusions ({inclusions.length})
                 </button>
                 <button
                   onClick={() => setCardTab('products')}
@@ -431,7 +436,7 @@ const CourseDetail = () => {
                     cardTab === 'products' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Loan Products (10)
+                  Topics ({keyProducts.length})
                 </button>
               </div>
 
@@ -737,7 +742,7 @@ const CourseDetail = () => {
                 Batch Commencement
               </span>
               <p className="text-base font-bold text-slate-900">
-                8th August 2026
+                {batchCommencement}
               </p>
             </div>
 
@@ -746,7 +751,7 @@ const CourseDetail = () => {
                 Schedule & Timing
               </span>
               <p className="text-sm font-bold text-slate-900 leading-snug">
-                Saturday and Sunday, 10:00 AM to 12:30 PM IST
+                {schedule}
               </p>
             </div>
 
@@ -755,7 +760,7 @@ const CourseDetail = () => {
                 Duration & Access
               </span>
               <p className="text-sm font-bold text-slate-900 leading-snug">
-                5 Live Sessions + 6 Months Recording Access
+                {duration} + 6 Months Access
               </p>
             </div>
 
@@ -764,8 +769,8 @@ const CourseDetail = () => {
                 Programme Fee
               </span>
               <p className="text-sm font-bold text-slate-900 leading-snug">
-                Rs. 2,999 (Full) <br />
-                <span className="text-xs font-semibold text-accent">Trial Session: Rs. 99 only</span>
+                {priceDisplay} (Full) <br />
+                <span className="text-xs font-semibold text-accent">Trial Session: {salePriceDisplay} only</span>
               </p>
             </div>
           </div>
@@ -928,22 +933,22 @@ const CourseDetail = () => {
                   Complete Programme
                 </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-black text-slate-900">Rs. 2,999</span>
+                  <span className="text-4xl font-black text-slate-900">{priceDisplay}</span>
                   <span className="text-xs text-slate-500 font-semibold">One-time payment</span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Full 5 live interactive sessions, 6 months recording access, complete templates pack, CMA models, and Certificate of Completion.
+                  Full live interactive sessions, recording access, complete templates pack, CMA models, and Certificate of Completion.
                 </p>
               </div>
 
               <div className="space-y-2.5 text-xs text-slate-700 border-t border-slate-100 pt-4">
                 <div className="flex items-center gap-2">
                   <span className="text-emerald-600 font-bold">✓</span>
-                  <span>5 Live interactive sessions (12.5+ hours)</span>
+                  <span>{duration} instructor-led training</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-emerald-600 font-bold">✓</span>
-                  <span>6 Months full recording access</span>
+                  <span>Full recording & session access</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-emerald-600 font-bold">✓</span>
@@ -967,11 +972,11 @@ const CourseDetail = () => {
                   Trial Access
                 </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-black text-slate-900">Rs. 99</span>
+                  <span className="text-4xl font-black text-slate-900">{salePriceDisplay}</span>
                   <span className="text-xs text-slate-500 font-semibold">First Session Only</span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Attend the first live session on 8th August 2026. Evaluate the curriculum and practitioner delivery before enrolling in the full mastery programme.
+                  Attend the first live session on {batchCommencement}. Evaluate the curriculum and practitioner delivery before enrolling in the full mastery programme.
                 </p>
               </div>
 
@@ -1036,7 +1041,7 @@ const CourseDetail = () => {
               <ol className="space-y-2.5 text-xs sm:text-sm text-slate-700">
                 <li className="flex items-start gap-2.5">
                   <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
-                  <span>Transfer either <strong>Rs. 2,999</strong> (Full Course) or <strong>Rs. 99</strong> (Trial Session) to UPI ID <strong>9820682991@kotak</strong>.</span>
+                  <span>Transfer either <strong>{priceDisplay}</strong> (Full Course) or <strong>{salePriceDisplay}</strong> (Trial Session) to UPI ID <strong>9820682991@kotak</strong>.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
