@@ -5,6 +5,7 @@ import RollingText from './RollingText'
 import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
 import LanguageSelector from './LanguageSelector'
+import DivyamLogo from './DivyamLogo'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -90,6 +91,9 @@ const Navbar = ({ isLoaded }) => {
         maxWidth: isMobile ? '560px' : '1240px',
         left: '50%',
         xPercent: -50,
+        opacity: 1,
+        autoAlpha: 1,
+        pointerEvents: 'auto',
       })
       gsap.set(innerNavRef.current, {
         borderRadius: '999px',
@@ -262,7 +266,7 @@ const Navbar = ({ isLoaded }) => {
       {/* Navbar Container */}
       <nav
         ref={navContainerRef}
-        className="fixed z-[120] will-change-[transform,top,width] opacity-0 pointer-events-none"
+        className="fixed z-[120] will-change-[transform,top,width] pointer-events-auto"
       >
         <div
           ref={innerNavRef}
@@ -270,14 +274,14 @@ const Navbar = ({ isLoaded }) => {
         >
 
           {/* Brand Logo & Name */}
-          <Link to="/" ref={logoRef} className="flex items-center hover:opacity-85 transition-opacity gap-2 sm:gap-2.5 text-slate-900 shrink-0 min-w-0">
+          <Link to="/" ref={logoRef} className="flex items-center hover:opacity-90 transition-opacity gap-2.5 sm:gap-3 text-slate-900 shrink-0 min-w-0 group py-0.5">
             <img 
               src="/divvyam_light.jpeg" 
               alt="Divyam Fincap Services" 
-              className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-lg object-contain shadow-2xs" 
+              className="h-8 sm:h-9 md:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
             />
             <div className="flex flex-col">
-              <span className="font-inter text-xs sm:text-sm md:text-lg font-extrabold tracking-tight text-slate-900 leading-tight whitespace-nowrap">
+              <span className="font-inter text-xs sm:text-sm md:text-lg font-black tracking-tight text-slate-900 leading-tight whitespace-nowrap">
                 Divyam Fincap
               </span>
               <span className="font-inter text-[8px] sm:text-[9px] text-accent font-bold uppercase tracking-wider leading-none">
@@ -352,9 +356,8 @@ const Navbar = ({ isLoaded }) => {
 
           {/* Internal Menu Header */}
           <header className="menu-header absolute top-0 left-0 w-full px-6 md:px-12 py-6 md:py-8 flex items-center justify-between z-50">
-            <Link to="/" onClick={toggleMenu} className="flex items-center gap-2.5 hover:opacity-85 transition-opacity">
-              <img src="/divvyam_light.jpeg" alt="Divyam Logo" className="w-9 h-9 rounded-lg object-contain" />
-              <span className="font-inter text-base sm:text-xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
+            <Link to="/" onClick={toggleMenu} className="flex items-center gap-2 hover:opacity-90 transition-opacity">
+              <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services" className="h-9 sm:h-10 w-auto object-contain" />
             </Link>
 
             <button
