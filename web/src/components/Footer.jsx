@@ -63,11 +63,11 @@ const Footer = () => {
   ]
 
   const serviceLinks = [
-    { label: 'Fund Raising & Debt Syndication', path: '/about' },
-    { label: 'Structured Credit Solutions', path: '/about' },
-    { label: 'Virtual CFO & Strategic Advisory', path: '/about' },
-    { label: 'Wealth Management & Growth', path: '/about' },
-    { label: 'Treasury & Capital Markets', path: '/about' },
+    { label: 'Corporate Loan & Credit Training', path: '/services' },
+    { label: 'Credit Assessment Expertise', path: '/services' },
+    { label: 'Professional Development & Interview Prep', path: '/services' },
+    { label: 'Post-Programme Support', path: '/services' },
+    { label: 'Programme Process', path: '/services' },
     { label: 'Opportunity Board', path: '/gig' }
   ]
 

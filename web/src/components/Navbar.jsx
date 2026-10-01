@@ -27,6 +27,7 @@ const Navbar = ({ isLoaded }) => {
   const navLinks = [
     { key: 'home', name: t('home'), path: '/' },
     { key: 'aboutUs', name: t('aboutUs'), path: '/about' },
+    { key: 'services', name: t('services') || 'Services', path: '/services' },
     { key: 'ourCourses', name: t('ourCourses'), path: '/courses' },
     { key: 'forum', name: t('forum'), path: '/forum' },
     { key: 'gig', name: t('gig'), path: '/gig' },
@@ -271,7 +272,7 @@ const Navbar = ({ isLoaded }) => {
           {/* Brand Logo & Name */}
           <Link to="/" ref={logoRef} className="flex items-center hover:opacity-85 transition-opacity gap-2 sm:gap-2.5 text-slate-900 shrink-0 min-w-0">
             <img 
-              src="/divyam_dark.jpeg" 
+              src="/divvyam_light.jpeg" 
               alt="Divyam Fincap Services" 
               className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-lg object-contain shadow-2xs" 
             />
@@ -352,7 +353,7 @@ const Navbar = ({ isLoaded }) => {
           {/* Internal Menu Header */}
           <header className="menu-header absolute top-0 left-0 w-full px-6 md:px-12 py-6 md:py-8 flex items-center justify-between z-50">
             <Link to="/" onClick={toggleMenu} className="flex items-center gap-2.5 hover:opacity-85 transition-opacity">
-              <img src="/divyam_dark.jpeg" alt="Divyam Logo" className="w-9 h-9 rounded-lg" />
+              <img src="/divvyam_light.jpeg" alt="Divyam Logo" className="w-9 h-9 rounded-lg object-contain" />
               <span className="font-inter text-base sm:text-xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
             </Link>
 

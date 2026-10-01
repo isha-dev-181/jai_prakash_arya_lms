@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import AboutUs from './pages/AboutUs'
+import Services from './pages/Services'
 import Courses from './pages/Courses'
 import Forum from './pages/Forum'
 import Gigs from './pages/Gigs'
@@ -294,6 +295,7 @@ const AppContent = () => {
             <Route path="/" element={<Home isLoaded={isLoaded} />} />
             <Route path="/about" element={<AboutUs />} />
             <Route path="/about-us" element={<Navigate to="/about" replace />} />
+            <Route path="/services" element={<Services />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/forum" element={<Forum />} />
             <Route path="/gig" element={<Gigs />} />

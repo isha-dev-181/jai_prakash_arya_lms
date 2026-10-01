@@ -473,11 +473,12 @@ export const getCourseById = async (req, res) => {
     const userAgent = req.headers['user-agent'];
     const clientIP = req.ip || req.connection.remoteAddress;
 
-    // //console.log(`🔄 Fetching course ${id} and processing VdoCipher videos...`);
-    const course = await courseService.getById(id);
-    // //console.log("Course details fetched:", course);
-    // //console.log("User ID:", userId);
-    // //console.log("user new:",req.user)
+    let course;
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      course = await courseService.getById(id);
+    } else {
+      course = await courseService.getBySlug(id);
+    }
 
     // Skip VdoCipher OTP processing for detail page (data not sent)
     if (course && course.modules && !isDetailPage) {

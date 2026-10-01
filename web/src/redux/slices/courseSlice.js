@@ -24,11 +24,23 @@ export const fetchCourseDetail = createAsyncThunk(
   async (courseId, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem('edrilla_token');
-      const response = await fetch(`${BASE_URL}/courses/${courseId}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+      const target = courseId || 'corporate-loan-and-credit-analysis-mastery-course';
+      
+      // Try direct ID lookup first
+      let response = await fetch(`${BASE_URL}/courses/${target}`, { headers });
+      
+      // If 404/error, try slug lookup
+      if (!response.ok) {
+        response = await fetch(`${BASE_URL}/courses/slug/${target}`, { headers });
+      }
+
+      // If still not ok and target wasn't default slug, try default slug
+      if (!response.ok && target !== 'corporate-loan-and-credit-analysis-mastery-course') {
+        response = await fetch(`${BASE_URL}/courses/slug/corporate-loan-and-credit-analysis-mastery-course`, { headers });
+      }
+
       if (!response.ok) {
         throw new Error('Failed to fetch course details');
       }

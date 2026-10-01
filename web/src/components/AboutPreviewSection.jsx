@@ -34,15 +34,8 @@ const AboutPreviewSection = () => {
     }
   ]
 
-  const institutions = [
-    'IDBI Capital Market Services Ltd',
-    'Edelweiss Financial Services Ltd',
-    'ICICI Bank Limited',
-    'EPL Ltd'
-  ]
-
   return (
-    <section className="py-14 sm:py-20 md:py-28 bg-gradient-to-b from-white via-slate-50 to-white relative overflow-hidden border-t border-slate-200/80">
+    <section className="py-14 sm:py-20 md:py-24 bg-white relative overflow-hidden border-t border-slate-200/80">
       
       {/* Ambient background glow */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-100/40 rounded-full blur-3xl pointer-events-none" />
@@ -67,7 +60,7 @@ const AboutPreviewSection = () => {
         </div>
 
         {/* SCROLL STACK: 3 ROW-WISE STACKING SERVICE CARDS */}
-        <div className="mb-14 sm:mb-20">
+        <div>
           <ScrollStack
             useWindowScroll={true}
             itemDistance={40}
@@ -153,90 +146,6 @@ const AboutPreviewSection = () => {
               </ScrollStackItem>
             ))}
           </ScrollStack>
-        </div>
-
-        {/* FOUNDER PROFILE SPOTLIGHT BANNER */}
-        <div className="bg-gradient-to-br from-[#001c40] via-[#003375] to-[#001738] rounded-3xl text-white p-6 sm:p-8 md:p-12 lg:p-14 shadow-2xl relative overflow-hidden">
-          {/* Subtle Ambient Shapes */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-blue-400/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-72 h-72 bg-sky-400/10 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
-            
-            {/* Founder Avatar & Tag */}
-            <div className="lg:col-span-4 flex flex-col items-center text-center space-y-3 sm:space-y-4">
-              <div className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 rounded-3xl overflow-hidden border-2 border-white/20 shadow-xl bg-slate-900">
-                <img
-                  src="/Arpit.png"
-                  alt="CA Arpit S. Kabra - Founder"
-                  className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent p-2.5 sm:p-3">
-                  <span className="font-inter text-[9px] sm:text-[10px] font-bold text-amber-300 tracking-wider uppercase">
-                    Chartered Accountant
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-inter text-lg sm:text-xl font-bold text-white">CA Arpit S. Kabra</h4>
-                <p className="font-inter text-xs text-blue-200">Founder & Managing Partner</p>
-                <p className="font-inter text-[11px] text-amber-300 mt-0.5 font-semibold">15+ Years in Finance & Treasury</p>
-              </div>
-            </div>
-
-            {/* Narrative & Institutional Heritage */}
-            <div className="lg:col-span-8 space-y-4 sm:space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] sm:text-xs font-bold text-amber-300 uppercase tracking-wider">
-                <span>About Founder</span>
-              </div>
-
-              <h3 className="font-inter text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug">
-                Institutional-Level Expertise with a Relationship-Driven Approach
-              </h3>
-
-              <p className="font-inter text-xs sm:text-sm md:text-base text-blue-100 leading-relaxed font-normal">
-                Led by <strong className="text-white font-bold">CA Arpit S. Kabra</strong>, a qualified Chartered Accountant with over 15 years of experience in the Finance and Treasury domain, Divyam Fincap Services is built on a strong foundation of delivering structured and outcome-driven financial solutions.
-              </p>
-
-              {/* Marquee Institutions Grid */}
-              <div className="pt-1 sm:pt-2">
-                <p className="font-inter text-[11px] sm:text-xs font-bold text-blue-200 uppercase tracking-wider mb-2">
-                  Prior Leadership & Institutional Pedigree:
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
-                  {institutions.map((inst, i) => (
-                    <div
-                      key={i}
-                      className="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2 text-xs font-bold text-white"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-                      <span className="truncate">{inst}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Action Link */}
-              <div className="pt-2 sm:pt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-                <Link
-                  to="/about"
-                  className="bg-white text-slate-900 hover:bg-blue-50 font-bold px-6 py-2.5 rounded-full font-inter text-xs uppercase tracking-wider transition-all shadow-md text-center"
-                >
-                  Read Full Profile & About Us
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-book-consultation', { detail: { service: 'Senior Corporate Advisory & Treasury' } }))}
-                  className="text-xs font-bold text-blue-200 hover:text-white transition-colors cursor-pointer text-center py-1"
-                >
-                  Schedule Strategic Call →
-                </button>
-              </div>
-
-            </div>
-
-          </div>
         </div>
 
       </div>
