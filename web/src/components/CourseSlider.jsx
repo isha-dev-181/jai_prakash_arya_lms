@@ -76,7 +76,7 @@ const SwimlaneRow = ({ category, courses, navigate }) => {
                     src={(() => {
                       const imgPath = course.thumbnail || course.horizontalCarouselImage || course.verticalCarouselImage;
                       if (!imgPath) return "/banner.png";
-                      const rawBase = import.meta.env.VITE_IMAGE_URL || import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.edrilla.com';
+                      const rawBase = import.meta.env.VITE_IMAGE_URL || import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.divyamfin.com';
                       const baseUrl = rawBase.replace(/\/api\/v1\/?$/, '');
                       return `${baseUrl}${imgPath.startsWith('/') ? '' : '/'}${imgPath}`;
                     })()}

@@ -10,7 +10,7 @@ import './Login.css'
 const Login = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const { loading, error, token } = useSelector((state) => state.auth)
+  const { loading, error, token, user } = useSelector((state) => state.auth)
   const { t } = useLanguage()
 
   const [email, setEmail] = useState('')
@@ -24,8 +24,8 @@ const Login = () => {
 
   // Redirect if already logged in
   useEffect(() => {
-    if (token) navigate('/dashboard', { replace: true })
-  }, [token, navigate])
+    if (token || user) navigate('/dashboard', { replace: true })
+  }, [token, user, navigate])
 
   // Clear error when inputs change
   useEffect(() => {
@@ -45,7 +45,10 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!email.trim() || !password.trim()) return
-    dispatch(loginUser({ email: email.trim(), password }))
+    const result = await dispatch(loginUser({ email: email.trim(), password }))
+    if (loginUser.fulfilled.match(result)) {
+      navigate('/dashboard', { replace: true })
+    }
   }
 
   const openForgotModal = () => {
@@ -166,7 +169,7 @@ const Login = () => {
                 id="login-email"
                 type="email"
                 className="login-input"
-                placeholder="scholar@edrilla.com"
+                placeholder="learner@nexprism.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -234,7 +237,7 @@ const Login = () => {
         </div>
 
         <div className="login-footer">
-          © 2024 EDRILLA V2.0. ALL RIGHTS RESERVED.
+          © 2026 DIVYAM FINCAP SERVICES. ALL RIGHTS RESERVED.
         </div>
       </div>
 
@@ -253,7 +256,7 @@ const Login = () => {
 
         <div className="testimonial-card">
           <p className="testimonial-quote">
-            "The precision of Edrilla's curriculum isn't just educational—it's transformative. It's the standard for those who reject the average."
+            "The precision of Divyam's financial curriculum isn't just educational—it's transformative. It's the benchmark for those seeking mastery in corporate credit analysis and loan underwriting."
           </p>
         </div>
 
@@ -269,7 +272,7 @@ const Login = () => {
         </div>
 
         <p className="right-description">
-          Join an elite network of practitioners bridging the gap between theory and mastery.
+          Join an elite network of finance practitioners and analysts bridging the gap between theory and practical corporate execution.
         </p>
 
         <div className="nav-arrows">
@@ -315,7 +318,7 @@ const Login = () => {
                 id="forgot-email"
                 type="email"
                 className="forgot-modal__input"
-                placeholder="scholar@edrilla.com"
+                placeholder="learner@nexprism.com"
                 value={forgotEmail}
                 onChange={(event) => setForgotEmail(event.target.value)}
                 autoComplete="email"

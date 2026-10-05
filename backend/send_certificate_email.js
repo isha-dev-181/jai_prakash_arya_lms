@@ -18,7 +18,7 @@ const transporter = nodemailer.createTransport({
   port: Number(process.env.SMTP_PORT) || 587,
   secure: process.env.SMTP_SECURE === 'true',
   auth: {
-    user: process.env.SMTP_USER || 'support@edrilla.com',
+    user: process.env.SMTP_USER || 'support@divyamfincap.com',
     pass: process.env.SMTP_PASS || 'vjbfuqityyfivvii',
   },
 });
@@ -88,10 +88,10 @@ async function sendCertificateEmail(certificateId) {
       ? new Date(cert.completion_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 
     await transporter.sendMail({
-      from: `"Divyam Fincap Services" <${process.env.SMTP_USER || 'support@edrilla.com'}>`,
+      from: `"Divyam Fincap Services" <${process.env.SMTP_USER || 'support@divyamfincap.com'}>`,
       to: studentEmail,
-      subject: `Your Certificate for ${courseName} - Edrilla`,
-      html: `<!DOCTYPE html><html><head><style>body{font-family:Arial,sans-serif;background:#f4f7fa;padding:40px 10px}.container{max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden}.header{background:#0d1b2a;padding:50px 30px;text-align:center;border-bottom:5px solid #B1E346}.header h1{color:#fff;margin:0;font-size:32px;letter-spacing:6px}.content{padding:40px 35px}.content h2{color:#0d1b2a}.footer{background:#0d1b2a;padding:40px;text-align:center;color:#94a3b8}</style></head><body><div class="container"><div class="header"><h1>EDRILLA</h1></div><div class="content"><h2>Congratulations, ${studentName}!</h2><p>You have successfully completed <strong>${courseName}</strong>${completionDate ? ` on <strong>${completionDate}</strong>` : ''}.</p><p>Your certificate is attached.</p></div><div class="footer"><p style="color:#fff;font-size:18px;font-weight:bold">EDRILLA</p><p>Warm Regards,<br>Team Lapaas</p></div></div></body></html>`,
+      subject: `Your Certificate for ${courseName} - Divyam`,
+      html: `<!DOCTYPE html><html><head><style>body{font-family:Arial,sans-serif;background:#f4f7fa;padding:40px 10px}.container{max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden}.header{background:#0d1b2a;padding:50px 30px;text-align:center;border-bottom:5px solid #B1E346}.header h1{color:#fff;margin:0;font-size:32px;letter-spacing:6px}.content{padding:40px 35px}.content h2{color:#0d1b2a}.footer{background:#0d1b2a;padding:40px;text-align:center;color:#94a3b8}</style></head><body><div class="container"><div class="header"><h1>DIVYAM FINCAP SERVICES</h1></div><div class="content"><h2>Congratulations, ${studentName}!</h2><p>You have successfully completed <strong>${courseName}</strong>${completionDate ? ` on <strong>${completionDate}</strong>` : ''}.</p><p>Your certificate is attached.</p></div><div class="footer"><p style="color:#fff;font-size:18px;font-weight:bold">DIVYAM FINCAP SERVICES</p><p>Warm Regards,<br>Team Lapaas</p></div></div></body></html>`,
       attachments: [{ filename: `Certificate_${courseName.replace(/\s+/g, '_')}.pdf`, path: pdfPath }],
     });
 

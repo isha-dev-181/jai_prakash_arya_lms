@@ -24,13 +24,13 @@ const transporter = nodemailer.createTransport({
   port: Number(process.env.SMTP_PORT) || 587,
   secure: process.env.SMTP_SECURE === 'true',
   auth: {
-    user: process.env.SMTP_USER || 'support@edrilla.com',
+    user: process.env.SMTP_USER || 'support@divyamfincap.com',
     pass: process.env.SMTP_PASS || 'vjbfuqityyfivvii',
   },
 });
 
 const info = await transporter.sendMail({
-  from: `"Divyam Fincap Services" <${process.env.SMTP_USER || 'support@edrilla.com'}>`,
+  from: `"Divyam Fincap Services" <${process.env.SMTP_USER || 'support@divyamfincap.com'}>`,
   to: 'anshuljha1149@gmail.com',
   subject: 'Test Excel File - Certificate Report',
   text: 'Please find attached the test Excel file.',

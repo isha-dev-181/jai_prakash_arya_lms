@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
-const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.edrilla.com';
-// const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.edrilla.com';
+const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
+// const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
 
 export const fetchCourses = createAsyncThunk(
   'courses/fetchCourses',
@@ -23,7 +23,7 @@ export const fetchCourseDetail = createAsyncThunk(
   'courses/fetchCourseDetail',
   async (courseId, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem('edrilla_token');
+      const token = localStorage.getItem('divyam_token');
       const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
       const target = courseId || 'corporate-loan-and-credit-analysis-mastery-course';

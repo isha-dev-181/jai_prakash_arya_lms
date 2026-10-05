@@ -108,8 +108,8 @@ const DashboardHeader = () => {
 
   const handleLogout = () => {
     try {
-      localStorage.removeItem('edrilla_token')
-      localStorage.removeItem('edrilla_user')
+      localStorage.removeItem('divyam_token')
+      localStorage.removeItem('divyam_user')
       localStorage.removeItem('user')
       localStorage.removeItem('userInfo')
       dispatch(logout())

@@ -12,7 +12,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 gsap.registerPlugin(ScrollTrigger)
 
 const Navbar = ({ isLoaded }) => {
-  const { token } = useSelector((state) => state.auth)
+  const { token, user } = useSelector((state) => state.auth)
   const { theme } = useTheme()
   const { t } = useLanguage()
   const location = useLocation()
@@ -323,10 +323,10 @@ const Navbar = ({ isLoaded }) => {
             <LanguageSelector className="hidden xl:inline-block" />
 
             <Link
-              to={token ? "/dashboard" : "/login"}
+              to={token || user ? "/dashboard" : "/login"}
               className="relative group bg-accent hover:bg-[#002657] text-white font-bold px-3.5 sm:px-5 md:px-6 py-1.5 sm:py-2 md:py-2 rounded-full font-inter text-[10px] sm:text-[11px] md:text-xs uppercase tracking-wider overflow-hidden transition-all duration-300 hover:scale-[1.03] active:scale-95 shadow-accent-soft flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <span className="relative z-10">{token ? t('dashboard') : t('signIn')}</span>
+              <span className="relative z-10">{token || user ? t('dashboard') : t('signIn')}</span>
               <div className="absolute inset-0 bg-white/25 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out skew-x-12" />
             </Link>
 

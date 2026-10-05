@@ -256,7 +256,7 @@ const DashboardCourses = () => {
                       const thumb = item.thumbnail;
                       if (!thumb) return '/herocard.png';
                       if (thumb.startsWith('http')) return thumb;
-                      const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.edrilla.com';
+                      const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.divyamfin.com';
                       const baseUrl = rawBase.replace(/\/api\/v1\/?$/, '');
                       return `${baseUrl}${thumb.startsWith('/') ? '' : '/'}${thumb}`;
                   })(),

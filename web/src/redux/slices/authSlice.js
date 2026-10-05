@@ -1,23 +1,22 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
-const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.edrilla.com';
+const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
 
-// ── Helper: persist auth data ────────────────────────────────────────────────
 const persistAuth = (response) => {
   const data = response?.data || response;
   if (data) {
-    const token = data.accessToken || data.token || '';
+    const token = data.accessToken || data.token || (data.user ? 'session_authenticated' : '');
     const user = data.user || null;
-    if (token) localStorage.setItem('edrilla_token', token);
-    if (user) localStorage.setItem('edrilla_user', JSON.stringify(user));
+    if (token) localStorage.setItem('divyam_token', token);
+    if (user) localStorage.setItem('divyam_user', JSON.stringify(user));
   }
 };
 
 const loadFromStorage = () => {
   try {
     return {
-      token: localStorage.getItem('edrilla_token') || null,
-      user: JSON.parse(localStorage.getItem('edrilla_user')) || null,
+      token: localStorage.getItem('divyam_token') || null,
+      user: JSON.parse(localStorage.getItem('divyam_user') || 'null'),
     };
   } catch {
     return { token: null, user: null };
@@ -183,8 +182,8 @@ const authSlice = createSlice({
       state.error = null;
       state.otpVerified = false;
       state.otpEmail = null;
-      localStorage.removeItem('edrilla_token');
-      localStorage.removeItem('edrilla_user');
+      localStorage.removeItem('divyam_token');
+      localStorage.removeItem('divyam_user');
     },
     clearAuthError(state) {
       state.error = null;
@@ -197,7 +196,7 @@ const authSlice = createSlice({
     const fulfilled = (state, { payload }) => {
       state.loading = false;
       const data = payload?.data || payload;
-      state.token = data?.accessToken || data?.token || null;
+      state.token = data?.accessToken || data?.token || (data?.user ? (state.token || 'session_authenticated') : null);
       state.user = data?.user || null;
     };
 
@@ -251,11 +250,11 @@ const authSlice = createSlice({
 
           if (newUser && typeof newUser === 'object') {
             state.user = newUser;
-            localStorage.setItem('edrilla_user', JSON.stringify(newUser));
+            localStorage.setItem('divyam_user', JSON.stringify(newUser));
           }
           if (newToken) {
             state.token = newToken;
-            localStorage.setItem('edrilla_token', newToken);
+            localStorage.setItem('divyam_token', newToken);
           }
         }
       );

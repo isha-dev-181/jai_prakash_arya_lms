@@ -376,9 +376,9 @@ const App = () => {
     setSessionExpired(false);
 
     // Clear user data
-    localStorage.removeItem("edrilla_token");
-    localStorage.removeItem("edrilla_user");
-    localStorage.removeItem("edrilla_refresh");
+    localStorage.removeItem("divyam_token");
+    localStorage.removeItem("divyam_user");
+    localStorage.removeItem("divyam_refresh");
 
     // Redirect the user to the login page
     window.location.href = "/login";

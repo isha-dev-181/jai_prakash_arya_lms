@@ -48,7 +48,7 @@ createRoot(document.getElementById('root')).render(
 )
 
 // Auto-connect socket if we have a stored token
-const token = localStorage.getItem('edrilla_token');
+const token = localStorage.getItem('divyam_token');
 if (token) {
   store.dispatch(connectSocket());
 }

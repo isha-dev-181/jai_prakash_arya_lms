@@ -99,10 +99,9 @@ const GrowthSection = () => {
           
           <div className="flex flex-col gap-4 w-full md:w-fit">
               <a 
-                href="https://apps.apple.com/in/app/edrilla-business-booster/id6751890495"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 px-8 py-4 bg-white/5 text-normal border border-white/10 transition-all group/store hover:bg-white/10 hover:border-white/20 active:scale-95 w-full md:w-[240px] rounded-none"
+                href="#"
+                onClick={(e) => { e.preventDefault(); alert("Divyam Mobile App is coming soon!"); }}
+                className="flex items-center gap-4 px-8 py-4 bg-white/5 text-normal border border-white/10 transition-all group/store hover:bg-white/10 hover:border-white/20 active:scale-95 w-full md:w-[240px] rounded-none cursor-pointer"
               >
                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.1 2.48-1.34.03-1.77-.79-3.29-.79-1.53 0-2.01.77-3.27.82-1.31.05-2.36-1.31-3.2-2.52C4.12 17.02 2.8 12.19 4.54 9.13c.87-1.55 2.46-2.53 4.2-2.56 1.32-.03 2.58.89 3.39.89.8 0 2.34-1.12 3.91-.96 1.13.05 3.01.46 4.14 2.11-.09.06-2.02 1.18-2 3.51.03 2.82 2.45 3.76 2.48 3.77-.02.06-.39 1.35-1.32 2.74M15.25 2c-.03 2.01-1.67 3.63-3.61 3.58.03-2.01 1.7-3.63 3.61-3.58z"/>
@@ -114,10 +113,9 @@ const GrowthSection = () => {
               </a>
               
               <a 
-                href="https://play.google.com/store/apps/details?id=com.edrilla.app&pcampaignid=web_share"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 px-8 py-4 bg-accent text-dark border border-accent transition-all group/store rounded-none shadow-[0_10px_30px_rgba(139, 92, 246,0.2)] hover:scale-[1.02] active:scale-95 w-full md:w-[240px]"
+                href="#"
+                onClick={(e) => { e.preventDefault(); alert("Divyam Mobile App is coming soon!"); }}
+                className="flex items-center gap-4 px-8 py-4 bg-accent text-dark border border-accent transition-all group/store rounded-none shadow-[0_10px_30px_rgba(139, 92, 246,0.2)] hover:scale-[1.02] active:scale-95 w-full md:w-[240px] cursor-pointer"
               >
                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.1-.12V1.934a1 1 0 01.099-.12zM14.5 12.707L3.921 23.286c.056.01.114.014.173.014a1 1 0 00.707-.293L15.914 14.12 14.5 12.707zM15.914 9.88l-1.414-1.414L3.921.714a1 1 0 00-.707-.293.991.991 0 00-.173.014L14.5 11.293 15.914 9.88zm1.086 1.086l3.414 3.414a1 1 0 010 1.414l-3.414 3.414-2.121-2.121 2.121-2.121 3.414-3.414a1 1 0 010-1.414l-3.414-3.414 2.121-2.121z"/>

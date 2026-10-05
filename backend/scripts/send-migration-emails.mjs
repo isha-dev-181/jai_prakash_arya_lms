@@ -30,7 +30,7 @@ const HTML_TEMPLATE = (name, email, passwordText) => `
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to Edrilla</title>
+    <title>Welcome to Divyam Fincap Services</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 0; }
         .container { max-width: 600px; margin: 20px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; }
@@ -53,7 +53,7 @@ const HTML_TEMPLATE = (name, email, passwordText) => `
 <body>
     <div class="container">
         <div class="header">
-            <h1>EDRILLA</h1>
+            <h1>DIVYAM FINCAP SERVICES</h1>
             <p>Empowering Your Learning Journey</p>
         </div>
         <div class="content">
@@ -73,24 +73,19 @@ const HTML_TEMPLATE = (name, email, passwordText) => `
             </div>
 
             <div class="download-box">
-                <h3>Download the Edrilla App</h3>
-                <p>Get the app to access your course and join the community chat.</p>
+                <h3>Access the Divyam Platform</h3>
+                <p>Access your course online anytime.</p>
                 <div class="badge-container">
-                    <a href="https://play.google.com/store/apps/details?id=com.edrilla.app" class="badge">
-                        <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="60">
-                    </a>
-                    <a href="https://apps.apple.com/in/app/edrilla-business-booster/id6751890495" class="badge">
-                        <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-app-store.svg" alt="Download on the App Store" height="40" style="margin-bottom: 9px;">
-                    </a>
+                    <a href="https://learning.divyamfin.com" style="display:inline-block; padding:10px 20px; background:#4338ca; color:#fff; border-radius:6px; text-decoration:none; font-weight:bold;">🌐 Web Portal</a>
                 </div>
             </div>
             
-            <p>For any queries, contact us at <a href="mailto:support@edrilla.com" class="support-link">support@edrilla.com</a>.</p>
+            <p>For any queries, contact us at <a href="mailto:support@divyamfin.com" class="support-link">support@divyamfin.com</a>.</p>
 
-            <p>Happy Learning!<br>Team Edrilla</p>
+            <p>Happy Learning!<br>Team Divyam</p>
         </div>
         <div class="footer">
-            &copy; 2026 Edrilla. All rights reserved.
+            &copy; 2026 Divyam. All rights reserved.
         </div>
     </div>
 </body>
@@ -123,7 +118,7 @@ async function main() {
             await emailService.getTransporter("transactional").sendMail({
                 from: emailService.getFrom("transactional"),
                 to: email,
-                subject: 'Welcome to Edrilla – AI Live Classes Access (Migration)',
+                subject: 'Welcome to Divyam Fincap Services – AI Live Classes Access (Migration)',
                 html: HTML_TEMPLATE(name, email, "Your existing account password")
             });
             await new Promise(r => setTimeout(r, 100));

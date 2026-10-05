@@ -30,7 +30,7 @@ const io = new Server(server, {
     origin: (origin, callback) => {
       const allowedOrigins = [
         "http://localhost:5173",
-        "https://edrilla.com",
+        "https://learning.divyamfin.com",
         "https://edrila.nexprism.in",
         "http://edrila.nexprism.in",
         "https://lapaas.com",

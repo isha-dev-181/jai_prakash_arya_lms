@@ -93,7 +93,7 @@ const translations = {
 
     // Purchases & Ledger
     archiveLedger: 'ARCHIVE & LEDGER',
-    purchasesLedgerSub: 'Persistent record of intellectual acquisitions and institutional investments across the Edrilla network.',
+    purchasesLedgerSub: 'Persistent record of intellectual acquisitions and institutional investments across the Divyam network.',
     moduleArchive: 'MODULE ARCHIVE',
     acquisition: 'ACQUISITION',
     amount: 'AMOUNT',
@@ -421,9 +421,9 @@ const translations = {
     faqTitle: 'FREQUENTLY ASKED QUESTIONS',
     faqSubtitle: 'Everything you need to know about our courses, certification, and career placement support.',
     
-    comparisonTitle: 'Divyam Fincap Services VS TRADITIONAL LEARNING',
+    comparisonTitle: 'DIVYAM VS TRADITIONAL LEARNING',
     comparisonSubtitle: 'Discover why thousands of professionals choose our execution-focused learning model.',
-    edrillaAdvantage: 'The Edrilla Advantage',
+    divyamAdvantage: 'The Divyam Advantage',
     traditionalWay: 'Traditional Education',
     
     benefitsTitle: 'WHY LEARN WITH US',
@@ -952,9 +952,9 @@ const translations = {
     faqTitle: 'अक्सर पूछे जाने वाले प्रश्न (FAQ)',
     faqSubtitle: 'हमारे पाठ्यक्रमों, प्रमाणन और करियर सहायता के बारे में सब कुछ जानें।',
     
-    comparisonTitle: 'पारंपरिक शिक्षा बनाम एड्रिला',
+    comparisonTitle: 'पारंपरिक शिक्षा बनाम दिव्यम',
     comparisonSubtitle: 'जानें कि हजारों पेशेवर हमारे निष्पादन-केंद्रित शिक्षण मॉडल को क्यों चुनते हैं।',
-    edrillaAdvantage: 'एड्रिला का लाभ',
+    divyamAdvantage: 'दिव्यम का लाभ',
     traditionalWay: 'पारंपरिक शिक्षा प्रणाली',
     
     benefitsTitle: 'हमारे साथ क्यों सीखें',

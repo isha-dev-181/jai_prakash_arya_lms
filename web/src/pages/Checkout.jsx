@@ -27,7 +27,7 @@ const Checkout = () => {
    const { settings, coupons, couponData, couponError, couponLoading } = useSelector(state => state.config)
    const authUser = useSelector(state => state.auth?.user)
 
-   const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.edrilla.com';
+   const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.divyamfin.com';
    const BASE_API = rawBase.replace(/\/api\/v1\/?$/, '');
 
    const [formData, setFormData] = useState(() => {
@@ -249,7 +249,7 @@ const Checkout = () => {
    useEffect(() => {
       const localUser = (() => {
          try {
-            return JSON.parse(localStorage.getItem('edrilla_user') || '{}')
+            return JSON.parse(localStorage.getItem('divyam_user') || '{}')
          } catch { return {} }
       })()
       const verified = Boolean(
@@ -310,7 +310,7 @@ const Checkout = () => {
          setIsVerified(true)
          // If backend returned updated user, persist it
          if (data?.data?.user) {
-            try { localStorage.setItem('edrilla_user', JSON.stringify(data.data.user)) } catch { }
+            try { localStorage.setItem('divyam_user', JSON.stringify(data.data.user)) } catch { }
          }
          setOtpMessage('Email verified')
          setShowOTPModal(false)

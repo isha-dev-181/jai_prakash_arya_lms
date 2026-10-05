@@ -172,7 +172,7 @@ const AcademicInfo = () => {
                         <div className="flex gap-2">
                            {doc.Doc && (
                               <a 
-                                 href={`https://api.edrilla.com/uploads/${doc.Doc}`} 
+                                 href={`https://api.divyamfin.com/uploads/${doc.Doc}`} 
                                  target="_blank" 
                                  rel="noreferrer"
                                  className="p-2.5 bg-amber-100 border border-amber-300 text-amber-900 hover:bg-amber-400 hover:text-white transition-all rounded-lg"

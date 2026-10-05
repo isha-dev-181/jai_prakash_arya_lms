@@ -191,7 +191,7 @@ const Signup = () => {
                 id="signup-email"
                 type="email"
                 className="signup-input"
-                placeholder="scholar@edrilla.com"
+                placeholder="learner@nexprism.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -312,7 +312,7 @@ const Signup = () => {
         </div>
 
         <div className="signup-footer">
-          © 2024 EDRILLA V2.0. ALL RIGHTS RESERVED.
+          © 2026 DIVYAM FINCAP SERVICES. ALL RIGHTS RESERVED.
         </div>
       </div>
 
@@ -331,7 +331,7 @@ const Signup = () => {
 
         <div className="testimonial-card">
           <p className="testimonial-quote">
-            "Joining Edrilla isn't just about learning; it's about entering an ecosystem designed for those who refuse to settle for the ordinary."
+            "Joining Divyam Fincap Services isn't just about learning; it's about entering an elite financial ecosystem designed for excellence in corporate lending and credit evaluation."
           </p>
         </div>
 
@@ -347,7 +347,7 @@ const Signup = () => {
         </div>
 
         <p className="right-description">
-          Unlock your potential within a community that values deep work and tactical precision.
+          Unlock your financial career potential within a community that values deep credit analysis and financial precision.
         </p>
 
         <div className="nav-arrows">

@@ -18,7 +18,7 @@ const resetAdmin = async () => {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('Connected to MongoDB');
 
-    const adminEmails = ['admin@divyamfincap.com', 'admin@edrilla.com'];
+    const adminEmails = ['admin@divyamfincap.com', 'admin@divyamfincap.com'];
     const newPassword = 'Admin@123';
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
@@ -55,7 +55,7 @@ const resetAdmin = async () => {
     }
 
     console.log('\n--- ADMIN CREDENTIALS ---');
-    console.log('Email: admin@divyamfincap.com (or admin@edrilla.com)');
+    console.log('Email: admin@divyamfincap.com (or admin@divyamfincap.com)');
     console.log('Password: Admin@123');
     console.log('-------------------------\n');
 
