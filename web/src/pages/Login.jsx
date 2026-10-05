@@ -89,18 +89,30 @@ const Login = () => {
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       try {
-        const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-        });
-        const googleUser = await userInfoRes.json();
+        const token = tokenResponse?.access_token;
+        if (!token) return;
 
-        if (googleUser.email) {
-          dispatch(googleLoginUser({
-            email: googleUser.email,
-            fullName: googleUser.name || googleUser.given_name || 'Google User',
-            deviceId: 'browser',
-            platform: 'web'
-          }));
+        let googleUser = {};
+        try {
+          const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          googleUser = await userInfoRes.json();
+        } catch (e) {
+          // Proceed with token even if client userInfo fetch fails
+        }
+
+        const result = await dispatch(googleLoginUser({
+          googleAccessToken: token,
+          accessToken: token,
+          email: googleUser.email,
+          fullName: googleUser.name || googleUser.given_name || 'Google User',
+          deviceId: 'browser',
+          platform: 'web'
+        }));
+
+        if (googleLoginUser.fulfilled.match(result)) {
+          navigate('/dashboard', { replace: true });
         }
       } catch (err) {
         console.error('Google User Info Error:', err);
