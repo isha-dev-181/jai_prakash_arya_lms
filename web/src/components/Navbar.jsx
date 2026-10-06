@@ -276,9 +276,9 @@ const Navbar = ({ isLoaded }) => {
           {/* Brand Logo & Name */}
           <Link to="/" ref={logoRef} className="flex items-center hover:opacity-90 transition-opacity gap-2.5 sm:gap-3 text-slate-900 shrink-0 min-w-0 group py-0.5">
             <img 
-              src="/divvyam_light.jpeg" 
+              src="/logo/divvyam_light.jpeg" 
               alt="Divyam Fincap Services" 
-              className="h-8 sm:h-9 md:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
+              className="h-8 sm:h-9 md:h-10 w-auto object-contain rounded-lg transition-transform duration-300 group-hover:scale-105" 
             />
             <div className="flex flex-col">
               <span className="font-inter text-xs sm:text-sm md:text-lg font-black tracking-tight text-slate-900 leading-tight whitespace-nowrap">
@@ -356,8 +356,16 @@ const Navbar = ({ isLoaded }) => {
 
           {/* Internal Menu Header */}
           <header className="menu-header absolute top-0 left-0 w-full px-6 md:px-12 py-6 md:py-8 flex items-center justify-between z-50">
-            <Link to="/" onClick={toggleMenu} className="flex items-center gap-2 hover:opacity-90 transition-opacity">
-              <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services" className="h-9 sm:h-10 w-auto object-contain" />
+            <Link to="/" onClick={toggleMenu} className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
+              <img src="/logo/divvyam_light.jpeg" alt="Divyam Fincap Services" className="h-9 sm:h-10 w-auto object-contain" />
+              <div className="flex flex-col text-left">
+                <span className="font-inter text-base sm:text-lg font-black tracking-tight text-slate-900 leading-tight">
+                  Divyam Fincap
+                </span>
+                <span className="font-inter text-[9px] text-accent font-bold uppercase tracking-wider leading-none">
+                  Services
+                </span>
+              </div>
             </Link>
 
             <button

@@ -92,21 +92,9 @@ const Login = () => {
         const token = tokenResponse?.access_token;
         if (!token) return;
 
-        let googleUser = {};
-        try {
-          const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          googleUser = await userInfoRes.json();
-        } catch (e) {
-          // Proceed with token even if client userInfo fetch fails
-        }
-
         const result = await dispatch(googleLoginUser({
           googleAccessToken: token,
           accessToken: token,
-          email: googleUser.email,
-          fullName: googleUser.name || googleUser.given_name || 'Google User',
           deviceId: 'browser',
           platform: 'web'
         }));
@@ -115,7 +103,7 @@ const Login = () => {
           navigate('/dashboard', { replace: true });
         }
       } catch (err) {
-        console.error('Google User Info Error:', err);
+        console.error('Google Login Error:', err);
       }
     },
     onError: (error) => console.log('Login Failed:', error),

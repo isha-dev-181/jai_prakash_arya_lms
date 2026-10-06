@@ -12,8 +12,8 @@ import type {
   PasswordResetData,
 } from "../../types/auth";
 
-// API base URL
-const API_BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000/";
+// API base URL fallback
+const API_BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:5000";
 
 // Helper function to handle API errors
 const handleApiError = (error: unknown): string => {
@@ -90,11 +90,10 @@ export const signup = createAsyncThunk<
 >("auth/signup", async (userData, { rejectWithValue }) => {
   try {
     const response = await axiosInstance.post<ApiResponse<AuthResponse>>(
-      `${API_BASE_URL}/signup`,
+      "/signup",
       {
         email: userData.email,
         password: userData.password,
-
         fullName: userData.fullName,
         role: "admin",
       }
@@ -131,14 +130,8 @@ export const logout = createAsyncThunk<void, void, { rejectValue: string }>(
       const token =
         localStorage.getItem("accessToken") || localStorage.getItem("token");
 
-      if (token) {
-        await fetch(`${API_BASE_URL}api/v1/logout`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          credentials: "include",
-        });
+      if (token && token !== "cookie-session") {
+        await axiosInstance.post("/logout-all-sessions").catch(() => {});
       }
 
       // Clear all tokens
@@ -146,6 +139,7 @@ export const logout = createAsyncThunk<void, void, { rejectValue: string }>(
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
+      localStorage.removeItem("role");
 
       window.location.href = "/signin"; // Redirect to login page
     } catch (error) {
@@ -154,6 +148,7 @@ export const logout = createAsyncThunk<void, void, { rejectValue: string }>(
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
+      localStorage.removeItem("role");
     }
   }
 );
@@ -180,21 +175,10 @@ export const checkAuthStatus = createAsyncThunk<
       try {
         const user: User = JSON.parse(storedUser);
 
-        // Verify with server — for cookie sessions rely on HttpOnly cookie (withCredentials)
-        const headers: Record<string, string> = {};
-        if (!isCookieSession) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
+        const response = await axiosInstance.get<ApiResponse<{ user: User }>>("/me");
 
-        const response = await axiosInstance.get<ApiResponse<{ user: User }>>(
-          `${API_BASE_URL}/me`,
-          { headers, withCredentials: true }
-        );
-
-        if (response) {
-          const data = response.data;
-          const serverUser = data.data?.user || user;
-          // /me may not return `role` — fall back to what was stored at login
+        if (response?.data?.data?.user) {
+          const serverUser = response.data.data.user;
           if (!serverUser.role) {
             const storedRole = localStorage.getItem("role");
             if (storedRole) {
@@ -203,22 +187,16 @@ export const checkAuthStatus = createAsyncThunk<
           }
           return { user: serverUser, token };
         } else {
-          // Token is invalid, clear storage
-          if (!isCookieSession) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("accessToken");
-            localStorage.removeItem("refreshToken");
-            localStorage.removeItem("user");
-          }
-          return rejectWithValue("Token validation failed");
+          return { user, token };
         }
       } catch (error) {
-        if (axios.isAxiosError(error) && error.response) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
           if (!isCookieSession) {
             localStorage.removeItem("token");
             localStorage.removeItem("accessToken");
             localStorage.removeItem("refreshToken");
             localStorage.removeItem("user");
+            localStorage.removeItem("role");
           }
           return rejectWithValue(
             error.response.data?.message || "Token validation failed"
@@ -230,35 +208,29 @@ export const checkAuthStatus = createAsyncThunk<
 
     // Fallback to server verification
     try {
-      const fallbackHeaders: Record<string, string> = {};
-      if (token !== "cookie-session") {
-        fallbackHeaders["Authorization"] = `Bearer ${token}`;
-      }
-      const response = await axios.get<ApiResponse<{ user: User }>>(
-        `${API_BASE_URL}/me`,
-        {
-          headers: fallbackHeaders,
-          withCredentials: true,
-        }
-      );
+      const response = await axiosInstance.get<ApiResponse<{ user: User }>>("/me");
 
       const data = response.data;
-      return { user: data.data?.user!, token };
+      if (data?.data?.user) {
+        return { user: data.data.user, token };
+      }
+      return rejectWithValue("User not found in response");
     } catch (error) {
       if (!isCookieSession) {
         localStorage.removeItem("token");
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
         localStorage.removeItem("user");
+        localStorage.removeItem("role");
       }
       return rejectWithValue(handleApiError(error));
     }
   } catch (error) {
-    // If we're at the top-level catch without token resolution we just have to clear everything we can
     localStorage.removeItem("token");
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");
+    localStorage.removeItem("role");
     return rejectWithValue(handleApiError(error));
   }
 });
@@ -269,26 +241,11 @@ export const updateProfile = createAsyncThunk<
   { rejectValue: string }
 >("auth/updateProfile", async (profileData, { rejectWithValue }) => {
   try {
-    const token =
-      localStorage.getItem("accessToken") || localStorage.getItem("token");
-
-    const response = await fetch(`${API_BASE_URL}/auth/profile`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(profileData),
-      credentials: "include",
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return rejectWithValue(data.message || "Profile update failed");
-    }
-
-    return data;
+    const response = await axiosInstance.put<ApiResponse<{ user: User }>>(
+      "/profile",
+      profileData
+    );
+    return response.data as any;
   } catch (error) {
     return rejectWithValue(handleApiError(error));
   }
@@ -300,21 +257,11 @@ export const forgotPassword = createAsyncThunk<
   { rejectValue: string }
 >("auth/forgotPassword", async (email, { rejectWithValue }) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return rejectWithValue(data.message || "Failed to send reset email");
-    }
-
-    return data;
+    const response = await axiosInstance.post<{ message: string; success: boolean }>(
+      "/forgot-password",
+      { email }
+    );
+    return response.data;
   } catch (error) {
     return rejectWithValue(handleApiError(error));
   }
@@ -326,21 +273,11 @@ export const resetPassword = createAsyncThunk<
   { rejectValue: string }
 >("auth/resetPassword", async ({ token, password }, { rejectWithValue }) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ token, password }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return rejectWithValue(data.message || "Password reset failed");
-    }
-
-    return data;
+    const response = await axiosInstance.post<{ message: string; success: boolean }>(
+      "/reset-password",
+      { token, password }
+    );
+    return response.data;
   } catch (error) {
     return rejectWithValue(handleApiError(error));
   }

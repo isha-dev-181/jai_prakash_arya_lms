@@ -308,16 +308,18 @@ const Home: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl shadow-sm p-6 text-white">
+            <div className="bg-gradient-to-br from-[#001738] via-[#00224d] to-[#001433] border border-blue-900/40 rounded-xl shadow-md p-6 text-white">
               <div className="flex sm:flex-row items-center sm:items-center justify-between gap-4 mb-4">
-                <h3 className="text-lg font-semibold">Platform Revenue</h3>
-                <IndianRupee className="w-5 h-5" />
+                <h3 className="text-lg font-semibold text-white">Platform Revenue</h3>
+                <span className="p-2 rounded-lg bg-white/10 text-blue-300">
+                  <IndianRupee className="w-5 h-5" />
+                </span>
               </div>
               <div className="text-center">
-                <p className="text-3xl font-bold">
+                <p className="text-3xl font-bold text-white tracking-tight">
                   {formatCurrency(counts?.platformIncome)}
                 </p>
-                <p className="text-blue-100 text-sm mt-1">
+                <p className="text-blue-200/80 text-sm mt-1">
                   Total Revenue Generated
                 </p>
               </div>

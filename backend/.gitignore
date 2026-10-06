@@ -11,3 +11,5 @@ config/firebase-service-account.json
 *.mpeg
 *.webm
 .env.*
+logs/
+*.log
