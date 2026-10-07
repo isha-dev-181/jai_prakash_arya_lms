@@ -547,7 +547,7 @@ const DashboardCoursePlayer = () => {
                                                 {String(i + 1).padStart(2, '0')}
                                             </div>
                                             <div className="space-y-1">
-                                                <h3 className="font-newsreader italic text-xl md:text-2xl text-normal/90 lowercase tracking-tight group-hover:text-white transition-colors">
+                                                <h3 className="font-newsreader italic text-xl md:text-2xl text-normal/90 lowercase tracking-tight transition-colors">
                                                     {sanitizeDisplay(module.title)}
                                                 </h3>
                                                 <p className="font-jetbrains text-[8px] text-description/40 uppercase tracking-widest">
