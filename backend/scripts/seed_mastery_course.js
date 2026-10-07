@@ -186,16 +186,16 @@ async function seedMasteryCourse() {
         title: 'Comprehensive Assessment of Key Corporate Loan Products',
         description: 'Mastering assessment mechanics, Drawing Power (DP) calculations, eligibility criteria, documentation, and risk parameters across the 10 principal corporate lending products.',
         lessons: [
-          { title: 'Cash Credit (CC) Facility: Assessment, DP calculation, eligibility, Stock statement analysis', duration: 30, type: 'video' },
-          { title: 'Overdraft (OD) Facility: Difference between CC and OD, assessment, security, DP calculation', duration: 25, type: 'video' },
-          { title: 'Difference Between CC and OD: Assessment, security, margin, end-use', duration: 20, type: 'video' },
-          { title: 'Stock and Book Debt Statements: Monthly submission analysis, drawing power calculation, identifying discrepancies, red flags', duration: 35, type: 'video' },
-          { title: 'Letter of Credit (LC): Mechanism, LC limit assessment, Inland vs Foreign LC, documentation', duration: 30, type: 'video' },
-          { title: 'Bank Guarantee (BG): Financial vs Performance BG, limit assessment, margin requirement, invoke conditions', duration: 25, type: 'video' },
-          { title: 'Normal Capex Term Loans: Assessment, DSCR calculation, security, repayment schedule', duration: 30, type: 'video' },
-          { title: 'Project Term Loans: Evaluation, project cost estimation, means of finance, debt-equity ratio, sensitivity analysis', duration: 40, type: 'video' },
-          { title: 'Loan Against Property (LAP): Assessment, property valuation, LTV ratio, eligibility, documentation', duration: 25, type: 'video' },
-          { title: 'Lease Rental Discounting (LRD): Mechanism, escrow mechanism, discounting factor, risk factors', duration: 25, type: 'video' }
+          { title: 'Cash Credit (CC) Facility: Assessment, DP calculation, eligibility, Stock statement analysis', duration: 30, type: 'video-lesson' },
+          { title: 'Overdraft (OD) Facility: Difference between CC and OD, assessment, security, DP calculation', duration: 25, type: 'video-lesson' },
+          { title: 'Difference Between CC and OD: Assessment, security, margin, end-use', duration: 20, type: 'video-lesson' },
+          { title: 'Stock and Book Debt Statements: Monthly submission analysis, drawing power calculation, identifying discrepancies, red flags', duration: 35, type: 'video-lesson' },
+          { title: 'Letter of Credit (LC): Mechanism, LC limit assessment, Inland vs Foreign LC, documentation', duration: 30, type: 'video-lesson' },
+          { title: 'Bank Guarantee (BG): Financial vs Performance BG, limit assessment, margin requirement, invoke conditions', duration: 25, type: 'video-lesson' },
+          { title: 'Normal Capex Term Loans: Assessment, DSCR calculation, security, repayment schedule', duration: 30, type: 'video-lesson' },
+          { title: 'Project Term Loans: Evaluation, project cost estimation, means of finance, debt-equity ratio, sensitivity analysis', duration: 40, type: 'video-lesson' },
+          { title: 'Loan Against Property (LAP): Assessment, property valuation, LTV ratio, eligibility, documentation', duration: 25, type: 'video-lesson' },
+          { title: 'Lease Rental Discounting (LRD): Mechanism, escrow mechanism, discounting factor, risk factors', duration: 25, type: 'video-lesson' }
         ]
       },
       {
@@ -203,9 +203,9 @@ async function seedMasteryCourse() {
         title: 'Credit Monitoring Arrangement (CMA) Preparation',
         description: 'Step-by-step preparation, turnover method (Nayak Committee), MPBF method (Tandon Committee), working capital cycle analysis.',
         lessons: [
-          { title: 'CMA Data Architecture & Preparation Workflow', duration: 35, type: 'video' },
-          { title: 'Nayak Committee Turnover Method vs Tandon Committee MPBF Method', duration: 30, type: 'video' },
-          { title: 'Working Capital Cycle & Operating Cycle Analysis', duration: 25, type: 'video' }
+          { title: 'CMA Data Architecture & Preparation Workflow', duration: 35, type: 'video-lesson' },
+          { title: 'Nayak Committee Turnover Method vs Tandon Committee MPBF Method', duration: 30, type: 'video-lesson' },
+          { title: 'Working Capital Cycle & Operating Cycle Analysis', duration: 25, type: 'video-lesson' }
         ]
       },
       {
@@ -213,8 +213,8 @@ async function seedMasteryCourse() {
         title: 'Financial Statement and Ratio Analysis for Lending',
         description: 'Balance Sheet & P&L analysis, critical ratios (Current Ratio, TOL/TNW, DSCR, ISCR, Debt-Equity), industry benchmarking.',
         lessons: [
-          { title: 'Core Lending Ratios: Current Ratio, TOL/TNW, DSCR, ISCR & Debt-Equity', duration: 40, type: 'video' },
-          { title: 'Balance Sheet & P&L Scrutiny for Corporate Underwriters', duration: 35, type: 'video' }
+          { title: 'Core Lending Ratios: Current Ratio, TOL/TNW, DSCR, ISCR & Debt-Equity', duration: 40, type: 'video-lesson' },
+          { title: 'Balance Sheet & P&L Scrutiny for Corporate Underwriters', duration: 35, type: 'video-lesson' }
         ]
       },
       {
@@ -222,8 +222,8 @@ async function seedMasteryCourse() {
         title: 'CMA vs. Actual Financials',
         description: 'Reconciling differences, identifying inflation of projections, stress testing.',
         lessons: [
-          { title: 'Reconciliation of Projected CMA with Audited Financials', duration: 30, type: 'video' },
-          { title: 'Detecting Projections Inflation & Stress Testing Techniques', duration: 30, type: 'video' }
+          { title: 'Reconciliation of Projected CMA with Audited Financials', duration: 30, type: 'video-lesson' },
+          { title: 'Detecting Projections Inflation & Stress Testing Techniques', duration: 30, type: 'video-lesson' }
         ]
       },
       {
@@ -231,7 +231,7 @@ async function seedMasteryCourse() {
         title: 'MPBF vs. Drawing Power',
         description: 'Critical distinction, application in credit sanctioning, real-world examples.',
         lessons: [
-          { title: 'MPBF vs DP: Practical Distinction & Application in Credit Sanctioning', duration: 35, type: 'video' }
+          { title: 'MPBF vs DP: Practical Distinction & Application in Credit Sanctioning', duration: 35, type: 'video-lesson' }
         ]
       },
       {
@@ -239,8 +239,8 @@ async function seedMasteryCourse() {
         title: 'Real Case Studies',
         description: 'Documented analysis of approved and declined/rejected loan proposals across various sectors.',
         lessons: [
-          { title: 'Documented Analysis of Approved Corporate Loan Proposals', duration: 45, type: 'video' },
-          { title: 'Deep-Dive into Declined & Rejected Proposals: Why Sanctions Fail', duration: 45, type: 'video' }
+          { title: 'Documented Analysis of Approved Corporate Loan Proposals', duration: 45, type: 'video-lesson' },
+          { title: 'Deep-Dive into Declined & Rejected Proposals: Why Sanctions Fail', duration: 45, type: 'video-lesson' }
         ]
       },
       {
@@ -248,8 +248,8 @@ async function seedMasteryCourse() {
         title: 'Financial Teasers & Credit Appraisal Memo (CAM)',
         description: 'Structure, key components, drafting a professional teaser & CAM.',
         lessons: [
-          { title: 'Drafting Institutional Financial Teasers & Executive Summaries', duration: 30, type: 'video' },
-          { title: 'Credit Appraisal Memo (CAM) Structure, Covenant Drafting & Submission', duration: 40, type: 'video' }
+          { title: 'Drafting Institutional Financial Teasers & Executive Summaries', duration: 30, type: 'video-lesson' },
+          { title: 'Credit Appraisal Memo (CAM) Structure, Covenant Drafting & Submission', duration: 40, type: 'video-lesson' }
         ]
       },
       {
@@ -257,8 +257,8 @@ async function seedMasteryCourse() {
         title: 'Credit Rating Process',
         description: 'Internal rating models, external credit rating, impact on loan pricing and sanctioning.',
         lessons: [
-          { title: 'Internal Bank Scoring Models vs External Credit Ratings', duration: 30, type: 'video' },
-          { title: 'Credit Rating Migration & Pricing Grid Impact', duration: 25, type: 'video' }
+          { title: 'Internal Bank Scoring Models vs External Credit Ratings', duration: 30, type: 'video-lesson' },
+          { title: 'Credit Rating Migration & Pricing Grid Impact', duration: 25, type: 'video-lesson' }
         ]
       },
       {
@@ -266,8 +266,8 @@ async function seedMasteryCourse() {
         title: 'Post-Sanction Process',
         description: 'Documentation, security creation, charge creation (ROC), disbursement conditions, covenant monitoring.',
         lessons: [
-          { title: 'Security Creation, Hypothecation & ROC Charge Creation (CHG-1)', duration: 30, type: 'video' },
-          { title: 'Disbursement Conditions Precedent (CP) & Ongoing Covenant Monitoring', duration: 30, type: 'video' }
+          { title: 'Security Creation, Hypothecation & ROC Charge Creation (CHG-1)', duration: 30, type: 'video-lesson' },
+          { title: 'Disbursement Conditions Precedent (CP) & Ongoing Covenant Monitoring', duration: 30, type: 'video-lesson' }
         ]
       },
       {
@@ -275,8 +275,8 @@ async function seedMasteryCourse() {
         title: 'Red Flags and Early Warning Signals',
         description: 'Detecting fraud, fund diversion, wilful default indicators, forensic audit triggers.',
         lessons: [
-          { title: 'Early Warning Signals (EWS) & Forensic Indicators of Fund Diversion', duration: 35, type: 'video' },
-          { title: 'Wilful Default Checks & Red Flag Resolution', duration: 30, type: 'video' }
+          { title: 'Early Warning Signals (EWS) & Forensic Indicators of Fund Diversion', duration: 35, type: 'video-lesson' },
+          { title: 'Wilful Default Checks & Red Flag Resolution', duration: 30, type: 'video-lesson' }
         ]
       },
       {
@@ -284,8 +284,8 @@ async function seedMasteryCourse() {
         title: 'Loan Structuring',
         description: 'Optimal mix of fund-based and non-fund-based limits, multi-banking vs consortium lending, term loan vs working capital balance.',
         lessons: [
-          { title: 'Optimal Limit Structuring: Fund-Based vs Non-Fund-Based Mix', duration: 35, type: 'video' },
-          { title: 'Consortium Lending, Multiple Banking Arrangements & Security Sharing', duration: 35, type: 'video' }
+          { title: 'Optimal Limit Structuring: Fund-Based vs Non-Fund-Based Mix', duration: 35, type: 'video-lesson' },
+          { title: 'Consortium Lending, Multiple Banking Arrangements & Security Sharing', duration: 35, type: 'video-lesson' }
         ]
       }
     ];
@@ -309,7 +309,7 @@ async function seedMasteryCourse() {
         const lessonDoc = await Lesson.create({
           title: lConfig.title,
           description: lConfig.title,
-          type: lConfig.type || 'video',
+          type: lConfig.type || 'video-lesson',
           duration: lConfig.duration || 30,
           moduleId: moduleDoc._id,
           section: courseId,

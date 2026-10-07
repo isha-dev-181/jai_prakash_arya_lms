@@ -376,7 +376,7 @@ const DashboardCoursePlayer = () => {
                     <div className="player-reveal opacity-0 w-full aspect-video bg-[#0d0d0d] border border-white/5 relative overflow-hidden flex items-center justify-center group shadow-2xl">
                         {selectedLesson ? (
                             <div className="w-full h-full bg-black relative flex items-center justify-center overflow-hidden">
-                                {selectedLesson.type === 'video' || (selectedLesson.videoLessons?.length > 0) ? (
+                                {selectedLesson.type === 'video' || selectedLesson.type === 'video-lesson' || (selectedLesson.videoLessons?.length > 0) ? (
                                     videoSrc ? (
                                         <iframe 
                                             src={videoSrc} 

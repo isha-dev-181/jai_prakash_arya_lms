@@ -585,7 +585,7 @@ const EditCourse = () => {
         lessons: (module.lessons || []).map((lesson) => ({
           _id: lesson._id || undefined,
           title: lesson.title || "",
-          type: lesson.type || "video",
+          type: lesson.type || "video-lesson",
           content: lesson.content || "",
           videoUrl: lesson.videoUrl || "",
           duration: lesson.duration || "",

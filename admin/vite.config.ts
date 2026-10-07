@@ -3,9 +3,9 @@ import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   esbuild: {
-    drop: ['console', 'debugger'],
+    drop: mode === 'production' ? ['console', 'debugger'] : [],
   },
   plugins: [
     react(),
@@ -23,4 +23,4 @@ export default defineConfig({
     port: 5174,
     allowedHosts: ["admin.divyamfin.com"],
   },
-});
+}));

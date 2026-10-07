@@ -512,7 +512,7 @@ const LessonEditor = ({
   const lessonTypeConfig = {
     "video-lesson": {
       icon: Play,
-      label: "video-lesson",
+      label: "Video Lesson",
       color: "text-red-500 bg-red-50 border-red-200",
     },
     video: {
@@ -537,7 +537,7 @@ const LessonEditor = ({
     },
   };
 
-  const currentConfig = lessonTypeConfig[lesson.type || "video"];
+  const currentConfig = lessonTypeConfig[lesson.type || "video-lesson"] || lessonTypeConfig["video-lesson"];
 
   const handleSaveLesson = async () => {
     if (!lesson.title.trim()) {
@@ -578,7 +578,7 @@ const LessonEditor = ({
         moduleId,
         title: lesson.title,
         description: lesson.content || "",
-        type: lesson.type || "video",
+        type: lesson.type || "video-lesson",
         order: lesson.order || 1,
         isRequired: lesson.isRequired || true,
         language: "en",
@@ -1035,7 +1035,7 @@ const LessonEditor = ({
                   Lesson Type
                 </label>
                 <select
-                  value={lesson.type || "video"}
+                  value={lesson.type || "video-lesson"}
                   onChange={(e) =>
                     onChange({ ...lesson, type: e.target.value })
                   }
@@ -1216,7 +1216,7 @@ const SavedModuleDisplay = ({
     const newLesson = {
       title: "",
       content: "",
-      type: "video",
+      type: "video-lesson",
       order: totalLessons + 1,
       isRequired: true,
       _id: null, // Initially null, will be set after saving
