@@ -1,21 +1,30 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { API_BASE } from '../../utils/apiBase';
 
-const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
+const BASE_URL = API_BASE;
 
 const persistAuth = (response) => {
   const data = response?.data || response;
   if (data) {
-    const token = data.accessToken || data.token || (data.user ? 'session_authenticated' : '');
+    const token = data.accessToken || data.token || '';
     const user = data.user || null;
     if (token) localStorage.setItem('divyam_token', token);
+    if (data.refreshToken) localStorage.setItem('divyam_refresh', data.refreshToken);
     if (user) localStorage.setItem('divyam_user', JSON.stringify(user));
   }
 };
 
 const loadFromStorage = () => {
   try {
+    const storedToken = localStorage.getItem('divyam_token');
+    const token = storedToken && storedToken.split('.').length === 3 ? storedToken : null;
+
+    if (storedToken && !token) {
+      localStorage.removeItem('divyam_token');
+    }
+
     return {
-      token: localStorage.getItem('divyam_token') || null,
+      token,
       user: JSON.parse(localStorage.getItem('divyam_user') || 'null'),
     };
   } catch {
@@ -31,6 +40,7 @@ export const loginUser = createAsyncThunk(
       const res = await fetch(`${BASE_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email, password, platform: "web" }),
       });
       const data = await res.json();
@@ -51,6 +61,7 @@ export const googleLoginUser = createAsyncThunk(
       const res = await fetch(`${BASE_URL}/google-login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           googleAccessToken: token,
           accessToken: token,
@@ -156,8 +167,9 @@ export const registerUser = createAsyncThunk(
       const res = await fetch(`${BASE_URL}/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(payload),
-      })
+      });
       const data = await res.json()
       if (!res.ok) return rejectWithValue(data?.message || 'Registration failed')
       persistAuth(data)
@@ -199,7 +211,7 @@ const authSlice = createSlice({
     const fulfilled = (state, { payload }) => {
       state.loading = false;
       const data = payload?.data || payload;
-      state.token = data?.accessToken || data?.token || (data?.user ? (state.token || 'session_authenticated') : null);
+      state.token = data?.accessToken || data?.token || null;
       state.user = data?.user || null;
     };
 

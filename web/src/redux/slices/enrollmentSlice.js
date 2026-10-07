@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-
-const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
+import authorizedFetch from '../../utils/apiClient';
+import { API_BASE } from '../../utils/apiBase';
 
 // ── Thunks ───────────────────────────────────────────────────────────────────
 export const fetchMyEnrollments = createAsyncThunk(
@@ -9,21 +9,34 @@ export const fetchMyEnrollments = createAsyncThunk(
     try {
       const { auth } = getState();
       const token = auth.token || localStorage.getItem('divyam_token');
-      
+
       if (!token) {
         return rejectWithValue('No authentication token found');
       }
 
-      const res = await fetch(`${BASE_URL}/checkout/my-enrollments`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const res = await authorizedFetch('/checkout/my-enrollments');
+      const contentType = res.headers.get('content-type') || '';
+      const responseText = await res.text();
+      let data = null;
 
-      const data = await res.json();
-      if (!res.ok) return rejectWithValue(data?.message || 'Failed to fetch enrollments');
+      if (responseText && contentType.includes('application/json')) {
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          return rejectWithValue('The server returned an invalid response');
+        }
+      }
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem('divyam_token');
+          localStorage.removeItem('divyam_refresh');
+        }
+        return rejectWithValue(
+          data?.message || data?.error || `Failed to fetch enrollments (${res.status})`
+        );
+      }
+
       return data;
     } catch (err) {
       return rejectWithValue(err.message || 'Network error');
@@ -35,18 +48,27 @@ export const buyNow = createAsyncThunk(
   'enrollment/buyNow',
   async (payload, { rejectWithValue }) => {
     try {
-      const res = await fetch(`${BASE_URL}/checkout/buy-now`, {
+      const res = await fetch(`${API_BASE}/checkout/buy-now`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      const responseText = await res.text();
+      let data = null;
+      if (responseText && contentType.includes('application/json')) {
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          return rejectWithValue('The server returned an invalid response');
+        }
+      }
       if (!res.ok) return rejectWithValue(data?.message || 'Payment processing failed');
-      
-      // Persist auth data if returned
+
       const authData = data?.data || data;
       if (authData.accessToken || authData.token) {
         localStorage.setItem('divyam_token', authData.accessToken || authData.token);
@@ -54,7 +76,7 @@ export const buyNow = createAsyncThunk(
       if (authData.guestUser || authData.user) {
         localStorage.setItem('divyam_user', JSON.stringify(authData.guestUser || authData.user));
       }
-      
+
       return data;
     } catch (err) {
       return rejectWithValue(err.message || 'Network error');
@@ -83,7 +105,7 @@ const enrollmentSlice = createSlice({
       })
       .addCase(fetchMyEnrollments.fulfilled, (state, { payload }) => {
         state.loading = false;
-        state.enrollments = payload.data || payload;
+        state.enrollments = payload?.data || payload || [];
       })
       .addCase(fetchMyEnrollments.rejected, (state, { payload }) => {
         state.loading = false;

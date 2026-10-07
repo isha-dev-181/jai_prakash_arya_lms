@@ -1,6 +1,6 @@
-// const rawBase = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
-const rawBase = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
-const BASE = rawBase.includes('/api/v1') ? rawBase : `${rawBase}`;
+import { API_BASE } from './apiBase';
+
+const BASE = API_BASE;
 
 export async function authorizedFetch(path, opts = {}) {
   const url = path.startsWith('http') ? path : `${BASE}${path.startsWith('/') ? path : `/${path}`}`;
@@ -17,15 +17,16 @@ export async function authorizedFetch(path, opts = {}) {
     headers['x-access-token'] = token;
   }
 
-  const res = await fetch(url, { ...opts, headers });
+  const refreshToken = localStorage.getItem('divyam_refresh');
+  if (refreshToken) headers['x-refresh-token'] = refreshToken;
+
+  const res = await fetch(url, { ...opts, headers, credentials: 'include' });
 
   // If server returns refreshed tokens in headers, persist them for future calls
-  try {
-    const newAccess = res.headers.get('x-access-token');
-    const newRefresh = res.headers.get('x-refresh-token');
-    if (newAccess) localStorage.setItem('divyam_token', newAccess);
-    if (newRefresh) localStorage.setItem('divyam_refresh', newRefresh);
-  } catch (e) { }
+  const newAccess = res.headers.get('x-access-token');
+  const newRefresh = res.headers.get('x-refresh-token');
+  if (newAccess) localStorage.setItem('divyam_token', newAccess);
+  if (newRefresh) localStorage.setItem('divyam_refresh', newRefresh);
 
   return res;
 }
