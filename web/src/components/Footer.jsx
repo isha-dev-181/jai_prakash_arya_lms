@@ -74,23 +74,23 @@ const Footer = () => {
   const supportLinks = [
     { label: 'About Founder & Firm', path: '/about' },
     { label: 'Contact Us', path: '/contact' },
-    { label: 'Terms & Conditions', path: '/contact' },
-    { label: 'Privacy Policy', path: '/contact' },
-    { label: 'Refund Policy', path: '/contact' }
+    { label: 'Terms & Conditions', path: '/terms' },
+    { label: 'Privacy Policy', path: '/privacy-policy' },
+    { label: 'Refund Policy', path: '/refund-policy' }
   ]
 
   return (
     <footer className="relative w-full bg-[#060b13] text-white pt-16 md:pt-20 pb-10 px-6 sm:px-10 md:px-16 lg:px-20 border-t border-slate-800/80 overflow-hidden">
-      
+
       {/* Ambient background glow */}
       <div className="absolute top-0 left-1/4 w-96 h-48 bg-blue-600/5 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-96 h-48 bg-sky-500/5 blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
-        
+
         {/* ── MAIN 4-COLUMN NAVIGATION & CONTACT GRID ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-14 border-b border-slate-800/70">
-          
+
           {/* Column 1: Real Logo Brand Info & Direct Contact Details */}
           <div className="lg:col-span-5 space-y-5">
             <Link to="/" className="inline-block group">
@@ -220,15 +220,15 @@ const Footer = () => {
           </p>
 
           <div className="flex items-center gap-4 sm:gap-6">
-            <Link to="/contact" className="hover:text-white transition-colors">
+            <Link to="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>
             <span className="text-slate-600">•</span>
-            <Link to="/contact" className="hover:text-white transition-colors">
+            <Link to="/terms" className="hover:text-white transition-colors">
               Terms & Conditions
             </Link>
             <span className="text-slate-600">•</span>
-            <Link to="/contact" className="hover:text-white transition-colors">
+            <Link to="/refund-policy" className="hover:text-white transition-colors">
               Refund Policy
             </Link>
           </div>

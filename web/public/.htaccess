@@ -1,9 +1,18 @@
 <IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_FILENAME} !-l
-  RewriteRule . /index.html [L]
+    RewriteEngine On
+
+    # Disable MultiViews
+    Options -MultiViews
+
+    # If the request is for a real FILE, serve it normally
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Static files inside real directories should be served normally
+    RewriteCond %{REQUEST_URI} \.(png|jpg|jpeg|gif|webp|svg|ico|css|js|json|woff|woff2|ttf|map)$ [NC]
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # React routes -> index.html
+    RewriteRule ^ index.html [L]
 </IfModule>
