@@ -228,7 +228,7 @@ async handleVideoCypherUpload(videoFilePath, data, videoLessonId) {
         videoId: urlResult.videoId,
         secureUrl: urlResult.embedUrl,
         embedUrl: urlResult.embedUrl,
-        originalUrl: data.embedUrl,
+        originalUrl: data.youtubeUrl,
         thumbnail: urlResult.thumbnail,
         uploadedBy: data.uploadedBy || null,
         status: 'ready',

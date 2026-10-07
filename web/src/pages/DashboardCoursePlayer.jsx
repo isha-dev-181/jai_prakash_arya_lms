@@ -292,6 +292,32 @@ const DashboardCoursePlayer = () => {
         }
     };
 
+    const getYouTubeEmbedUrl = (value) => {
+        if (!value) return '';
+
+        try {
+            const url = new URL(value);
+            let videoId = '';
+
+            if (url.hostname === 'youtu.be') {
+                videoId = url.pathname.slice(1);
+            } else if (url.hostname.endsWith('youtube.com')) {
+                if (url.pathname === '/watch') {
+                    videoId = url.searchParams.get('v') || '';
+                } else if (url.pathname.startsWith('/embed/')) {
+                    videoId = url.pathname.split('/')[2] || '';
+                } else if (url.pathname.startsWith('/shorts/')) {
+                    videoId = url.pathname.split('/')[2] || '';
+                }
+            }
+
+            if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return '';
+            return `https://www.youtube-nocookie.com/embed/${videoId}`;
+        } catch {
+            return '';
+        }
+    };
+
     const getVideoSrc = (lesson) => {
         if (!lesson) return '';
         
@@ -301,12 +327,25 @@ const DashboardCoursePlayer = () => {
             if (video.sourcePlatform === 'videocypher' && video.vdoCipherPlayback) {
                 return `https://player.vdocipher.com/v2/?otp=${video.vdoCipherPlayback.otp}&playbackInfo=${video.vdoCipherPlayback.playbackInfo}`;
             }
-            if (video.videoUrl) return video.videoUrl;
-            if (video.secureUrl) return video.secureUrl;
+            const youtubeUrl = [video.embedUrl, video.originalUrl, video.youtubeUrl, video.videoUrl, video.secureUrl]
+                .map((value) => getYouTubeEmbedUrl(value))
+                .find(Boolean);
+            if (youtubeUrl) return youtubeUrl;
+            if (video.sourcePlatform === 'youtube' && /^[A-Za-z0-9_-]{11}$/.test(video.videoId || '')) {
+                return `https://www.youtube-nocookie.com/embed/${video.videoId}`;
+            }
+            if (video.embedUrl) return video.embedUrl;
+            if (video.sourcePlatform !== 'youtube') {
+                return video.videoUrl || video.secureUrl || '';
+            }
         }
         
         // Handle legacy schema
         if (lesson.video && lesson.video.url) {
+            const youtubeEmbedUrl = getYouTubeEmbedUrl(
+                lesson.video.embedUrl || lesson.video.originalUrl || lesson.video.url
+            );
+            if (youtubeEmbedUrl) return youtubeEmbedUrl;
             return lesson.video.url;
         }
         
