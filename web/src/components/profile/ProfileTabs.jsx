@@ -10,17 +10,17 @@ const ProfileTabs = ({ activeTab, setActiveTab, compact = true }) => {
   ]
 
   return (
-    <div className="flex w-full gap-3 overflow-x-auto no-scrollbar p-1">
+    <div className="flex w-full gap-2 overflow-x-auto no-scrollbar p-1">
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => setActiveTab(tab.id)}
-          className={`flex-1 min-w-[120px] flex items-center justify-center gap-3 py-3.5 px-6 transition-all duration-300 relative overflow-hidden rounded-xl font-jetbrains text-xs font-black uppercase tracking-[0.3em]
+          className={`flex-1 min-w-[110px] flex items-center justify-center gap-2.5 py-3 px-5 transition-all duration-200 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer
             ${activeTab === tab.id 
-              ? 'bg-accent text-white shadow-accent-soft scale-[1.02]' 
+              ? 'bg-accent text-white shadow-sm' 
               : 'bg-slate-100 border border-slate-200/80 text-slate-600 hover:bg-slate-200/60 hover:text-slate-950'}`}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="relative z-10">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="relative z-10">
             <path d={tab.icon} />
           </svg>
           <span className="relative z-10 whitespace-nowrap">

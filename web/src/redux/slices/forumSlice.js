@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { API_BASE } from '../../utils/apiBase';
 
-const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
+const BASE_URL = API_BASE;
 
 export const fetchMyThreads = createAsyncThunk(
   'forum/fetchMyThreads',
@@ -27,6 +28,36 @@ export const fetchMyThreads = createAsyncThunk(
       }
       const data = await response.json();
       return data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const fetchForumStats = createAsyncThunk(
+  'forum/fetchForumStats',
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const state = getState();
+      const token = state.auth.token || localStorage.getItem('divyam_token');
+      const headers = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+        headers['x-access-token'] = token;
+      }
+
+      const response = await fetch(`${BASE_URL}/forum/stats`, {
+        method: 'GET',
+        headers
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch forum stats');
+      }
+      const data = await response.json();
+      return data.data || data.stats || data;
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -122,7 +153,7 @@ export const postReply = createAsyncThunk(
       formData.append('content', content);
       
       if (attachment) {
-        formData.append('file', attachment); // Assuming backend expects 'file'
+        formData.append('file', attachment);
       }
       
       if (parentReplyId) {
@@ -164,9 +195,10 @@ export const createThread = createAsyncThunk(
       const formData = new FormData();
       formData.append('title', title);
       formData.append('content', content);
+      formData.append('isApproved', 'true');
+      formData.append('Is_openSource', 'true');
       
       if (tags && tags.length > 0) {
-        // Many backends expect tags as a JSON string or individual entries
         tags.forEach(tag => formData.append('tags', tag));
       }
       
@@ -174,7 +206,7 @@ export const createThread = createAsyncThunk(
         attachments.forEach(file => formData.append('attachments', file));
       }
 
-      const response = await fetch(`https://api.divyamfin.com/forum/create`, {
+      const response = await fetch(`${BASE_URL}/forum/create`, {
         method: 'POST',
         headers,
         body: formData
@@ -199,6 +231,11 @@ const forumSlice = createSlice({
     myThreads: [],
     total: 0,
     myTotal: 0,
+    stats: {
+      totalTopics: 0,
+      communityMembers: 0,
+      newThisWeek: 0,
+    },
     currentPage: 1,
     totalPages: 1,
     loading: false,
@@ -220,6 +257,15 @@ const forumSlice = createSlice({
       .addCase(fetchMyThreads.rejected, (state, action) => {
         state.myLoading = false;
         state.error = action.payload;
+      })
+      .addCase(fetchForumStats.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.stats = {
+            totalTopics: action.payload.totalTopics ?? state.stats.totalTopics,
+            communityMembers: action.payload.communityMembers ?? state.stats.communityMembers,
+            newThisWeek: action.payload.newThisWeek ?? state.stats.newThisWeek,
+          };
+        }
       })
       .addCase(fetchThreads.pending, (state) => {
         state.loading = true;
@@ -252,6 +298,15 @@ const forumSlice = createSlice({
           totalPages = payload.totalPages || 1;
         }
 
+        const incomingStats = payload.data?.stats || payload.stats;
+        if (incomingStats) {
+          state.stats = {
+            totalTopics: incomingStats.totalTopics ?? state.stats.totalTopics,
+            communityMembers: incomingStats.communityMembers ?? state.stats.communityMembers,
+            newThisWeek: incomingStats.newThisWeek ?? state.stats.newThisWeek,
+          };
+        }
+
         if (page === 1) {
           state.threads = rawThreads;
         } else {
@@ -275,8 +330,14 @@ const forumSlice = createSlice({
       .addCase(createThread.fulfilled, (state, action) => {
         state.loading = false;
         if (action.payload?.data) {
-          state.threads = [action.payload.data, ...state.threads];
-          state.total += 1;
+          const newThread = action.payload.data;
+          const existingIds = new Set((state.threads || []).map(t => t._id));
+          if (!existingIds.has(newThread._id)) {
+            state.threads = [newThread, ...state.threads];
+          }
+          state.total = (state.total || 0) + 1;
+          state.stats.totalTopics = (state.stats.totalTopics || 0) + 1;
+          state.stats.newThisWeek = (state.stats.newThisWeek || 0) + 1;
         }
       })
       .addCase(createThread.rejected, (state, action) => {

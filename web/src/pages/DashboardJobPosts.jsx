@@ -32,7 +32,7 @@ const DashboardJobPosts = () => {
           duration: 0.6, 
           ease: 'power2.out', 
           stagger: 0.1,
-          delay: 0.2,
+          delay: 0.1,
           overwrite: 'auto'
         }
       )
@@ -40,80 +40,80 @@ const DashboardJobPosts = () => {
     return () => ctx.revert()
   }, [loading, myJobs.length])
 
-
   return (
-    <div ref={containerRef} className="min-h-screen bg-slate-50 relative selection:bg-amber-400/30 overflow-x-clip">
+    <div ref={containerRef} className="min-h-screen bg-slate-50 relative pb-20">
       <DashboardHeader />
       
-      <main className="pt-24 pb-16 px-4 md:px-12">
-        <div className="max-w-[1600px] mx-auto">
-          {/* Page Header Area */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 job-dash-reveal opacity-0">
-            <div className="flex flex-col gap-2">
-              <h1 className="font-newsreader italic text-5xl text-slate-900 font-bold tracking-tight uppercase">{t('jobPostings')}</h1>
-              <p className="font-jetbrains text-[12px] font-bold text-amber-800 uppercase tracking-[0.4em]">{t('manageJobOpps')}</p>
+      <main className="pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto space-y-10">
+        {/* Page Header Area */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 job-dash-reveal">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold uppercase tracking-wider">
+              <span>Recruitment Hub</span>
             </div>
-            
-            <button 
-              onClick={() => setIsModalOpen(true)}
-              className="bg-amber-400 text-white px-8 py-4 rounded-xl font-jetbrains text-xs font-black uppercase tracking-[0.2em] flex items-center gap-3 hover:scale-[1.03] active:scale-95 transition-all shadow-sm"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M12 5v14M5 12h14"/></svg>
-              {t('createNewPost')}
-            </button>
+            <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">{t('jobPostings') || 'Job Postings'}</h1>
+            <p className="text-sm md:text-base text-slate-600">{t('manageJobOpps') || 'Manage and review your published job postings and candidate proposals.'}</p>
           </div>
+          
+          <button 
+            onClick={() => setIsModalOpen(true)}
+            className="bg-accent hover:bg-accent/90 text-white px-6 py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            {t('createNewPost') || 'Create New Post'}
+          </button>
+        </div>
 
-          {/* Stats Protocol */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 job-dash-reveal opacity-0">
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl flex flex-col gap-2 group hover:border-amber-400 shadow-sm transition-all">
-               <span className="font-jetbrains text-[9px] text-slate-500 font-bold uppercase tracking-[0.4em] group-hover:text-amber-700 transition-colors">{t('totalPostsLabel')}</span>
-               <span className="font-newsreader italic text-4xl text-slate-900 tracking-tighter">{total}</span>
-            </div>
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl flex flex-col gap-2 group hover:border-amber-400 shadow-sm transition-all">
-               <span className="font-jetbrains text-[9px] text-slate-500 font-bold uppercase tracking-[0.4em] group-hover:text-amber-700 transition-colors">{t('activeLeadsLabel')}</span>
-               <span className="font-newsreader italic text-4xl text-slate-900 tracking-tighter">0</span>
-            </div>
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl flex flex-col gap-2 group hover:border-amber-400 shadow-sm transition-all">
-               <span className="font-jetbrains text-[9px] text-slate-500 font-bold uppercase tracking-[0.4em] group-hover:text-amber-700 transition-colors">{t('totalProposalsLabel')}</span>
-               <span className="font-newsreader italic text-4xl text-slate-900 tracking-tighter">0</span>
-            </div>
+        {/* Stats Protocol */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 job-dash-reveal">
+          <div className="bg-white border border-slate-200/80 p-6 rounded-2xl flex flex-col gap-1 shadow-sm">
+             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('totalPostsLabel') || 'Total Posts'}</span>
+             <span className="text-3xl font-extrabold text-slate-900">{total || myJobs?.length || 0}</span>
           </div>
+          <div className="bg-white border border-slate-200/80 p-6 rounded-2xl flex flex-col gap-1 shadow-sm">
+             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('activeLeadsLabel') || 'Active Leads'}</span>
+             <span className="text-3xl font-extrabold text-slate-900">0</span>
+          </div>
+          <div className="bg-white border border-slate-200/80 p-6 rounded-2xl flex flex-col gap-1 shadow-sm">
+             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('totalProposalsLabel') || 'Total Proposals'}</span>
+             <span className="text-3xl font-extrabold text-slate-900">0</span>
+          </div>
+        </div>
 
-          {/* Main Content Area */}
-          <div className="grid grid-cols-1 gap-8">
-            <div className="flex items-center gap-4 mb-4 job-dash-reveal opacity-0">
-              <h2 className="font-jetbrains text-xs font-black text-slate-900 tracking-[0.3em] uppercase">{t('myPublications')}</h2>
-              <div className="h-[1px] flex-1 bg-slate-200" />
-            </div>
+        {/* Main Content Area */}
+        <div className="space-y-6">
+          <div className="flex items-center gap-4 job-dash-reveal">
+            <h2 className="text-base font-bold text-slate-900 uppercase tracking-wider">{t('myPublications') || 'My Publications'}</h2>
+            <div className="h-[1px] flex-1 bg-slate-200" />
+          </div>
 
           {loading && myJobs.length === 0 ? (
             <DashboardLoading />
           ) : myJobs.length > 0 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {myJobs.map((job) => (
-                <div key={job._id} className="job-dash-reveal opacity-0">
+                <div key={job._id} className="job-dash-reveal">
                   <JobPostCard job={job} />
                 </div>
               ))}
             </div>
           ) : (
-            <div className="py-32 flex flex-col items-center justify-center gap-6 border border-dashed border-slate-200 rounded-2xl bg-white job-dash-reveal opacity-0">
-              <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-slate-400">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div className="py-24 flex flex-col items-center justify-center gap-4 border border-dashed border-slate-200 rounded-2xl bg-white job-dash-reveal text-center p-8">
+              <div className="w-14 h-14 bg-blue-50 text-accent rounded-2xl flex items-center justify-center">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
               </div>
-              <div className="flex flex-col items-center gap-2">
-                <h3 className="font-newsreader italic text-2xl text-slate-600 font-bold">No publications found</h3>
-                <p className="font-jetbrains text-[10px] text-slate-400 uppercase tracking-widest">You haven't posted any jobs yet</p>
+              <div className="space-y-1">
+                <h3 className="text-lg font-bold text-slate-900">No job postings found</h3>
+                <p className="text-xs text-slate-500">You haven't posted any jobs or freelance gigs yet.</p>
               </div>
               <button 
                 onClick={() => setIsModalOpen(true)}
-                className="mt-2 font-jetbrains text-xs text-amber-900 font-black uppercase tracking-[0.2em] bg-amber-100 border border-amber-300 px-8 py-3 rounded-xl hover:bg-amber-400 hover:text-white transition-all shadow-sm"
+                className="mt-2 text-xs font-bold text-white bg-accent hover:bg-accent/90 px-6 py-2.5 rounded-xl transition-all shadow-sm"
               >
                 Create your first post
               </button>
             </div>
           )}
-        </div>
         </div>
       </main>
 

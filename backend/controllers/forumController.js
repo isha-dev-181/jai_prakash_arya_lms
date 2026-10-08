@@ -81,6 +81,8 @@ export const createThread = async (req, res) => {
   try {
     const threadData = {
       ...req.body,
+      isApproved: req.body.isApproved !== undefined ? (req.body.isApproved === 'true' || req.body.isApproved === true) : true,
+      Is_openSource: req.body.Is_openSource !== undefined ? (req.body.Is_openSource === 'true' || req.body.Is_openSource === true) : true,
       createdBy: req.user._id,
       attachments:
         req.files?.map((file) => ({
@@ -89,14 +91,16 @@ export const createThread = async (req, res) => {
           fileType: file.mimetype,
         })) || [],
     };
-    //console.log("Creating thread with data:", threadData);
 
     const thread = await forumService.createThread(threadData);
 
-
-
-    const redis = await initRedis();
-    await redis.del(`forum:threads:${threadData.courseId}*`);
+    try {
+      const redis = await initRedis();
+      await redis.del(`forum:threads:${threadData.courseId}*`);
+      await redis.del(`forum:threads:*`);
+    } catch (e) {
+      // ignore redis error
+    }
 
     res
       .status(201)
@@ -610,6 +614,15 @@ export const getAllThreadsWithReplies = async (req, res) => {
       });
     };
 
+    const totalTopics = await ForumThread.countDocuments({ isApproved: true });
+    const communityMembers = await User.countDocuments({});
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const newThisWeek = await ForumThread.countDocuments({
+      isApproved: true,
+      createdAt: { $gte: sevenDaysAgo }
+    });
+    const forumStats = { totalTopics, communityMembers, newThisWeek };
+
     if (!req?.user) {
       const openSourceThreads = threadsResult.threads.filter(
         t => t.Is_openSource === true
@@ -621,7 +634,8 @@ export const getAllThreadsWithReplies = async (req, res) => {
       return res.status(200).json({
         success: true,
         message: "Public open-source forum threads with replies fetched",
-        data: { ...threadsResult, threads: limitedThreads },
+        data: { ...threadsResult, threads: limitedThreads, stats: forumStats },
+        stats: forumStats,
       });
     }
 
@@ -634,7 +648,8 @@ export const getAllThreadsWithReplies = async (req, res) => {
       return res.status(200).json({
         success: true,
         message: "All forum threads with replies fetched",
-        data: { ...threadsResult, threads: limitedThreads },
+        data: { ...threadsResult, threads: limitedThreads, stats: forumStats },
+        stats: forumStats,
       });
     }
 
@@ -745,11 +760,40 @@ export const getAllThreadsWithReplies = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "All forum threads with replies fetched",
-      data: { ...threadsResult, threads: sanitizedThreads },
+      data: { ...threadsResult, threads: sanitizedThreads, stats: forumStats },
+      stats: forumStats,
     });
   } catch (error) {
     console.error("getAllThreadsWithReplies error:", error);
     res.status(500).json({ success: false, message: "Server Error" });
+  }
+};
+
+export const getForumStats = async (req, res) => {
+  try {
+    const totalTopics = await ForumThread.countDocuments({ isApproved: true });
+    const communityMembers = await User.countDocuments({});
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const newThisWeek = await ForumThread.countDocuments({
+      isApproved: true,
+      createdAt: { $gte: sevenDaysAgo }
+    });
+
+    res.status(200).json({
+      success: true,
+      stats: {
+        totalTopics,
+        communityMembers,
+        newThisWeek
+      },
+      data: {
+        totalTopics,
+        communityMembers,
+        newThisWeek
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 

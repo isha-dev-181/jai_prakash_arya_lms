@@ -70,34 +70,34 @@ const ProfileSidebar = ({ compact = false }) => {
 
          <div className="space-y-4">
             <div className="space-y-1">
-               <h2 className="font-newsreader italic text-3xl text-slate-900 font-bold tracking-tight lowercase leading-tight">
-                  {user?.fullName?.split(' ')[0] || 'User'} <span className="text-slate-400 italic font-normal">{user?.fullName?.split(' ').slice(1).join(' ') || ''}</span>
+               <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                  {user?.fullName || 'User'}
                </h2>
-               <p className="font-jetbrains text-xs text-amber-800 font-black uppercase tracking-[0.3em]">{user?.role ? (t(user.role.toLowerCase() + 'Role') || user.role) : (t('studentRole') || 'STUDENT')}</p>
+               <p className="text-xs font-bold text-accent uppercase tracking-wider">{user?.role ? (t(user.role.toLowerCase() + 'Role') || user.role) : (t('studentRole') || 'STUDENT')}</p>
             </div>
             
-            <div className="space-y-2 pt-3 border-t border-slate-100">
-                <p className="font-jetbrains text-[10px] text-slate-500 lowercase tracking-widest font-medium">id: {user?._id?.slice(-12).toUpperCase() || 'UNREGISTERED'}</p>
-                <p className="font-jetbrains text-[10px] text-slate-500 uppercase tracking-widest font-medium">SINCE {user?.createdAt ? new Date(user.createdAt).getFullYear() : '2024'}</p>
+            <div className="space-y-1 pt-3 border-t border-slate-100">
+                <p className="text-xs text-slate-500 font-medium">ID: #{user?._id?.slice(-8).toUpperCase() || 'UNREGISTERED'}</p>
+                <p className="text-xs text-slate-500 font-medium">Member Since {user?.createdAt ? new Date(user.createdAt).getFullYear() : '2024'}</p>
             </div>
          </div>
       </div>
 
-      {/* High-Density Stats Cluster */}
+      {/* Stats Cluster */}
       <div className="grid grid-cols-1 gap-2.5 pt-4 border-t border-slate-100">
          {[
             { label: t('coursesStat') || 'Courses', value: user?.enrolledCourses?.length || '0', icon: 'M12 2L2 7l10 5l10-5l-10-5z M2 17l10 5l10-5 M2 12l10 5l10-5' },
-            { label: t('postsStat') || 'Posts', value: '00', icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
+            { label: t('postsStat') || 'Posts', value: '0', icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
             { label: t('certificatesStat') || 'Certificates', value: user?.qualifications?.length || '0', icon: 'M12 15l-2 5l2 2l2-2l-2-5z M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z' },
          ].map((stat, i) => (
-            <div key={i} className="flex justify-between items-center p-4 bg-slate-50 border border-slate-200/80 hover:bg-amber-50/50 hover:border-amber-300/60 rounded-xl transition-all group overflow-hidden relative">
-               <div className="space-y-1 relative z-10">
-                  <p className="font-jetbrains text-[10px] text-slate-500 uppercase tracking-[0.3em] font-bold">{stat.label}</p>
-                  <p className="font-newsreader italic text-3xl text-slate-900 font-bold leading-none">
+            <div key={i} className="flex justify-between items-center p-4 bg-slate-50 border border-slate-200/80 hover:bg-blue-50/40 hover:border-blue-200 rounded-xl transition-all group overflow-hidden relative">
+               <div className="space-y-0.5 relative z-10">
+                  <p className="text-xs text-slate-500 uppercase tracking-wider font-bold">{stat.label}</p>
+                  <p className="text-2xl font-extrabold text-slate-900 leading-none">
                      {String(stat.value).padStart(2, '0')}
                   </p>
                </div>
-               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-slate-400 group-hover:text-amber-600 transition-colors relative z-10">
+               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-slate-400 group-hover:text-accent transition-colors relative z-10">
                   <path d={stat.icon} />
                </svg>
             </div>

@@ -32,27 +32,6 @@ const DashboardAssignment = () => {
         }
     }, [activeTab, id]);
 
-    const fetchUserSubmissions = async () => {
-        if (!assignment?._id) return;
-        setSubmissionsLoading(true);
-        try {
-            const response = await authorizedFetch(`/assignment-submissions/my`);
-            if (response.ok) {
-                const data = await response.json();
-                // Filter submissions for this specific assignment
-                const filtered = (data.data || []).filter(sub => {
-                    const subAssignmentId = typeof sub.assignmentId === 'object' ? sub.assignmentId?._id : sub.assignmentId;
-                    return String(subAssignmentId) === String(assignment._id);
-                });
-                setSubmissions(filtered);
-            }
-        } catch (error) {
-            console.error('Failed to fetch submissions:', error);
-        } finally {
-            setSubmissionsLoading(false);
-        }
-    };
-
     // Find the lesson/assignment in the loaded course
     let assignment = null;
     let lessonTitle = '';
@@ -69,6 +48,26 @@ const DashboardAssignment = () => {
             if (assignment) break;
         }
     }
+
+    const fetchUserSubmissions = async () => {
+        if (!assignment?._id) return;
+        setSubmissionsLoading(true);
+        try {
+            const response = await authorizedFetch(`/assignment-submissions/my`);
+            if (response.ok) {
+                const data = await response.json();
+                const filtered = (data.data || []).filter(sub => {
+                    const subAssignmentId = typeof sub.assignmentId === 'object' ? sub.assignmentId?._id : sub.assignmentId;
+                    return String(subAssignmentId) === String(assignment._id);
+                });
+                setSubmissions(filtered);
+            }
+        } catch (error) {
+            console.error('Failed to fetch submissions:', error);
+        } finally {
+            setSubmissionsLoading(false);
+        }
+    };
 
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files);
@@ -120,104 +119,112 @@ const DashboardAssignment = () => {
 
     if (detailLoading) {
         return (
-            <div className="min-h-screen bg-dark flex flex-col items-center justify-center space-y-4">
-                <div className="w-12 h-12 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center space-y-4">
+                <div className="w-10 h-10 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
             </div>
         );
     }
 
     if (!assignment) {
         return (
-            <div className="min-h-screen bg-dark text-white flex items-center justify-center p-8">
-                <div className="max-w-2xl text-center space-y-6">
-                    <div className="w-20 h-20 bg-red-500/10 border border-red-500/20 rounded-full flex items-center justify-center mx-auto text-red-500">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-8">
+                <div className="max-w-md text-center space-y-4 bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+                    <div className="w-14 h-14 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto text-red-500">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     </div>
-                    <h2 className="font-newsreader text-4xl italic">Assignment Briefing Not Found</h2>
-                    <p className="text-description/60 font-jetbrains uppercase tracking-widest text-[10px]">Security Clearance Failure or Invalid Mission ID</p>
-                    <Link to="/dashboard/my-courses" className="inline-block px-12 py-4 bg-accent text-dark font-jetbrains font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all">Return to Command</Link>
+                    <h2 className="text-xl font-bold text-slate-900">Assignment Not Found</h2>
+                    <p className="text-sm text-slate-500">The requested assignment could not be loaded or is not available.</p>
+                    <Link to="/dashboard/my-courses" className="inline-block px-6 py-2.5 bg-accent hover:bg-accent/90 text-white font-bold text-xs rounded-xl transition-all">
+                        Back to Courses
+                    </Link>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-dark text-white selection:bg-accent/40 relative">
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-accent/40 relative pb-20">
             <DashboardHeader />
             
-            <main className="pt-20 pb-4 px-6">
+            <main className="pt-28 pb-12 px-4 md:px-8 max-w-7xl mx-auto">
                 <div className="space-y-8">
-                    {/* Header Protocol */}
-                    <div className="space-y-6">
-                        <Link to={`/dashboard/course/${courseId}`} className="font-jetbrains text-[8px] text-accent/40 uppercase tracking-[0.4em] hover:text-accent transition-colors flex items-center gap-2">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m15 18-6-6 6-6"/></svg>
-                            Return to Session
+                    {/* Header */}
+                    <div className="space-y-3">
+                        <Link to={`/dashboard/course/${courseId}`} className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-accent transition-colors">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                            Back to Course
                         </Link>
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                            <div className="space-y-4">
-                                <p className="font-jetbrains text-[10px] text-orange-400 uppercase tracking-[0.4em] font-black">Mission Objective: Assignment</p>
-                                <h1 className="font-newsreader italic text-5xl text-normal font-extralight tracking-tight leading-none uppercase">
-                                    {sanitizeDisplay(assignment.title || lessonTitle)}
-                                </h1>
+                        <div className="space-y-1">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold">
+                                <span>Assignment Practical Assessment</span>
                             </div>
+                            <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                                {sanitizeDisplay(assignment.title || lessonTitle)}
+                            </h1>
                         </div>
                     </div>
 
                     {/* Navigation Tabs */}
-                    <div className="flex border-b border-white/5">
+                    <div className="flex border-b border-slate-200 gap-2">
                         {[
                             { id: 'instructions', label: 'Instructions' },
-                            { id: 'submission', label: 'Submission' },
-                            { id: 'my_submissions', label: 'My submissions' }
+                            { id: 'submission', label: 'Submit Work' },
+                            { id: 'my_submissions', label: 'My Submissions' }
                         ].map((tab) => (
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`px-8 py-4 font-jetbrains text-[10px] uppercase tracking-widest transition-all relative
-                                    ${activeTab === tab.id ? 'text-accent font-black bg-white/[0.03]' : 'text-normal/40 hover:text-normal/60'}`}
+                                className={`px-6 py-3 text-xs font-bold rounded-t-xl transition-all border-b-2
+                                    ${activeTab === tab.id 
+                                        ? 'text-accent border-accent bg-blue-50/40' 
+                                        : 'text-slate-500 hover:text-slate-900 border-transparent hover:bg-slate-100/50'}`}
                             >
                                 {tab.label}
-                                {activeTab === tab.id && (
-                                    <div className="absolute bottom-0 left-0 w-full h-[1px] bg-accent" />
-                                )}
                             </button>
                         ))}
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-                        {/* Left Column: Contextual Content */}
-                        <div className="lg:col-span-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        {/* Left Column */}
+                        <div className="lg:col-span-8 space-y-6">
                             {activeTab === 'instructions' && (
-                                <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                                    <div className="space-y-8">
-                                        <div className="flex items-center gap-2">
-                                            <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(139, 92, 246,0.5)]" />
-                                            <h3 className="font-jetbrains text-[12px] text-accent uppercase tracking-widest font-black">Assignment Instructions</h3>
-                                        </div>
-                                        <div className="p-8 bg-white/[0.02] border border-white/5 font-newsreader italic text-md md:text-md text-normal/70 leading-relaxed space-y-6 break-all">
-                                            {assignment.description.split('\n').map((para, i) => (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-4">
+                                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                                <polyline points="14 2 14 8 20 8"/>
+                                            </svg>
+                                            Assignment Overview & Instructions
+                                        </h3>
+                                        <div className="text-sm md:text-base text-slate-700 leading-relaxed space-y-4 border-t border-slate-100 pt-4">
+                                            {assignment.description?.split('\n').map((para, i) => (
                                                 <p key={i}>{para}</p>
-                                            ))}
+                                            )) || <p>No instructions provided.</p>}
                                         </div>
                                     </div>
 
-                                    {/* Embedded Resources */}
+                                    {/* Resources */}
                                     {(assignment.documentFile || assignment.attachmentFile) && (
-                                        <div className="space-y-8">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(139, 92, 246,0.5)]" />
-                                                <h3 className="font-jetbrains text-[12px] text-accent uppercase tracking-widest font-black">Resources & Materials</h3>
-                                            </div>
-                                            <div className="space-y-4">
+                                        <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-4">
+                                            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
+                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                                    <polyline points="7 10 12 15 17 10"/>
+                                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                                </svg>
+                                                Resources & Reference Documents
+                                            </h3>
+                                            <div className="space-y-3 border-t border-slate-100 pt-4">
                                                 {assignment.documentFile && (
-                                                    <div className="p-6 bg-white/[0.02] border border-white/5 flex items-center justify-between group hover:bg-white/[0.04] transition-all">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className="w-10 h-10 bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                                    <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-xl hover:bg-blue-50/30 transition-all">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="w-10 h-10 rounded-lg bg-blue-100/60 text-accent flex items-center justify-center shrink-0">
+                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                                             </div>
                                                             <div>
-                                                                <p className="font-jetbrains text-[12px] text-normal uppercase tracking-widest font-black">Assignment Document</p>
-                                                                <p className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-widest">PDF attachment</p>
+                                                                <p className="text-sm font-bold text-slate-900">Assignment Document</p>
+                                                                <p className="text-xs text-slate-500">PDF Attachment</p>
                                                             </div>
                                                         </div>
                                                         <a 
@@ -231,21 +238,21 @@ const DashboardAssignment = () => {
                                                             })()} 
                                                             target="_blank" 
                                                             rel="noopener noreferrer"
-                                                            className="px-6 py-3 bg-accent text-dark font-jetbrains text-[10px] uppercase tracking-widest font-black hover:scale-105 transition-all"
+                                                            className="px-4 py-2 bg-accent hover:bg-accent/90 text-white text-xs font-bold rounded-xl shadow-sm transition-all"
                                                         >
                                                             View PDF
                                                         </a>
                                                     </div>
                                                 )}
                                                 {assignment.attachmentFile && (
-                                                    <div className="p-6 bg-white/[0.02] border border-white/5 flex items-center justify-between group hover:bg-white/[0.04] transition-all">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className="w-10 h-10 bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                                    <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-xl hover:bg-blue-50/30 transition-all">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="w-10 h-10 rounded-lg bg-emerald-100/60 text-emerald-700 flex items-center justify-center shrink-0">
+                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                                             </div>
                                                             <div>
-                                                                <p className="font-jetbrains text-[12px] text-normal uppercase tracking-widest font-black">Reference Document</p>
-                                                                <p className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-widest">Additional reference material</p>
+                                                                <p className="text-sm font-bold text-slate-900">Reference Document</p>
+                                                                <p className="text-xs text-slate-500">Additional Material</p>
                                                             </div>
                                                         </div>
                                                         <a 
@@ -259,9 +266,9 @@ const DashboardAssignment = () => {
                                                             })()} 
                                                             target="_blank" 
                                                             rel="noopener noreferrer"
-                                                            className="px-6 py-3 bg-accent text-dark font-jetbrains text-[10px] uppercase tracking-widest font-black hover:scale-105 transition-all"
+                                                            className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl transition-all"
                                                         >
-                                                            View
+                                                            Download
                                                         </a>
                                                     </div>
                                                 )}
@@ -272,127 +279,126 @@ const DashboardAssignment = () => {
                             )}
 
                             {activeTab === 'submission' && (
-                                <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                                    <div className="space-y-8">
-                                        <div className="flex items-center gap-2">
-                                            <h3 className="font-jetbrains text-[16px] text-normal uppercase tracking-widest font-black">Submit Your Work</h3>
+                                <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+                                    <h3 className="text-lg font-bold text-slate-900">Submit Your Assessment</h3>
+
+                                    <div className="space-y-5">
+                                        <div className="space-y-2">
+                                            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                                Written Response
+                                            </label>
+                                            <textarea 
+                                                value={writtenResponse}
+                                                onChange={(e) => setWrittenResponse(e.target.value)}
+                                                placeholder="Write your findings, calculation steps, or explanation here..."
+                                                className="w-full h-48 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-800 focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all outline-none resize-y"
+                                            />
                                         </div>
 
-                                        <div className="space-y-6">
-                                            <div className="space-y-3">
-                                                <label className="font-jetbrains text-[11px] text-normal uppercase tracking-widest font-black">Written Response</label>
-                                                <textarea 
-                                                    value={writtenResponse}
-                                                    onChange={(e) => setWrittenResponse(e.target.value)}
-                                                    placeholder="Type your response here..."
-                                                    className="w-full h-64 bg-white/[0.02] border border-white/5 p-6 font-newsreader italic text-lg text-normal/80 focus:border-accent/40 focus:bg-white/[0.04] transition-all outline-none resize-none"
+                                        <div className="space-y-2">
+                                            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                                File Attachments (Optional)
+                                            </label>
+                                            <div 
+                                                onClick={() => fileInputRef.current?.click()}
+                                                className="w-full py-12 border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-blue-50/20 hover:border-accent/40 transition-all cursor-pointer text-center rounded-2xl p-6"
+                                            >
+                                                <input 
+                                                    type="file" 
+                                                    multiple 
+                                                    ref={fileInputRef} 
+                                                    onChange={handleFileChange}
+                                                    className="hidden" 
                                                 />
-                                            </div>
-
-                                            <div className="space-y-3">
-                                                <label className="font-jetbrains text-[11px] text-normal uppercase tracking-widest font-black">File Attachments</label>
-                                                <div 
-                                                    onClick={() => fileInputRef.current?.click()}
-                                                    className="w-full py-16 border-2 border-dashed border-white/5 bg-white/[0.01] hover:bg-white/[0.03] hover:border-accent/20 transition-all cursor-pointer group text-center rounded-lg"
-                                                >
-                                                    <input 
-                                                        type="file" 
-                                                        multiple 
-                                                        ref={fileInputRef} 
-                                                        onChange={handleFileChange}
-                                                        className="hidden" 
-                                                    />
-                                                    <div className="space-y-4">
-                                                        <div className="w-12 h-12 flex items-center justify-center mx-auto text-normal group-hover:text-accent group-hover:scale-110 transition-all">
-                                                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                                        </div>
-                                                        <div className="space-y-2">
-                                                            <p className="font-jetbrains text-[14px] text-normal uppercase tracking-widest">Drag and drop files here, or</p>
-                                                            <button className="px-6 py-2 bg-accent text-dark font-jetbrains text-[11px] uppercase tracking-widest font-black">Browse Files</button>
-                                                            <p className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-widest mt-2">Supported formats: PDF, DOC, DOCX, JPG, PNG, ZIP (Max 10MB each)</p>
-                                                        </div>
+                                                <div className="space-y-3">
+                                                    <div className="w-12 h-12 rounded-full bg-blue-100/60 text-accent flex items-center justify-center mx-auto">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                                                     </div>
+                                                    <p className="text-sm font-semibold text-slate-800">Drag and drop files here, or <span className="text-accent underline">browse</span></p>
+                                                    <p className="text-xs text-slate-400">PDF, DOC, DOCX, XLS, XLSX, JPG, PNG (Max 10MB each)</p>
                                                 </div>
+                                            </div>
 
-                                                {selectedFiles.length > 0 && (
-                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
-                                                        {selectedFiles.map((file, i) => (
-                                                            <div key={i} className="flex items-center justify-between p-4 bg-white/5 border border-white/10">
-                                                                <div className="flex items-center gap-3 overflow-hidden">
-                                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent/60"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                                                    <span className="font-jetbrains text-[9px] uppercase tracking-widest truncate">{file.name}</span>
-                                                                </div>
-                                                                <button onClick={(e) => { e.stopPropagation(); removeFile(i); }} className="text-red-500/40 hover:text-red-500">
-                                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                                                </button>
-                                                            </div>
-                                                        ))}
-                                                    </div>
+                                            {selectedFiles.length > 0 && (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                                                    {selectedFiles.map((file, i) => (
+                                                        <div key={i} className="flex items-center justify-between p-3 bg-slate-100 rounded-xl border border-slate-200">
+                                                            <span className="text-xs font-medium text-slate-800 truncate pr-2">{file.name}</span>
+                                                            <button 
+                                                                onClick={(e) => { e.stopPropagation(); removeFile(i); }} 
+                                                                className="text-red-400 hover:text-red-600 p-1 shrink-0"
+                                                            >
+                                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="pt-4">
+                                            <button 
+                                                onClick={handleSubmit}
+                                                disabled={isSubmitting}
+                                                className="px-8 py-3.5 bg-accent hover:bg-accent/90 text-white font-bold text-sm rounded-xl shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
+                                            >
+                                                {isSubmitting ? (
+                                                    <>
+                                                        <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+                                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                                        </svg>
+                                                        Submitting...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                                        Submit Assignment
+                                                    </>
                                                 )}
-                                            </div>
-
-                                            <div className="flex justify-center pt-4">
-                                                <button 
-                                                    onClick={handleSubmit}
-                                                    disabled={isSubmitting}
-                                                    className="px-16 py-4 bg-accent/80 text-dark font-jetbrains font-black uppercase tracking-[0.1em] text-[14px] hover:bg-accent transition-all flex items-center gap-3 disabled:opacity-50"
-                                                >
-                                                    {isSubmitting ? (
-                                                        <>
-                                                            <div className="w-4 h-4 border-2 border-dark/20 border-t-dark rounded-full animate-spin" />
-                                                            Transmitting...
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                                                            Submit Assignment
-                                                        </>
-                                                    )}
-                                                </button>
-                                            </div>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
                             )}
 
                             {activeTab === 'my_submissions' && (
-                                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                                    <h3 className="font-jetbrains text-[16px] text-normal uppercase tracking-widest font-black">My Submissions for This Course</h3>
+                                <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+                                    <h3 className="text-lg font-bold text-slate-900">My Submissions for This Assignment</h3>
 
                                     {submissionsLoading ? (
-                                        <div className="py-20 text-center">
-                                            <p className="font-jetbrains text-[14px] text-normal uppercase tracking-widest">Loading submissions...</p>
+                                        <div className="py-12 text-center text-slate-400 text-sm">
+                                            Loading submissions...
                                         </div>
                                     ) : submissions.length === 0 ? (
-                                        <div className="py-20 text-center">
-                                            <p className="font-newsreader italic text-normal/40 text-xl">No submissions yet.</p>
+                                        <div className="py-12 text-center text-slate-400 text-sm">
+                                            No submissions yet. Submit your assignment using the "Submit Work" tab.
                                         </div>
                                     ) : (
                                         <div className="space-y-4">
                                             {submissions.map((sub, i) => (
-                                                <div key={i} className="p-8 bg-white/[0.02] border border-white/5 space-y-6">
-                                                    <div className="flex justify-between items-start">
-                                                        <div className="space-y-1">
-                                                            <p className="font-jetbrains text-[10px] text-normal/40 uppercase tracking-widest">Submitted On</p>
-                                                            <p className="font-jetbrains text-[12px] text-normal uppercase tracking-widest font-black">
+                                                <div key={i} className="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
+                                                    <div className="flex justify-between items-start gap-4">
+                                                        <div>
+                                                            <p className="text-xs text-slate-500">Submitted On</p>
+                                                            <p className="text-sm font-bold text-slate-900">
                                                                 {new Date(sub.createdAt).toLocaleDateString()} at {new Date(sub.createdAt).toLocaleTimeString()}
                                                             </p>
                                                         </div>
-                                                        <div className="text-right space-y-1">
-                                                            <p className="font-jetbrains text-[10px] text-normal/40 uppercase tracking-widest">Status</p>
-                                                            <div className="flex items-center gap-2 justify-end">
-                                                                <div className={`w-1.5 h-1.5 rounded-full ${sub.status === 'approved' ? 'bg-green-400' : sub.status === 'rejected' ? 'bg-red-400' : sub.status === 'submitted' ? 'bg-blue-400' : 'bg-orange-400 animate-pulse'}`} />
-                                                                <p className="font-jetbrains text-[12px] text-normal uppercase tracking-widest font-black">
-                                                                    {sub.status || 'Pending Review'}
-                                                                </p>
-                                                            </div>
+                                                        <div className="text-right">
+                                                            <span className={`px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5
+                                                                ${sub.status === 'approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                                                                  sub.status === 'rejected' ? 'bg-red-50 text-red-700 border border-red-200' :
+                                                                  'bg-blue-50 text-blue-700 border border-blue-200'}`}>
+                                                                {sub.status || 'Pending Review'}
+                                                            </span>
                                                         </div>
                                                     </div>
 
                                                     {sub.feedback && (
-                                                        <div className="pt-6 border-t border-white/5 space-y-3">
-                                                            <p className="font-jetbrains text-[10px] text-accent uppercase tracking-widest font-black">Feedback</p>
-                                                            <p className="font-newsreader italic text-md text-normal/80">{sub.feedback}</p>
+                                                        <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
+                                                            <p className="text-xs font-bold text-accent uppercase tracking-wider">Instructor Feedback</p>
+                                                            <p className="text-sm text-slate-700">{sub.feedback}</p>
                                                         </div>
                                                     )}
                                                 </div>
@@ -403,31 +409,31 @@ const DashboardAssignment = () => {
                             )}
                         </div>
 
-                        {/* Right Column: Mission Parameters */}
-                        <div className="lg:col-span-4 lg:sticky lg:top-20 h-fit space-y-8">
-                            <div className="bg-white/[0.02] border border-white/5 p-8 space-y-8">
-                                <h3 className="font-jetbrains text-[12px] text-white uppercase tracking-widest font-black">Mission Parameters</h3>
+                        {/* Right Column: Parameters Card */}
+                        <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+                            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+                                <h3 className="text-base font-bold text-slate-900">Assignment Parameters</h3>
                                 
-                                <div className="space-y-6">
-                                    <div className="flex justify-between items-center py-4 border-b border-white/5">
-                                        <span className="font-jetbrains text-[9px] text-normal uppercase tracking-widest">Time Limit</span>
-                                        <span className="font-jetbrains text-[11px] text-normal uppercase tracking-widest font-black">{assignment.duration} Minutes</span>
+                                <div className="space-y-4 divide-y divide-slate-100">
+                                    <div className="flex justify-between items-center pt-2">
+                                        <span className="text-xs text-slate-500 font-medium">Time Limit</span>
+                                        <span className="text-sm font-bold text-slate-900">{assignment.duration || 60} Minutes</span>
                                     </div>
-                                    <div className="flex justify-between items-center py-4 border-b border-white/5">
-                                        <span className="font-jetbrains text-[9px] text-normal uppercase tracking-widest">Score Potential</span>
-                                        <span className="font-jetbrains text-[11px] text-normal uppercase tracking-widest font-black">{assignment.score} / {assignment.maxScore} PTS</span>
+                                    <div className="flex justify-between items-center pt-4">
+                                        <span className="text-xs text-slate-500 font-medium">Max Score</span>
+                                        <span className="text-sm font-bold text-slate-900">{assignment.score || 0} / {assignment.maxScore || 100} PTS</span>
                                     </div>
-                                    <div className="flex justify-between items-center py-4 border-b border-white/5">
-                                        <span className="font-jetbrains text-[9px] text-normal uppercase tracking-widest">Language</span>
-                                        <span className="font-jetbrains text-[11px] text-normal uppercase tracking-widest font-black">{assignment.language}</span>
+                                    <div className="flex justify-between items-center pt-4">
+                                        <span className="text-xs text-slate-500 font-medium">Language</span>
+                                        <span className="text-sm font-bold text-slate-900">{assignment.language || 'English'}</span>
                                     </div>
                                 </div>
 
                                 <button 
                                     onClick={() => setActiveTab('submission')}
-                                    className="w-full py-5 bg-accent text-dark font-jetbrains font-black uppercase tracking-[0.2em] text-[11px] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_30px_rgba(139, 92, 246,0.15)]"
+                                    className="w-full py-3.5 bg-accent hover:bg-accent/90 text-white font-bold text-sm rounded-xl shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
                                 >
-                                    Initiate Submission
+                                    Go to Submission
                                 </button>
                             </div>
                         </div>
@@ -435,49 +441,37 @@ const DashboardAssignment = () => {
                 </div>
             </main>
 
-            {/* Success Modal Protocol */}
+            {/* Success Modal */}
             {showSuccessModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-dark/90 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className="max-w-md w-full bg-[#1a1a1a] border border-white/5 p-8 rounded-2xl shadow-2xl space-y-8 relative overflow-hidden group">
-                        {/* Tactical Glow Effect */}
-                        <div className="absolute -top-24 -right-24 w-48 h-48 bg-accent/10 rounded-full blur-[80px] group-hover:bg-accent/20 transition-all duration-700" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                    <div className="max-w-md w-full bg-white rounded-2xl p-8 shadow-2xl space-y-6 text-center border border-slate-200">
+                        <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center mx-auto text-emerald-600">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
                         
-                        <div className="space-y-6 text-center relative z-10">
-                            <div className="w-20 h-20 bg-accent/10 border border-accent/20 rounded-full flex items-center justify-center mx-auto text-accent">
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="animate-bounce"><polyline points="20 6 9 17 4 12"/></svg>
-                            </div>
-                            
-                            <div className="space-y-2">
-                                <h2 className="font-newsreader text-3xl italic text-normal">Mission Success</h2>
-                                <p className="font-jetbrains text-[10px] text-normal/40 uppercase tracking-[0.3em]">Objective Secured & Transmitted</p>
-                            </div>
-
-                            <p className="font-jetbrains text-[12px] text-normal/70 leading-relaxed uppercase tracking-wider">
-                                Your assignment has been submitted successfully. You will receive feedback within 2-3 working days.
+                        <div className="space-y-2">
+                            <h2 className="text-2xl font-extrabold text-slate-900">Assignment Submitted!</h2>
+                            <p className="text-sm text-slate-600">
+                                Your submission has been received successfully. You will receive review feedback soon.
                             </p>
-
-                            <div className="pt-4 flex flex-col gap-3">
-                                <button 
-                                    onClick={() => {
-                                        setShowSuccessModal(false);
-                                        setActiveTab('my_submissions');
-                                    }}
-                                    className="w-full py-4 bg-accent text-dark font-jetbrains font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all"
-                                >
-                                    Continue to Progress
-                                </button>
-                                <button 
-                                    onClick={() => setShowSuccessModal(false)}
-                                    className="w-full py-4 bg-white/[0.02] border border-white/5 text-normal font-jetbrains font-black uppercase tracking-widest text-[11px] hover:bg-white/[0.05] transition-all"
-                                >
-                                    Back to Assignment
-                                </button>
-                            </div>
                         </div>
 
-                        {/* Tactical Metadata Overlay */}
-                        <div className="absolute bottom-4 left-0 w-full flex justify-center opacity-10">
-                            <p className="font-jetbrains text-[8px] uppercase tracking-[1em]">SYSTEM.SECURE.TRANSMISSION.OK</p>
+                        <div className="flex flex-col gap-2 pt-2">
+                            <button 
+                                onClick={() => {
+                                    setShowSuccessModal(false);
+                                    setActiveTab('my_submissions');
+                                }}
+                                className="w-full py-3 bg-accent hover:bg-accent/90 text-white font-bold text-xs rounded-xl shadow-sm transition-all"
+                            >
+                                View My Submissions
+                            </button>
+                            <button 
+                                onClick={() => setShowSuccessModal(false)}
+                                className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-all"
+                            >
+                                Close
+                            </button>
                         </div>
                     </div>
                 </div>

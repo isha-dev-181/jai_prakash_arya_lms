@@ -157,8 +157,8 @@ const DashboardHeader = () => {
                     onClick={item.path === '#' ? undefined : toggleMenu}
                     className="flex items-center gap-6 group/link py-4 border-b border-slate-100 hover:border-accent/40 transition-all duration-500"
                   >
-                    <span className="font-jetbrains text-[10px] text-accent group-hover/link:text-amber-600 tracking-widest transition-colors italic">0{i + 1}</span>
-                    <span className={`font-newsreader text-2xl md:text-3xl lg:text-4xl font-extralight tracking-tighter leading-none transition-all duration-500 ${isActive ? 'text-accent italic font-normal' : 'text-slate-800 group-hover/link:text-amber-600 group-hover/link:translate-x-2'}`}>
+                    <span className="text-xs text-accent font-bold">0{i + 1}</span>
+                    <span className={`text-xl md:text-2xl font-bold tracking-tight transition-all duration-300 ${isActive ? 'text-accent' : 'text-slate-800 group-hover/link:text-accent group-hover/link:translate-x-1'}`}>
                       {item.name}
                     </span>
                   </Link>
@@ -230,23 +230,23 @@ const DashboardHeader = () => {
               return (
                 <div key={item.name} className="relative group/nav py-2">
                   <button
-                    className={`font-jetbrains text-[9px] tracking-[0.2em] font-black transition-all duration-300 flex items-center gap-1
-                         ${isActive ? 'text-amber-600' : 'text-slate-700 hover:text-slate-900'}`}
+                    className={`text-xs tracking-wide font-bold transition-all duration-200 flex items-center gap-1
+                         ${isActive ? 'text-accent' : 'text-slate-700 hover:text-slate-900'}`}
                   >
                     {item.name}
                     <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="group-hover/nav:rotate-180 transition-transform"><path d="m6 9 6 6 6-6" /></svg>
                   </button>
 
                   {/* Dropdown Menu */}
-                  <div className="absolute top-full left-0 pt-3 opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible transition-all duration-300 translate-y-2 group-hover/nav:translate-y-0 z-[9000]">
-                    <div className="bg-white border border-slate-200 rounded-xl p-5 min-w-[220px] shadow-xl flex flex-col gap-3">
+                  <div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible transition-all duration-200 translate-y-1 group-hover/nav:translate-y-0 z-[9000]">
+                    <div className="bg-white border border-slate-200 rounded-xl p-4 min-w-[200px] shadow-xl flex flex-col gap-2.5">
                       {item.subItems.map((sub) => (
                         <Link
                           key={sub.name}
                           to={sub.path}
-                          className="font-jetbrains text-[9px] text-slate-700 hover:text-accent font-bold tracking-[0.15em] uppercase transition-all flex items-center gap-3 group/sub"
+                          className="text-xs text-slate-700 hover:text-accent font-semibold uppercase tracking-wider transition-all flex items-center gap-2.5 group/sub"
                         >
-                          <div className="w-1.5 h-[1.5px] bg-accent group-hover/sub:w-4 transition-all" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-accent opacity-0 group-hover/sub:opacity-100 transition-opacity" />
                           {sub.name}
                         </Link>
                       ))}
@@ -260,8 +260,8 @@ const DashboardHeader = () => {
               <Link
                 key={item.name}
                 to={item.path}
-                className={`font-jetbrains text-[9px] tracking-[0.2em] font-black transition-all duration-300 relative py-2
-                     ${isActive ? 'text-amber-600' : 'text-slate-700 hover:text-slate-900'}`}
+                className={`text-xs tracking-wide font-bold transition-all duration-200 relative py-2
+                     ${isActive ? 'text-accent' : 'text-slate-700 hover:text-slate-900'}`}
               >
                 {item.name}
                 {isActive && (
@@ -317,14 +317,14 @@ const DashboardHeader = () => {
               ].map((item, i) => (
                 <div key={i} className="group cursor-pointer p-3 rounded-lg hover:bg-slate-50 transition-colors border-l-2 border-transparent hover:border-accent">
                   <div className="flex justify-between items-start mb-1">
-                    <h5 className="font-newsreader italic text-sm text-slate-900 group-hover:text-amber-600 transition-colors">{item.title}</h5>
-                    <span className="font-jetbrains text-[6px] text-amber-700 bg-amber-50 border border-amber-200 px-1 rounded">{item.tech}</span>
+                    <h5 className="text-xs font-bold text-slate-900 group-hover:text-accent transition-colors">{item.title}</h5>
+                    <span className="text-[10px] text-accent bg-blue-50 border border-blue-200/80 px-1.5 py-0.5 rounded font-bold">{item.tech}</span>
                   </div>
-                  <p className="font-jetbrains text-[9px] text-slate-600 leading-tight">{item.desc}</p>
+                  <p className="text-xs text-slate-600 leading-tight">{item.desc}</p>
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg font-jetbrains text-[8px] text-slate-700 uppercase tracking-[0.3em] hover:bg-accent hover:text-white font-bold transition-all">{t('viewAllAlerts')}</button>
+            <button className="w-full mt-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 uppercase tracking-wider hover:bg-accent hover:text-white font-bold transition-all">{t('viewAllAlerts')}</button>
           </div>
         </div>
 
@@ -334,7 +334,7 @@ const DashboardHeader = () => {
             onClick={() => { setShowProfileMenu(!showProfileMenu); setShowNotifications(false); }}
             className="flex items-center gap-3 pl-3 border-l border-slate-200 group cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center font-jetbrains text-xs font-black shadow-sm group-hover:scale-105 transition-all">
+            <div className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center text-xs font-bold shadow-sm group-hover:scale-105 transition-all">
               {getInitials(user?.fullName || user?.name)}
             </div>
           </div>
@@ -343,8 +343,8 @@ const DashboardHeader = () => {
           <div className={`absolute top-14 right-0 w-56 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xl transition-all duration-300 origin-top
               ${showProfileMenu ? 'opacity-100 scale-100 translate-y-0 visible' : 'opacity-0 scale-95 -translate-y-2 invisible pointer-events-none'}`}>
             <div className="mb-4 pb-3 border-b border-slate-100">
-              <p className="font-newsreader italic text-lg text-slate-900 leading-none mb-1">{user?.fullName || user?.name || 'Protocol User'}</p>
-              <p className="font-jetbrains text-[8px] text-amber-600 tracking-[0.2em] font-black uppercase">RANK {user?.rank || '#--'} {t('rankCarrier')}</p>
+              <p className="text-sm font-bold text-slate-900 leading-none mb-1">{user?.fullName || user?.name || 'User'}</p>
+              <p className="text-[10px] text-accent font-bold tracking-wider uppercase">Student</p>
             </div>
             <div className="space-y-1">
               {[

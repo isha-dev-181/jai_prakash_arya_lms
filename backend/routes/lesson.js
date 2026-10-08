@@ -62,5 +62,13 @@ lessonRouter.patch(
   toggleMobileOnly
 );
 
+lessonRouter.post(
+  '/:lessonId/mobile-only',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  isAdmin,
+  toggleMobileOnly
+);
+
 
 export default lessonRouter;

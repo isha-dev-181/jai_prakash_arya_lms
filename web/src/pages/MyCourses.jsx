@@ -60,25 +60,27 @@ const MyCourses = () => {
       <main className="pt-24 pb-12 px-6 md:px-12">
         <div className="max-w-[1600px] mx-auto space-y-10">
           
-          {/* CURRICULUM DOSSIER HEADER */}
+          {/* CURRICULUM HEADER */}
           <div className="flex flex-col md:flex-row md:items-end justify-between items-start gap-8 curriculum-header opacity-0 invisible">
             <div className="space-y-2">
-               <p className="font-jetbrains text-xs text-amber-800 uppercase tracking-[0.4em] font-black italic">{t('continuingEducation')}</p>
-               <h1 className="font-newsreader italic text-4xl md:text-6xl text-slate-900 font-bold tracking-tight leading-none uppercase">
-                   {t('myCurriculum')}
+               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-accent text-xs font-semibold">
+                  <span>{t('continuingEducation') || 'Continuing Education'}</span>
+               </div>
+               <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                   {t('myCurriculum') || 'My Curriculum'}
                </h1>
             </div>
             
             <div className="flex gap-8 md:gap-16 items-center self-end md:self-auto">
                <div className="text-right group relative">
-                  <p className="font-jetbrains text-xs text-slate-500 uppercase tracking-[0.3em] mb-1 font-bold">{t('activeCoursesLabel')}</p>
-                  <p className="font-newsreader italic text-3xl md:text-5xl text-slate-900 leading-none font-medium tracking-tighter">
+                  <p className="text-xs text-slate-500 uppercase tracking-wider mb-1 font-bold">{t('activeCoursesLabel') || 'Active Courses'}</p>
+                  <p className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-none">
                      {activeCount < 10 ? `0${activeCount}` : activeCount}
                   </p>
                </div>
                <div className="text-right group relative">
-                  <p className="font-jetbrains text-xs text-slate-500 uppercase tracking-[0.3em] mb-1 font-bold">{t('completionRateLabel')}</p>
-                  <p className="font-newsreader italic text-3xl md:text-5xl text-slate-900 leading-none font-medium tracking-tighter">{avgProgress}<span className="text-amber-600">%</span></p>
+                  <p className="text-xs text-slate-500 uppercase tracking-wider mb-1 font-bold">{t('completionRateLabel') || 'Completion Rate'}</p>
+                  <p className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-none">{avgProgress}<span className="text-accent">%</span></p>
                </div>
             </div>
           </div>
@@ -89,28 +91,28 @@ const MyCourses = () => {
                 <div className="relative flex-1 md:w-80 group">
                   <input 
                     type="text" 
-                    placeholder={t('searchArchive')} 
-                    className="bg-white border border-slate-200 focus:border-amber-500 outline-none font-montserrat text-xs text-slate-900 placeholder:text-slate-400 pl-10 pr-4 py-3 w-full tracking-[0.15em] uppercase transition-all duration-300 rounded-l-xl"
+                    placeholder={t('searchArchive') || 'Search courses...'} 
+                    className="bg-white border border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm text-slate-900 placeholder:text-slate-400 pl-10 pr-4 py-2.5 w-full transition-all duration-200 rounded-l-xl"
                   />
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-amber-600 transition-colors"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent transition-colors"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 </div>
-                <button className="bg-amber-100 border border-amber-300 border-l-0 px-6 py-3 font-jetbrains text-xs font-black text-amber-900 uppercase tracking-widest hover:bg-amber-400 hover:text-white transition-all duration-300 rounded-r-xl">
-                  {t('searchBtn')}
+                <button className="bg-accent hover:bg-blue-800 text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all rounded-r-xl cursor-pointer">
+                  {t('searchBtn') || 'Search'}
                 </button>
              </div>
              
              <div className="w-full md:w-auto overflow-x-auto no-scrollbar scrollbar-hide">
                 <div className="flex items-center gap-2 bg-slate-100/80 p-1.5 border border-slate-200/80 rounded-2xl min-w-max md:min-w-0">
                    {[
-                     { id: 'ALL COURSES', label: t('allCourses') },
-                     { id: 'IN PROGRESS', label: t('inProgress') },
-                     { id: 'COMPLETED', label: t('completed') },
-                     { id: 'WISHLIST', label: t('wishlist') }
+                     { id: 'ALL COURSES', label: t('allCourses') || 'All Courses' },
+                     { id: 'IN PROGRESS', label: t('inProgress') || 'In Progress' },
+                     { id: 'COMPLETED', label: t('completed') || 'Completed' },
+                     { id: 'WISHLIST', label: t('wishlist') || 'Wishlist' }
                    ].map(({ id, label }) => (
                       <button 
                         key={id}
                         onClick={() => setActiveFilter(id)}
-                        className={`font-jetbrains text-xs font-black uppercase tracking-[0.2em] transition-all relative px-5 py-2.5 rounded-xl whitespace-nowrap
+                        className={`text-xs font-bold uppercase tracking-wider transition-all relative px-4 py-2.5 rounded-xl whitespace-nowrap cursor-pointer
                           ${activeFilter === id ? 'text-white bg-accent shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}`}
                       >
                          {label}
@@ -133,12 +135,12 @@ const MyCourses = () => {
                    <div className="w-16 h-16 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400">
                       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 2v20M17 5H9.5a4.5 4.5 0 000 9h5a4.5 4.5 0 010 9H6" /></svg>
                    </div>
-                   <p className="font-jetbrains text-xs text-slate-600 font-bold uppercase tracking-[0.3em]">No Active Modules Found in Archive</p>
+                   <p className="text-xs text-slate-600 font-bold uppercase tracking-wider">No Active Modules Found in Archive</p>
                 </div>
              )}
 
              {filteredEnrollments.map((item, i) => (
-                <div key={item._id || i} className="course-card group bg-white border border-slate-200/80 transition-all duration-500 relative overflow-hidden opacity-0 invisible hover:border-amber-400 rounded-2xl shadow-sm hover:shadow-md flex flex-col min-h-[540px]">
+                <div key={item._id || i} className="course-card group bg-white border border-slate-200/80 transition-all duration-300 relative overflow-hidden opacity-0 invisible hover:border-blue-300 rounded-2xl shadow-sm hover:shadow-md flex flex-col min-h-[500px]">
                    
                    {/* 1. Image Section */}
                    <div className="w-full aspect-[16/10] relative overflow-hidden border-b border-slate-100 shrink-0">
@@ -152,64 +154,59 @@ const MyCourses = () => {
                             return `${baseUrl}${thumb.startsWith('/') ? '' : '/'}${thumb}`;
                         })()} 
                         alt={item.course?.title} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-700" 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" 
                       />
                    </div>
  
                    {/* 2. Text Content */}
-                   <div className="p-7 flex flex-col flex-grow space-y-6 z-10 relative">
-                      <div className="space-y-4">
+                   <div className="p-6 flex flex-col flex-grow space-y-5 z-10 relative">
+                      <div className="space-y-3">
                          {/* Status Badge */}
-                         <div className="inline-flex items-center gap-2 bg-amber-100 border border-amber-300/80 px-3.5 py-1 rounded-full">
-                            <span className="font-jetbrains text-[10px] text-amber-900 font-black uppercase tracking-wider leading-none">
+                         <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                            <span className="text-[11px] text-accent font-bold uppercase tracking-wider leading-none">
                                {item.iscompleted ? 'Completed' : 'In Progress'}
                             </span>
                          </div>
   
-                         <h2 className="font-newsreader italic text-2xl md:text-3xl text-slate-900 group-hover:text-amber-600 transition-colors duration-300 leading-tight font-bold tracking-tight line-clamp-2">
+                         <h2 className="text-xl md:text-2xl text-slate-900 group-hover:text-accent transition-colors duration-200 leading-snug font-bold tracking-tight line-clamp-2">
                             {item.course?.title}
                          </h2>
   
                          {/* Metadata Grid */}
-                         <div className="grid grid-cols-1 gap-y-3 pt-1">
+                         <div className="grid grid-cols-1 gap-y-2.5 pt-1">
                             <div className="flex flex-wrap gap-x-6 gap-y-2 text-slate-600">
                                <div className="flex items-center gap-2">
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                                  <span className="font-montserrat text-[10px] font-bold tracking-widest uppercase">
-                                     ENROLLED: {item.enrolledAt ? new Date(item.enrolledAt).toLocaleDateString() : 'N/A'}
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                  <span className="text-xs font-medium text-slate-600">
+                                     Enrolled: {item.enrolledAt ? new Date(item.enrolledAt).toLocaleDateString() : 'N/A'}
                                   </span>
-                               </div>
-                               <div className="flex items-center gap-2">
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                                  <span className="font-montserrat text-[10px] font-bold tracking-widest uppercase">{item.course?.difficulty || 'Medium'}</span>
-                               </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                                  <span className="text-xs font-medium text-slate-600">{item.course?.difficulty || 'Medium'}</span>
+                                </div>
                             </div>
  
                             <div className="flex flex-wrap gap-x-6 gap-y-2">
                                <div className="flex items-center gap-2 text-red-600">
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 4H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-                                  <span className="font-montserrat text-[10px] font-bold tracking-widest uppercase truncate max-w-[160px]">
-                                     EXPIRES: {item.accessExpiry ? new Date(item.accessExpiry).toLocaleDateString() : 'LIFETIME'}
+                                  <span className="text-xs font-medium text-red-600 truncate max-w-[160px]">
+                                     Expires: {item.accessExpiry ? new Date(item.accessExpiry).toLocaleDateString() : 'Lifetime'}
                                   </span>
-                               </div>
-                            </div>
- 
-                            <div className="flex items-center gap-2 text-slate-800">
-                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                               <span className="font-montserrat text-[10px] font-bold tracking-widest uppercase">STATUS: {item.status}</span>
+                                </div>
                             </div>
                          </div>
                       </div>
   
                       {/* Progress Area */}
                       <div className="space-y-2 pt-2 mt-auto">
-                         <div className="flex justify-between items-center font-jetbrains text-xs font-bold tracking-widest uppercase">
+                         <div className="flex justify-between items-center text-xs font-semibold uppercase tracking-wider">
                             <span className="text-slate-500">Progress</span>
-                            <span className="text-slate-900 font-black">{Math.round(item.progressPercentage || 0)}%</span>
+                            <span className="text-slate-900 font-bold">{Math.round(item.progressPercentage || 0)}%</span>
                          </div>
                          <div className="h-2 bg-slate-100 rounded-full relative overflow-hidden">
                             <div 
-                               className="absolute top-0 left-0 h-full bg-amber-500 transition-all duration-1000 ease-out rounded-full" 
+                               className="absolute top-0 left-0 h-full bg-accent transition-all duration-700 ease-out rounded-full" 
                                style={{ width: `${item.progressPercentage || 0}%` }} 
                             />
                          </div>
@@ -219,7 +216,7 @@ const MyCourses = () => {
                       <div className="pt-2">
                          <button 
                             onClick={() => navigate(`/dashboard/course/${item.courseId}`)}
-                            className="w-full py-3.5 bg-accent text-white font-jetbrains text-xs font-black uppercase tracking-[0.3em] hover:scale-[1.02] active:scale-95 transition-all rounded-full shadow-accent-soft text-center"
+                            className="w-full py-3 bg-accent hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider transition-all rounded-xl shadow-sm text-center cursor-pointer"
                          >
                             Continue Learning
                          </button>

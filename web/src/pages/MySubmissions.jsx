@@ -39,8 +39,8 @@ const MySubmissions = () => {
                   autoAlpha: 1,
                   duration: 0.6,
                   ease: 'power2.out',
-                  stagger: 0.1,
-                  delay: 0.2
+                  stagger: 0.08,
+                  delay: 0.1
                }
             )
          }, containerRef)
@@ -53,7 +53,7 @@ const MySubmissions = () => {
       const date = new Date(dateString);
       return date.toLocaleDateString('en-US', {
          year: 'numeric',
-         month: 'numeric',
+         month: 'short',
          day: 'numeric'
       });
    };
@@ -62,8 +62,7 @@ const MySubmissions = () => {
       if (!dateString) return 'N/A';
       return new Date(dateString).toLocaleTimeString('en-US', {
          hour: '2-digit',
-         minute: '2-digit',
-         second: '2-digit'
+         minute: '2-digit'
       });
    };
 
@@ -81,165 +80,167 @@ const MySubmissions = () => {
          window.URL.revokeObjectURL(url);
       } catch (error) {
          console.error('Download failed:', error);
-         // Fallback: just open in new tab if fetch fails
          window.open(fileUrl, '_blank');
       }
    };
 
-   const getStatusColor = (status) => {
+   const getStatusBadge = (status) => {
       switch (status?.toLowerCase()) {
-         case 'submitted': return 'bg-[#8B5CF6] text-dark border-[#8B5CF6]';
-         case 'graded': return 'bg-blue-500 text-white border-blue-500';
-         case 'pending': return 'bg-orange-500 text-white border-orange-500';
-         default: return 'bg-white/10 text-normal border-white/20';
+         case 'submitted': return 'bg-purple-50 text-purple-700 border-purple-200';
+         case 'graded': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+         case 'pending': return 'bg-amber-50 text-amber-800 border-amber-200';
+         default: return 'bg-slate-100 text-slate-700 border-slate-200';
       }
    };
 
    if (selectedSub) {
       return (
-         <div ref={containerRef} className="min-h-screen bg-dark relative selection:bg-accent/30 overflow-x-clip">
+         <div ref={containerRef} className="min-h-screen bg-slate-50 relative pb-16">
             <DashboardHeader />
 
-            <main className="pt-24 pb-20 px-4 ">
-               {/* Detail Header */}
-               <div className="sub-reveal opacity-0 mb-12">
-                  <button
-                     onClick={() => setSelectedSub(null)}
-                     className="flex items-center gap-2 font-jetbrains text-[10px] text-normal hover:text-accent transition-colors uppercase tracking-widest mb-8"
-                  >
-                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-                     Back to Archive
-                  </button>
+            <main className="pt-24 pb-12 px-6 md:px-12">
+               <div className="max-w-[1600px] mx-auto space-y-8">
+                  {/* Back button */}
+                  <div className="sub-reveal opacity-0">
+                     <button
+                        onClick={() => setSelectedSub(null)}
+                        className="inline-flex items-center gap-2 text-xs font-semibold text-accent hover:text-blue-800 transition-colors cursor-pointer mb-6"
+                     >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+                        Back to Submissions
+                     </button>
 
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
-                     <h1 className="font-newsreader italic text-4xl text-normal tracking-tight">
-                        {selectedSub.assignmentId?.title || 'Tactical Assignment'}
-                     </h1>
-                     <div className="flex items-center gap-3">
-                        <span className={`px-4 py-1.5 rounded-full font-jetbrains text-[10px] font-black uppercase tracking-widest ${getStatusColor(selectedSub.status)}`}>
-                           {selectedSub.status || 'SUBMITTED'}
-                        </span>
-                        <div className="flex items-center gap-2 px-4 py-1.5 bg-white/5 border border-white/10 rounded-full">
-                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-description"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v8H6z" /></svg>
-                           <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">{selectedSub.scoreGiven ? 'Graded' : 'Not graded'}</span>
+                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
+                        <div>
+                           <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                              {selectedSub.assignmentId?.title || 'Assignment Submission'}
+                           </h1>
                         </div>
-                        {/* <button className="w-8 h-8 flex items-center justify-center bg-white/5 border border-white/10 rounded-full text-description hover:text-accent transition-all">
-                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    </button> */}
+                        <div className="flex items-center gap-3">
+                           <span className={`px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${getStatusBadge(selectedSub.status)}`}>
+                              {selectedSub.status || 'SUBMITTED'}
+                           </span>
+                           <div className="flex items-center gap-2 px-3.5 py-1 bg-white border border-slate-200 rounded-full shadow-sm text-xs font-semibold text-slate-700">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v8H6z" /></svg>
+                              <span>{selectedSub.scoreGiven !== undefined ? `Graded: ${selectedSub.scoreGiven}` : 'Not graded'}</span>
+                           </div>
+                        </div>
+                     </div>
+
+                     <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-4 border-t border-slate-200/80 text-xs text-slate-600 font-medium">
+                        <div className="flex items-center gap-2">
+                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                           <span>{selectedSub.assignmentId?.courseName || 'Course'}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent"><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
+                           <span>{selectedSub.assignmentId?.lessonName || 'Assignment'}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                           <span>{formatDate(selectedSub.submittedAt)} at {formatTime(selectedSub.submittedAt)}</span>
+                        </div>
                      </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-6 border-t border-white/5">
-                     <div className="flex items-center gap-2">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-description"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
-                        <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">{selectedSub.assignmentId?.courseName || 'Unknown Course'}</span>
-                     </div>
-                     <div className="flex items-center gap-2">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-description"><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
-                        <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">{selectedSub.assignmentId?.lessonName || 'Assignment'}</span>
-                     </div>
-                     <div className="flex items-center gap-2">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-description"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
-                        <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">{formatDate(selectedSub.submittedAt)}</span>
-                     </div>
-                     <div className="flex items-center gap-2">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-description"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                        <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">{formatTime(selectedSub.submittedAt)}</span>
-                     </div>
-                  </div>
-               </div>
-
-               {/* Detail Content */}
-               <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sub-reveal opacity-0">
-                  {/* Left Column: Submission Details */}
-                  <div className="lg:col-span-7 space-y-10">
-                     <div className="space-y-4">
-                        <h3 className="font-newsreader italic text-xl text-normal">Submission Details</h3>
-                        <div className="space-y-2">
-                           <p className="font-jetbrains text-[10px] text-description uppercase tracking-widest">Submission Text</p>
-                           <div className="w-full bg-white/[0.02] border border-white/5 p-6 min-h-[100px] rounded-sm">
-                              <p className="font-jetbrains text-sm text-normal">
+                  {/* Detail Content */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sub-reveal opacity-0">
+                     {/* Left Column: Submission Details */}
+                     <div className="lg:col-span-7 space-y-6">
+                        <div className="bg-white border border-slate-200/80 p-6 md:p-8 rounded-2xl shadow-sm space-y-4">
+                           <h3 className="text-lg font-bold text-slate-900">Submission Text</h3>
+                           <div className="w-full bg-slate-50 border border-slate-200 p-5 min-h-[100px] rounded-xl">
+                              <p className="text-sm text-slate-700 leading-relaxed font-normal">
                                  {selectedSub.submissionText || 'No text submitted'}
                               </p>
                            </div>
                         </div>
-                     </div>
 
-                     <div className="space-y-4">
-                        <p className="font-jetbrains text-[10px] text-description uppercase tracking-widest">Attached File</p>
-                        <div className="w-full bg-white/[0.02] border border-white/5 p-6 rounded-sm flex items-center justify-between">
-                           <div className="flex items-center gap-4">
-                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-                              <button
-                                 onClick={() => handleDownload(`https://api.divyamfin.com/${selectedSub.submissionFile}`, selectedSub.submissionFile?.split('/').pop())}
-                                 className="font-jetbrains text-sm text-accent hover:underline decoration-accent/30"
-                              >
-                                 Download File
-                              </button>
-                           </div>
-                           <button
-                              onClick={() => window.open(`https://api.divyamfin.com/${selectedSub.submissionFile}`, '_blank')}
-                              className="flex items-center gap-2 font-jetbrains text-[10px] text-normal uppercase tracking-widest hover:text-accent transition-colors"
-                           >
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
-                              View File
-                           </button>
-                        </div>
-                     </div>
-
-                     {selectedSub.assignmentId?.documentFile && (
-                        <div className="space-y-4">
-                           <p className="font-jetbrains text-[10px] text-description uppercase tracking-widest">Assignment Instructions</p>
-                           <div className="w-full bg-white/[0.02] border border-accent/20 p-6 rounded-sm flex items-center justify-between group/inst">
-                              <div className="flex items-center gap-4">
-                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-normal opacity-40 group-hover/inst:opacity-100 transition-opacity"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
-                                 <span className="font-jetbrains text-sm text-normal">Reference Document</span>
+                        {selectedSub.submissionFile && (
+                           <div className="bg-white border border-slate-200/80 p-6 md:p-8 rounded-2xl shadow-sm space-y-4">
+                              <h3 className="text-lg font-bold text-slate-900">Attached File</h3>
+                              <div className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl flex items-center justify-between">
+                                 <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-center text-accent">
+                                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                                    </div>
+                                    <span className="text-sm font-semibold text-slate-800 truncate max-w-[200px] md:max-w-xs">
+                                       {selectedSub.submissionFile?.split('/').pop() || 'submission_file'}
+                                    </span>
+                                 </div>
+                                 <div className="flex items-center gap-2">
+                                    <button
+                                       onClick={() => window.open(`https://api.divyamfin.com/${selectedSub.submissionFile}`, '_blank')}
+                                       className="px-3.5 py-1.5 bg-blue-50 border border-blue-200 text-accent hover:bg-accent hover:text-white rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                                    >
+                                       View
+                                    </button>
+                                    <button
+                                       onClick={() => handleDownload(`https://api.divyamfin.com/${selectedSub.submissionFile}`, selectedSub.submissionFile?.split('/').pop())}
+                                       className="px-3.5 py-1.5 bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                                    >
+                                       Download
+                                    </button>
+                                 </div>
                               </div>
-                              <button
-                                 onClick={() => window.open(`https://api.divyamfin.com/${selectedSub.assignmentId.documentFile}`, '_blank')}
-                                 className="flex items-center gap-2 font-jetbrains text-[10px] text-accent font-bold uppercase tracking-widest hover:brightness-125 transition-all"
-                              >
-                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-                                 Open Brief
-                              </button>
                            </div>
-                        </div>
-                     )}
-                  </div>
+                        )}
 
-                  {/* Right Column: Assignment Information */}
-                  <div className="lg:col-span-5">
-                     <div className="bg-white/[0.02] border border-white/10 p-10 rounded-sm space-y-8 h-full">
-                        <h3 className="font-newsreader italic text-xl text-normal">Assignment Information</h3>
+                        {selectedSub.assignmentId?.documentFile && (
+                           <div className="bg-white border border-slate-200/80 p-6 md:p-8 rounded-2xl shadow-sm space-y-4">
+                              <h3 className="text-lg font-bold text-slate-900">Assignment Brief</h3>
+                              <div className="w-full bg-blue-50/50 border border-blue-200/80 p-4 rounded-xl flex items-center justify-between">
+                                 <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-accent">
+                                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                                    </div>
+                                    <span className="text-sm font-semibold text-slate-800">Reference Document</span>
+                                 </div>
+                                 <button
+                                    onClick={() => window.open(`https://api.divyamfin.com/${selectedSub.assignmentId.documentFile}`, '_blank')}
+                                    className="px-4 py-2 bg-accent hover:bg-blue-800 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                                 >
+                                    Open Brief
+                                 </button>
+                              </div>
+                           </div>
+                        )}
+                     </div>
 
-                        <div className="space-y-6">
-                           <div className="flex items-center justify-between">
-                              <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">Course:</span>
-                              <span className="font-jetbrains text-[10px] text-normal uppercase font-bold tracking-widest">{selectedSub.assignmentId?.courseName || 'Unknown'}</span>
-                           </div>
-                           <div className="flex items-center justify-between">
-                              <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">Lesson:</span>
-                              <span className="font-jetbrains text-[10px] text-normal uppercase font-bold tracking-widest">{selectedSub.assignmentId?.lessonName || 'assignment'}</span>
-                           </div>
-                           <div className="flex items-center justify-between">
-                              <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">Status:</span>
-                              <span className="font-jetbrains text-[10px] text-accent uppercase font-bold tracking-widest">{selectedSub.status || 'Submitted'}</span>
-                           </div>
-                           <div className="flex items-center justify-between">
-                              <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">Score:</span>
-                              <span className="font-jetbrains text-[10px] text-normal uppercase font-bold tracking-widest">
-                                 {selectedSub.scoreGiven ? (
-                                    <>
-                                       {selectedSub.scoreGiven} {selectedSub.assignmentId?.maxScore ? `/ ${selectedSub.assignmentId.maxScore}` : ''}
-                                    </>
-                                 ) : 'Not graded yet'}
-                              </span>
-                           </div>
-                           <div className="flex items-center justify-between pt-6 border-t border-white/5">
-                              <span className="font-jetbrains text-[10px] text-description uppercase tracking-widest">Submitted:</span>
-                              <span className="font-jetbrains text-[10px] text-normal uppercase tracking-widest">
-                                 {formatDate(selectedSub.submittedAt)}, {formatTime(selectedSub.submittedAt)}
-                              </span>
+                     {/* Right Column: Assignment Information */}
+                     <div className="lg:col-span-5">
+                        <div className="bg-white border border-slate-200/80 p-6 md:p-8 rounded-2xl shadow-sm space-y-6 sticky top-24">
+                           <h3 className="text-lg font-bold text-slate-900">Submission Details</h3>
+
+                           <div className="space-y-4 text-xs">
+                              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                                 <span className="text-slate-500 font-medium">Course:</span>
+                                 <span className="text-slate-900 font-semibold">{selectedSub.assignmentId?.courseName || 'Unknown'}</span>
+                              </div>
+                              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                                 <span className="text-slate-500 font-medium">Lesson:</span>
+                                 <span className="text-slate-900 font-semibold">{selectedSub.assignmentId?.lessonName || 'Assignment'}</span>
+                              </div>
+                              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                                 <span className="text-slate-500 font-medium">Status:</span>
+                                 <span className="text-accent font-bold uppercase">{selectedSub.status || 'Submitted'}</span>
+                              </div>
+                              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                                 <span className="text-slate-500 font-medium">Score:</span>
+                                 <span className="text-slate-900 font-bold text-sm">
+                                    {selectedSub.scoreGiven !== undefined ? (
+                                       <>
+                                          {selectedSub.scoreGiven} {selectedSub.assignmentId?.maxScore ? `/ ${selectedSub.assignmentId.maxScore}` : ''}
+                                       </>
+                                    ) : 'Not graded yet'}
+                                 </span>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                 <span className="text-slate-500 font-medium">Submitted:</span>
+                                 <span className="text-slate-900 font-semibold">
+                                    {formatDate(selectedSub.submittedAt)}
+                                 </span>
+                              </div>
                            </div>
                         </div>
                      </div>
@@ -251,108 +252,100 @@ const MySubmissions = () => {
    }
 
    return (
-      <div ref={containerRef} className="min-h-screen bg-dark relative selection:bg-accent/30 overflow-x-clip">
+      <div ref={containerRef} className="min-h-screen bg-slate-50 relative pb-16">
          <DashboardHeader />
 
-         <main className="pt-24 pb-20 px-4 ">
-            {/* Page Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 sub-reveal opacity-0">
-               <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-4">
-                     <h1 className="font-newsreader italic text-5xl text-normal tracking-tight">{t('assignmentArchive') || 'Assignment Archive'}</h1>
-                     <div className="h-[1px] w-20 bg-white/5" />
+         <main className="pt-24 pb-12 px-6 md:px-12">
+            <div className="max-w-[1600px] mx-auto space-y-10">
+               {/* Page Header */}
+               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 sub-reveal opacity-0">
+                  <div className="space-y-2">
+                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-accent text-xs font-semibold">
+                        <span>Assignment Archive</span>
+                     </div>
+                     <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                        {t('assignmentArchive') || 'Assignment Archive'}
+                     </h1>
                   </div>
-                  <p className="font-jetbrains text-[10px] text-description uppercase tracking-[0.4em]">{t('submissionsSub') || 'Track your tactical submissions and performance metrics'}</p>
+
+                  <div className="relative group max-w-md w-full">
+                     <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-accent transition-colors">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                     </div>
+                     <input
+                        type="text"
+                        placeholder={t('searchArchive') || 'Search submissions...'}
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full bg-white border border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 py-2.5 pl-10 pr-4 text-xs text-slate-900 placeholder:text-slate-400 outline-none rounded-xl transition-all"
+                     />
+                  </div>
                </div>
 
-               <div className="relative group max-w-md w-full">
-                  <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-normal group-focus-within:text-accent transition-colors">
-                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-                  </div>
-                  <input
-                     type="text"
-                     placeholder={t('searchArchive')}
-                     value={searchQuery}
-                     onChange={(e) => setSearchQuery(e.target.value)}
-                     className="w-full bg-white/[0.02] border border-white/5 focus:border-accent/30 py-3 pl-12 pr-4 font-jetbrains text-[10px] text-normal placeholder:text-normal tracking-widest outline-none transition-all"
-                  />
-                  <div className="absolute bottom-0 left-0 h-[1px] w-0 bg-accent group-focus-within:w-full transition-all duration-500" />
-               </div>
-            </div>
+               {/* Submissions List */}
+               <div className="space-y-4">
+                  {loading && submissions.length === 0 ? (
+                     <DashboardLoading />
+                  ) : filteredSubmissions.length > 0 ? (
+                     <div className="grid grid-cols-1 gap-4">
+                        {filteredSubmissions.map((sub) => (
+                           <div
+                              key={sub._id}
+                              onClick={() => setSelectedSub(sub)}
+                              className="sub-reveal opacity-0 bg-white border border-slate-200/80 hover:border-blue-300 p-6 md:p-7 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-6 group cursor-pointer"
+                           >
 
-            {/* Submissions List */}
-            <div className="space-y-6">
-               {loading && submissions.length === 0 ? (
-                  <DashboardLoading />
-               ) : filteredSubmissions.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-6">
-                     {filteredSubmissions.map((sub) => (
-                        <div
-                           key={sub._id}
-                           onClick={() => setSelectedSub(sub)}
-                           className="sub-reveal opacity-0 bg-white/[0.01] border border-white/5 hover:border-accent/30 p-8 transition-all flex flex-col md:flex-row md:items-center justify-between gap-8 group cursor-pointer"
-                        >
+                              <div className="flex flex-col gap-3 flex-1">
+                                 <div className="flex items-center gap-3">
+                                    <span className={`text-[10px] font-bold tracking-wider px-3 py-0.5 border rounded-full uppercase ${getStatusBadge(sub.status)}`}>
+                                       {sub.status || 'SUBMITTED'}
+                                    </span>
+                                    <span className="text-xs text-slate-500 font-medium">{formatDate(sub.submittedAt)}</span>
+                                 </div>
 
-                           <div className="flex flex-col gap-4 flex-1">
-                              <div className="flex items-center gap-4">
-                                 <span className={`font-jetbrains text-[8px] font-black tracking-[0.3em] px-3 py-1 border border-transparent ${getStatusColor(sub.status)} uppercase rounded-sm`}>
-                                    {sub.status || 'SUBMITTED'}
-                                 </span>
-                                 <span className="font-jetbrains text-[8px] text-normal uppercase tracking-widest">{formatDate(sub.submittedAt)}</span>
-                              </div>
-
-                              <div className="space-y-2">
-                                 <h2 className="font-newsreader italic text-2xl text-normal tracking-tight group-hover:text-accent transition-colors">
-                                    {sub.assignmentId?.title || 'Unknown Assignment'}
-                                 </h2>
-                                 <p className="font-jetbrains text-[10px] text-description uppercase tracking-widest">
-                                    {sub.assignmentId?.subject || 'General Assessment'}
-                                 </p>
-                              </div>
-                           </div>
-
-                           <div className="flex items-center gap-12">
-                              {/* Score Protocol */}
-                              <div className="flex flex-col items-end gap-1">
-                                 <span className="font-jetbrains text-[8px] text-normal uppercase tracking-widest">{t('performance') || 'Performance'}</span>
-                                 <div className="flex items-baseline gap-1">
-                                    <span className="font-newsreader italic text-3xl text-normal">{sub.scoreGiven || '--'}</span>
-                                    {sub.assignmentId?.maxScore && (
-                                       <span className="font-jetbrains text-[12px] text-normal">/ {sub.assignmentId.maxScore}</span>
-                                    )}
+                                 <div className="space-y-1">
+                                    <h2 className="text-lg md:text-xl font-bold text-slate-900 group-hover:text-accent transition-colors">
+                                       {sub.assignmentId?.title || 'Assignment'}
+                                    </h2>
+                                    <p className="text-xs text-slate-500 font-medium">
+                                       {sub.assignmentId?.courseName || 'General Assessment'}
+                                    </p>
                                  </div>
                               </div>
 
-                              {/* Action Protocol */}
-                              <div className="flex items-center gap-4">
-                                 {sub.submissionFile && (
-                                    <div className="w-12 h-12 flex items-center justify-center bg-white/5 border border-white/5 text-description group-hover:text-accent group-hover:border-accent/20 transition-all">
-                                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                              <div className="flex items-center gap-8 self-end md:self-auto">
+                                 {/* Score */}
+                                 <div className="flex flex-col items-end gap-0.5">
+                                    <span className="text-xs text-slate-500 font-semibold uppercase">{t('performance') || 'Score'}</span>
+                                    <div className="flex items-baseline gap-1">
+                                       <span className="text-2xl font-extrabold text-slate-900">{sub.scoreGiven !== undefined ? sub.scoreGiven : '--'}</span>
+                                       {sub.assignmentId?.maxScore && (
+                                          <span className="text-xs text-slate-500 font-medium">/ {sub.assignmentId.maxScore}</span>
+                                       )}
                                     </div>
-                                 )}
-                                 <button className="h-12 px-8 bg-white/5 border border-white/5 font-jetbrains text-[9px] font-black text-normal uppercase tracking-widest group-hover:bg-accent group-hover:text-dark transition-all">
-                                    {t('viewDetails')}
+                                 </div>
+
+                                 {/* Action */}
+                                 <button className="px-5 py-2.5 bg-accent hover:bg-blue-800 text-white text-xs font-semibold rounded-xl transition-all shadow-sm cursor-pointer">
+                                    {t('viewDetails') || 'View Details'}
                                  </button>
                               </div>
-                           </div>
 
+                           </div>
+                        ))}
+                     </div>
+                  ) : (
+                     <div className="py-24 flex flex-col items-center justify-center gap-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm sub-reveal opacity-0">
+                        <div className="w-14 h-14 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400">
+                           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
                         </div>
-                     ))}
-                  </div>
-               ) : (
-                  <div className="py-32 flex flex-col items-center justify-center gap-6 border border-dashed border-white/5 sub-reveal opacity-0">
-                     <div className="w-16 h-16 bg-white/5 flex items-center justify-center text-description/20">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                        <div className="flex flex-col items-center gap-1 text-center">
+                           <h3 className="text-base font-bold text-slate-700">No submissions recorded</h3>
+                           <p className="text-xs text-slate-500">Your assignment submissions will appear here.</p>
+                        </div>
                      </div>
-                     <div className="flex flex-col items-center gap-2">
-                        <h3 className="font-newsreader italic text-2xl text-normal/40">No records detected</h3>
-                        <p className="font-jetbrains text-[10px] text-description/30 uppercase tracking-widest">Your mission logs are currently empty</p>
-                     </div>
-                     <button className="mt-4 font-jetbrains text-[10px] text-accent font-black uppercase tracking-[0.4em] border border-accent/20 px-8 py-3 hover:bg-accent hover:text-dark transition-all">
-                        Browse Missions
-                     </button>
-                  </div>
-               )}
+                  )}
+               </div>
             </div>
          </main>
       </div>

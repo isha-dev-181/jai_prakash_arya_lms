@@ -512,23 +512,23 @@ const DashboardMessages = () => {
                 <aside className={`absolute inset-0 z-20 md:relative md:flex md:inset-auto w-full md:w-80 border-r border-slate-200/80 flex-col bg-white transition-transform duration-500 ease-out-quint
                     ${isMobileChatOpen ? '-translate-x-full md:translate-x-0' : 'translate-x-0'}`}>
 
-                    <div className="p-6 space-y-6">
+                    <div className="p-6 space-y-5">
                         <div className="flex items-center justify-between">
-                            <h1 className="font-newsreader italic text-2xl font-bold text-slate-900">{t('messagesTitle') || 'Messages'}</h1>
-                            <div className="font-jetbrains text-[10px] text-slate-500 font-bold uppercase tracking-wider">{t('activeChats') || 'Active chats:'} {rooms.length}</div>
+                            <h1 className="text-xl md:text-2xl font-bold text-slate-900">{t('messagesTitle') || 'Messages'}</h1>
+                            <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider">{t('activeChats') || 'Active chats:'} {rooms.length}</div>
                         </div>
 
                         {/* Tabs */}
                         <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
                             <button
                                 onClick={() => setActiveTab('chats')}
-                                className={`flex-1 py-2 rounded-lg font-jetbrains text-xs uppercase tracking-wider transition-all cursor-pointer ${activeTab === 'chats' ? 'bg-amber-400 text-white font-black shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'}`}
+                                className={`flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${activeTab === 'chats' ? 'bg-accent text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'}`}
                             >
                                 {t('chatsTab') || 'CHATS'}
                             </button>
                             <button
                                 onClick={() => setActiveTab('groups')}
-                                className={`flex-1 py-2 rounded-lg font-jetbrains text-xs uppercase tracking-wider transition-all cursor-pointer ${activeTab === 'groups' ? 'bg-amber-400 text-white font-black shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'}`}
+                                className={`flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${activeTab === 'groups' ? 'bg-accent text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'}`}
                             >
                                 {t('groupsTab') || 'GROUPS'}
                             </button>
@@ -536,13 +536,13 @@ const DashboardMessages = () => {
 
                         {/* Search */}
                         <div className="relative">
-                            <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
                             <input
                                 type="text"
                                 placeholder={t('searchMessages') || 'Search messages...'}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-10 pr-4 outline-none focus:border-amber-500 transition-all font-jetbrains text-xs text-slate-900 placeholder:text-slate-400"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-9 pr-4 outline-none focus:border-accent transition-all text-xs text-slate-900 placeholder:text-slate-400"
                             />
                         </div>
 
@@ -550,13 +550,13 @@ const DashboardMessages = () => {
                         <div className="flex border-b border-slate-200 mt-2">
                             <button
                                 onClick={() => setFilterTab('all')}
-                                className={`flex-1 pb-3 text-center font-jetbrains text-[11px] uppercase tracking-wider transition-all border-b-2 cursor-pointer ${filterTab === 'all' ? 'border-amber-500 text-amber-900 font-black' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
+                                className={`flex-1 pb-2.5 text-center text-xs uppercase tracking-wider transition-all border-b-2 cursor-pointer ${filterTab === 'all' ? 'border-accent text-accent font-bold' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
                             >
                                 {t('allFilter') || 'ALL'}
                             </button>
                             <button
                                 onClick={() => setFilterTab('unread')}
-                                className={`flex-1 pb-3 text-center font-jetbrains text-[11px] uppercase tracking-wider transition-all border-b-2 cursor-pointer ${filterTab === 'unread' ? 'border-amber-500 text-amber-900 font-black' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
+                                className={`flex-1 pb-2.5 text-center text-xs uppercase tracking-wider transition-all border-b-2 cursor-pointer ${filterTab === 'unread' ? 'border-accent text-accent font-bold' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
                             >
                                 {t('unreadFilter') || 'UNREAD'} {sidebarChats.filter(c => c.unread > 0).length > 0 && `(${sidebarChats.filter(c => c.unread > 0).length})`}
                             </button>
@@ -567,18 +567,18 @@ const DashboardMessages = () => {
                     <div className="flex-1 overflow-y-auto no-scrollbar px-3 space-y-1 pb-10" data-lenis-prevent>
                         {chatState.loading && (
                             <div className="flex flex-col items-center justify-center py-10 gap-3 opacity-60">
-                                <div className="w-7 h-7 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-                                <span className="font-jetbrains text-xs tracking-wider text-slate-600">{t('loadingChats') || 'Loading chats...'}</span>
+                                <div className="w-7 h-7 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                                <span className="text-xs font-semibold text-slate-600">{t('loadingChats') || 'Loading chats...'}</span>
                             </div>
                         )}
 
                         {chatState.error && !chatState.loading && (
                             <div className="p-4 bg-red-50 border border-red-200 rounded-xl mb-4">
-                                <p className="font-jetbrains text-xs text-red-600 font-bold mb-1">{t('connectionError') || 'Connection Error'}</p>
-                                <p className="font-jetbrains text-xs text-red-500/80 leading-relaxed mb-3">{chatState.error}</p>
+                                <p className="text-xs text-red-600 font-bold mb-1">{t('connectionError') || 'Connection Error'}</p>
+                                <p className="text-xs text-red-500/80 leading-relaxed mb-3">{chatState.error}</p>
                                 <button
                                     onClick={() => dispatch(fetchChatRooms())}
-                                    className="w-full py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-jetbrains text-xs font-bold uppercase tracking-wider transition-all"
+                                    className="w-full py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
                                 >
                                     {t('retryBtn') || 'RETRY'}
                                 </button>
@@ -587,11 +587,11 @@ const DashboardMessages = () => {
 
                         {chatState.socketError && !chatState.socketLoading && (
                             <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl mb-4">
-                                <p className="font-jetbrains text-xs text-amber-700 font-bold mb-1">{t('connectionError') || 'Connection Error'}</p>
-                                <p className="font-jetbrains text-xs text-amber-600 leading-relaxed mb-3">{chatState.socketError}</p>
+                                <p className="text-xs text-amber-700 font-bold mb-1">{t('connectionError') || 'Connection Error'}</p>
+                                <p className="text-xs text-amber-600 leading-relaxed mb-3">{chatState.socketError}</p>
                                 <button
                                     onClick={() => dispatch(connectSocket())}
-                                    className="w-full py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-jetbrains text-xs font-bold uppercase tracking-wider transition-all"
+                                    className="w-full py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
                                 >
                                     {t('reconnectBtn') || 'RECONNECT'}
                                 </button>
@@ -600,7 +600,7 @@ const DashboardMessages = () => {
 
                         {filteredChats.length === 0 && !chatState.loading && (
                             <div className="flex flex-col items-center justify-center py-10 opacity-50">
-                                <p className="font-newsreader italic text-sm text-slate-500">{t('noMessagesFound') || 'No messages found'}</p>
+                                <p className="text-sm font-medium text-slate-500">{t('noMessagesFound') || 'No messages found'}</p>
                             </div>
                         )}
 
@@ -608,10 +608,10 @@ const DashboardMessages = () => {
                             <button
                                 key={chat.id}
                                 onClick={() => selectChat(chat.id)}
-                                className={`w-full p-3.5 rounded-xl flex items-center gap-3.5 transition-all group ${selectedChat === chat.id ? 'bg-amber-50 border border-amber-200 shadow-sm' : 'hover:bg-slate-50'}`}
+                                className={`w-full p-3.5 rounded-xl flex items-center gap-3.5 transition-all group ${selectedChat === chat.id ? 'bg-blue-50/80 border border-blue-200/80 shadow-sm' : 'hover:bg-slate-50'}`}
                             >
                                 <div className="relative shrink-0">
-                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-jetbrains text-xs font-bold shrink-0 ${chat.isSupport ? 'bg-blue-100 text-blue-700 border-blue-200' : 'bg-amber-100 text-amber-900 border-amber-300'} border`}>
+                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${chat.isSupport ? 'bg-blue-100 text-blue-700 border-blue-200' : 'bg-slate-100 text-slate-800 border-slate-200'} border`}>
                                         {chat.initials}
                                     </div>
                                     {chat.status === 'online' && (
@@ -619,11 +619,11 @@ const DashboardMessages = () => {
                                     )}
                                 </div>
                                 <div className="flex-1 text-left min-w-0">
-                                    <h4 className="font-jetbrains text-xs font-bold text-slate-900 truncate">{chat.name}</h4>
-                                    <p className="font-jetbrains text-[11px] text-slate-500 truncate mt-0.5">{chat.lastMsg}</p>
+                                    <h4 className="text-xs font-bold text-slate-900 truncate">{chat.name}</h4>
+                                    <p className="text-[11px] text-slate-500 truncate mt-0.5">{chat.lastMsg}</p>
                                 </div>
                                 {chat.unread > 0 && (
-                                    <div className="w-5 h-5 bg-amber-400 text-white text-[9px] font-black rounded-full flex items-center justify-center shrink-0 shadow-sm">
+                                    <div className="w-5 h-5 bg-accent text-white text-[9px] font-bold rounded-full flex items-center justify-center shrink-0 shadow-sm">
                                         {chat.unread}
                                     </div>
                                 )}
@@ -638,7 +638,7 @@ const DashboardMessages = () => {
 
                     {/* Notification Toast */}
                     {chatState.notification && (
-                        <div className={`absolute top-0 left-0 right-0 z-50 px-4 py-3 font-jetbrains text-xs font-bold uppercase tracking-wider flex items-center justify-between animate-in slide-in-from-top-2 duration-300 ${chatState.notification.type === 'success' ? 'bg-amber-400 text-white' : 'bg-red-600 text-white'}`}>
+                        <div className={`absolute top-0 left-0 right-0 z-50 px-4 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-between animate-in slide-in-from-top-2 duration-300 ${chatState.notification.type === 'success' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>
                             <span>{chatState.notification.message}</span>
                             <button onClick={() => dispatch(clearNotification())} className="p-1 hover:opacity-70 transition-opacity">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6L6 18M6 6l12 12" /></svg>
@@ -654,24 +654,24 @@ const DashboardMessages = () => {
                                     e.stopPropagation();
                                     setIsMobileChatOpen(false);
                                 }}
-                                className="md:hidden w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-amber-400 hover:text-white transition-all"
+                                className="md:hidden w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-accent hover:text-white transition-all"
                             >
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m15 18-6-6 6-6" /></svg>
                             </button>
 
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-900 border border-amber-300 text-base font-bold shadow-sm">
-                                    {sidebarChats.find(c => c.id === selectedChat)?.initials || '🛠️'}
+                                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-accent border border-blue-200/80 text-base font-bold shadow-sm">
+                                    {sidebarChats.find(c => c.id === selectedChat)?.initials || '💬'}
                                 </div>
                                 <div>
-                                    <h3 className="font-newsreader italic font-bold text-lg md:text-xl text-slate-900 leading-none mb-1">
+                                    <h3 className="font-bold text-base md:text-lg text-slate-900 leading-none mb-1">
                                         {sidebarChats.find(c => c.id === selectedChat)?.name || 'Support Team'}
                                     </h3>
                                     <div className="flex items-center gap-2">
                                         <div className={`w-2 h-2 rounded-full animate-pulse ${chatState.socketConnected ? 'bg-green-500' :
                                             chatState.socketLoading ? 'bg-amber-500' : 'bg-red-500'
                                             }`} />
-                                        <span className={`font-jetbrains text-[10px] uppercase tracking-wider font-bold ${chatState.socketConnected ? 'text-green-700' :
+                                        <span className={`text-[10px] uppercase tracking-wider font-bold ${chatState.socketConnected ? 'text-green-700' :
                                             chatState.socketLoading ? 'text-amber-700' : 'text-red-600'
                                             }`}>
                                             {chatState.socketConnected ? (t('online') || 'Online') :

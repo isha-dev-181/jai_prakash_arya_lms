@@ -115,8 +115,8 @@ const Login = () => {
       <div className="login-left">
         <div className="flex items-center justify-between w-full mb-8">
           <Link to="/" className="login-logo flex items-center gap-2.5">
-            <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="w-12 h-12" />
-            <span className="font-newsreader italic text-2xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span>
+            <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="w-12 h-12 rounded-lg" />
+            <span className="text-xl font-extrabold tracking-tight text-slate-900">Divyam Fincap Services</span>
           </Link>
           <LanguageSelector />
         </div>

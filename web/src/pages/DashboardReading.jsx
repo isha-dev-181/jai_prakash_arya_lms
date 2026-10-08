@@ -35,105 +35,90 @@ const DashboardReading = () => {
 
     if (detailLoading) {
         return (
-            <div className="min-h-screen bg-dark flex flex-col items-center justify-center space-y-4">
-                <div className="w-12 h-12 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center space-y-4">
+                <div className="w-12 h-12 border-4 border-blue-100 border-t-accent rounded-full animate-spin" />
             </div>
         );
     }
 
     if (!reading) {
         return (
-            <div className="min-h-screen bg-dark text-white flex items-center justify-center p-8">
-                <div className="max-w-2xl text-center space-y-6">
-                    <div className="w-20 h-20 bg-accent/10 border border-accent/20 rounded-full flex items-center justify-center mx-auto text-accent">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+            <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-8">
+                <div className="max-w-md text-center space-y-4 bg-white border border-slate-200 p-8 rounded-2xl shadow-sm">
+                    <div className="w-16 h-16 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center mx-auto text-accent">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
                     </div>
-                    <h2 className="font-newsreader text-4xl italic">Transcript Not Found</h2>
-                    <p className="text-description/60 font-jetbrains uppercase tracking-widest text-[10px]">Data Stream Interrupted or Invalid Record ID</p>
-                    <Link to="/dashboard/my-courses" className="inline-block px-12 py-4 bg-accent text-dark font-jetbrains font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all">Return to Command</Link>
+                    <h2 className="text-2xl font-bold text-slate-900">Reading Material Not Found</h2>
+                    <p className="text-xs text-slate-500">The requested reading session could not be loaded.</p>
+                    <Link to="/dashboard/my-courses" className="inline-block px-6 py-2.5 bg-accent hover:bg-blue-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition-all">Back to Courses</Link>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-dark text-white selection:bg-accent/40 relative">
+        <div className="min-h-screen bg-slate-50 text-slate-900 relative pb-16">
             <DashboardHeader />
             
-            <main className="pt-20 pb-4 px-6">
-                <div className="space-y-16">
+            <main className="pt-24 pb-12 px-6 md:px-12">
+                <div className="max-w-4xl mx-auto space-y-8">
                     {/* Header Section */}
-                    <div className="space-y-8">
-                        <Link to={`/dashboard/course/${courseId}`} className="font-jetbrains text-[8px] text-accent/40 uppercase tracking-[0.4em] hover:text-accent transition-colors flex items-center gap-2">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m15 18-6-6 6-6"/></svg>
-                            Return to Session
+                    <div className="space-y-4">
+                        <Link to={`/dashboard/course/${courseId}`} className="inline-flex items-center gap-2 text-xs font-semibold text-accent hover:text-blue-800 transition-colors">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                            Back to Course
                         </Link>
                         
-                        <div className="space-y-4">
-                            <div className="flex items-center gap-3">
-                                <div className="px-3 py-1 border border-accent/30 bg-accent/10">
-                                    <span className="font-jetbrains text-[8px] text-accent uppercase tracking-widest font-black">Reading Protocol</span>
-                                </div>
+                        <div className="space-y-2">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-accent text-xs font-semibold">
+                                <span>Reading Session</span>
                             </div>
-                            <h1 className="font-newsreader italic text-5xl md:text-8xl text-normal font-extralight tracking-tight leading-[0.9] uppercase">
+                            <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
                                 {sanitizeDisplay(reading.title || lessonData.title)}
                             </h1>
                             {reading.subTitle && (
-                                <p className="font-newsreader italic text-2xl md:text-3xl text-accent/60 tracking-tight leading-tight">
+                                <p className="text-base md:text-lg text-slate-600 font-medium">
                                     {sanitizeDisplay(reading.subTitle)}
                                 </p>
                             )}
                         </div>
                     </div>
 
-                    <div className="h-[1px] bg-white/5 w-full shadow-[0_1px_0_rgba(255,255,255,0.05)]" />
-
                     {/* Content Section */}
-                    <article className="space-y-16">
+                    <article className="space-y-8">
                         {reading.summary && (
-                            <div className="space-y-6">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(139, 92, 246,0.5)]" />
-                                    <h3 className="font-jetbrains text-xl text-accent uppercase tracking-widest font-black">Summary</h3>
-                                </div>
-                                <div className="p-8 bg-white/[0.02] border-l-2 border-accent/40 font-newsreader italic text-md text-normal/80 leading-relaxed break-all">
+                            <div className="p-6 bg-blue-50/60 border border-blue-200 rounded-2xl space-y-2">
+                                <h3 className="text-xs font-bold text-accent uppercase tracking-wider">Summary</h3>
+                                <div className="text-sm text-slate-700 leading-relaxed font-normal">
                                     {reading.summary}
                                 </div>
                             </div>
                         )}
                         
-                        <div className="space-y-6">
-                            <div className="flex items-center gap-3">
-                                <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(139, 92, 246,0.5)]" />
-                                <h3 className="font-jetbrains text-xl text-accent uppercase tracking-widest font-black">Intelligence</h3>
-                            </div>
+                        <div className="bg-white border border-slate-200/80 p-6 md:p-10 rounded-2xl shadow-sm">
                             <div 
-                                className="font-newsreader italic text-md md:text-md text-normal/70 leading-[1.8] space-y-8 dashboard-reading-content break-all"
-                                dangerouslySetInnerHTML={{ __html: reading.content || 'No transcript data recorded for this session.' }}
+                                className="text-sm md:text-base text-slate-700 leading-relaxed space-y-6 dashboard-reading-content"
+                                dangerouslySetInnerHTML={{ __html: reading.content || 'No text content available for this lesson.' }}
                             />
                         </div>
                     </article>
 
                     {/* Resources & Attachments */}
                     {reading.attachments && reading.attachments.length > 0 && (
-                        <div className="pt-20 space-y-8">
-                            <div className="flex items-center gap-4">
-                                <div className="h-[1px] bg-white/10 flex-1" />
-                                <h3 className="font-jetbrains text-[10px] text-description/40 uppercase tracking-[0.4em] font-black">Linked Intelligence</h3>
-                                <div className="h-[1px] bg-white/10 flex-1" />
-                            </div>
+                        <div className="pt-8 space-y-4 border-t border-slate-200/80">
+                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Resource Attachments</h3>
                             
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 {reading.attachments.map((file, index) => (
-                                    <div key={index} className="flex items-center justify-between p-6 bg-white/[0.03] border border-white/10 hover:border-accent/40 transition-all group relative">
-                                        <div className="flex items-center gap-4 relative z-10">
-                                            <div className="w-12 h-12 bg-white/5 flex items-center justify-center text-accent/50 group-hover:text-accent group-hover:bg-accent/10 transition-all border border-white/5">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    <div key={index} className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-300 transition-all shadow-sm">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-center text-accent">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                             </div>
                                             <div>
-                                                <p className="font-jetbrains text-[11px] text-normal uppercase tracking-widest leading-none mb-2 font-bold">{file.fileName || 'Resource Document'}</p>
-                                                <p className="font-jetbrains text-[9px] text-normal/50 uppercase tracking-widest leading-none">
-                                                    Uploaded: {new Date(file.uploadedAt).toLocaleDateString()}
+                                                <p className="text-xs font-bold text-slate-900 truncate max-w-[180px]">{file.fileName || 'Resource Document'}</p>
+                                                <p className="text-[10px] text-slate-400">
+                                                    {new Date(file.uploadedAt).toLocaleDateString()}
                                                 </p>
                                             </div>
                                         </div>
@@ -141,25 +126,24 @@ const DashboardReading = () => {
                                             href={`https://api.divyamfin.com/${file.file}`} 
                                             target="_blank" 
                                             rel="noopener noreferrer"
-                                            className="w-10 h-10 flex items-center text-dark justify-center border border-white/10 hover:bg-accent hover:scale-105 action:scale-105 hover:text-dark transition-all relative z-10 bg-accent"
+                                            className="px-3 py-1.5 bg-accent hover:bg-blue-800 text-white rounded-lg text-xs font-semibold transition-all"
                                         >
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 13l5 5 5-5M12 18V6"/></svg>
+                                            Download
                                         </a>
                                     </div>
                                 ))}
                             </div>
                         </div>
                     )}
-                    
-                    
                 </div>
             </main>
 
             <style>{`
-                .dashboard-reading-content a { color: var(--accent-color, #8B5CF6); text-decoration: underline; text-underline-offset: 4px; }
-                .dashboard-reading-content strong { color: white; font-weight: 600; }
-                .dashboard-reading-content ul { list-style: disc; padding-left: 1.5rem; }
-                .dashboard-reading-content ol { list-style: decimal; padding-left: 1.5rem; }
+                .dashboard-reading-content a { color: #003375; text-decoration: underline; text-underline-offset: 4px; }
+                .dashboard-reading-content strong { color: #0f172a; font-weight: 700; }
+                .dashboard-reading-content ul { list-style: disc; padding-left: 1.5rem; margin-top: 0.75rem; margin-bottom: 0.75rem; }
+                .dashboard-reading-content ol { list-style: decimal; padding-left: 1.5rem; margin-top: 0.75rem; margin-bottom: 0.75rem; }
+                .dashboard-reading-content p { margin-bottom: 1rem; line-height: 1.75; }
             `}</style>
         </div>
     );

@@ -542,6 +542,9 @@ const CourseDetail = () => {
           
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-accent block">
+                Structured Syllabus Breakdown
+              </span>
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
                 Detailed Curriculum
               </h2>
@@ -553,37 +556,45 @@ const CourseDetail = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={expandAllModules}
-                className="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-accent text-slate-700 hover:text-accent rounded-lg text-xs font-bold transition-all cursor-pointer"
+                className="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-accent text-slate-700 hover:text-accent rounded-lg text-xs font-bold transition-all cursor-pointer shadow-2xs"
               >
                 Expand All
               </button>
               <button
                 onClick={collapseAllModules}
-                className="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-accent text-slate-700 hover:text-accent rounded-lg text-xs font-bold transition-all cursor-pointer"
+                className="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-accent text-slate-700 hover:text-accent rounded-lg text-xs font-bold transition-all cursor-pointer shadow-2xs"
               >
                 Collapse All
               </button>
             </div>
           </div>
 
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             {modules.map((mod, idx) => {
               const isExpanded = expandedModules.has(idx)
-              const letterIndex = String.fromCharCode(97 + idx) // a, b, c...
+              const letterIndex = String.fromCharCode(65 + idx) // A, B, C...
               const lessonItems = mod.lessons || []
 
               return (
                 <div
                   key={mod._id || idx}
-                  className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs transition-all"
+                  className={`bg-white border rounded-2xl overflow-hidden transition-all duration-200 ${
+                    isExpanded 
+                      ? 'border-accent/40 shadow-sm ring-1 ring-accent/10' 
+                      : 'border-slate-200/90 hover:border-slate-300 shadow-xs'
+                  }`}
                 >
                   {/* Module Header */}
                   <button
                     onClick={() => toggleModule(idx)}
-                    className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors cursor-pointer"
+                    className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors cursor-pointer"
                   >
                     <div className="flex items-start sm:items-center gap-3.5">
-                      <div className="w-8 h-8 rounded-lg bg-blue-50 text-accent border border-blue-100 flex items-center justify-center text-xs font-black uppercase shrink-0">
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black uppercase shrink-0 transition-colors ${
+                        isExpanded 
+                          ? 'bg-accent text-white shadow-xs' 
+                          : 'bg-blue-50 text-accent border border-blue-100'
+                      }`}>
                         {letterIndex}
                       </div>
                       <div>
@@ -600,11 +611,13 @@ const CourseDetail = () => {
 
                     <div className="flex items-center gap-3 shrink-0">
                       {lessonItems.length > 0 && (
-                        <span className="hidden sm:inline-block text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
+                        <span className="hidden sm:inline-block text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
                           {lessonItems.length} {lessonItems.length === 1 ? 'Topic' : 'Topics'}
                         </span>
                       )}
-                      <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 transition-transform">
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-slate-600 transition-all ${
+                        isExpanded ? 'bg-accent/10 text-accent rotate-180' : 'bg-slate-100'
+                      }`}>
                         <svg
                           width="12"
                           height="12"
@@ -614,7 +627,6 @@ const CourseDetail = () => {
                           strokeWidth="2.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
                         >
                           <path d="M6 9l6 6 6-6" />
                         </svg>
@@ -624,26 +636,33 @@ const CourseDetail = () => {
 
                   {/* Module Body / Topics */}
                   {isExpanded && (
-                    <div className="px-5 sm:px-6 pb-6 pt-2 border-t border-slate-100 space-y-4">
+                    <div className="px-5 sm:px-6 pb-6 pt-3 border-t border-slate-100 space-y-4 bg-slate-50/30">
                       {mod.description && (
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                           {mod.description}
                         </p>
                       )}
 
                       {lessonItems.length > 0 ? (
-                        <div className="space-y-2 pt-1">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                            Key Curriculum Topics & Practice Breakdown:
-                          </span>
-                          <div className="grid grid-cols-1 gap-2">
+                        <div className="space-y-2.5 pt-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                              Key Curriculum Topics & Practice Breakdown ({lessonItems.length}):
+                            </span>
+                          </div>
+                          
+                          {/* 2-Column Responsive Topics Grid */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                             {lessonItems.map((lesson, lIdx) => (
                               <div
                                 key={lesson._id || lIdx}
-                                className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-start gap-3"
+                                className="bg-white hover:bg-blue-50/40 border border-slate-200/80 hover:border-accent/40 rounded-xl p-3 sm:p-3.5 flex items-start gap-3 transition-all duration-150 shadow-2xs group/topic"
                               >
-                                <div className="w-1.5 h-1.5 rounded-full bg-accent mt-2 shrink-0" />
-                                <span className="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">
+                                <div className="w-5 h-5 rounded-md bg-blue-50 group-hover/topic:bg-accent text-accent group-hover/topic:text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 transition-colors">
+                                  {lIdx + 1}
+                                </div>
+                                <span className="text-xs sm:text-sm font-medium text-slate-800 leading-snug flex-1">
                                   {lesson.title || lesson.name}
                                 </span>
                               </div>
@@ -666,6 +685,9 @@ const CourseDetail = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-8">
           
           <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-accent block">
+              Institutional Assets & Materials
+            </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
               Programme Inclusions
             </h2>
@@ -678,9 +700,9 @@ const CourseDetail = () => {
             {inclusions.map((item, idx) => (
               <div
                 key={idx}
-                className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-xs"
+                className="bg-slate-50 hover:bg-blue-50/30 border border-slate-200/80 hover:border-accent/40 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-xs transition-colors"
               >
-                <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center text-accent font-black text-xs shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-full bg-blue-100/80 text-accent flex items-center justify-center font-black text-xs shrink-0 mt-0.5">
                   ✓
                 </div>
                 <span className="text-sm font-semibold text-slate-800 leading-snug">
@@ -698,6 +720,9 @@ const CourseDetail = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-8">
           
           <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-accent block">
+              Who Should Attend
+            </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
               Intended Participants
             </h2>
@@ -710,9 +735,11 @@ const CourseDetail = () => {
             {targetAudience.map((audience, idx) => (
               <div
                 key={idx}
-                className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 space-y-2.5 shadow-xs flex flex-col justify-between"
+                className="bg-white border border-slate-200/90 hover:border-accent/40 rounded-2xl p-5 sm:p-6 space-y-3 shadow-xs flex flex-col justify-between transition-colors"
               >
-                <div className="w-2 h-2 rounded-full bg-accent" />
+                <div className="w-7 h-7 rounded-xl bg-blue-50 text-accent flex items-center justify-center text-xs font-bold">
+                  {idx + 1}
+                </div>
                 <p className="text-sm font-semibold text-slate-800 leading-snug">
                   {audience}
                 </p>
@@ -728,6 +755,9 @@ const CourseDetail = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-8">
           
           <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-accent block">
+              Batch Key Information
+            </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
               Programme Details
             </h2>
@@ -851,6 +881,9 @@ const CourseDetail = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-8">
           
           <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-accent block">
+              Clear Answers
+            </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
               Frequently Asked Questions
             </h2>
@@ -906,163 +939,305 @@ const CourseDetail = () => {
         </div>
       </section>
 
-      {/* 9. ENROLMENT & PAYMENT */}
-      <section id="enrolment-section" className="py-14 sm:py-20 bg-slate-50 scroll-mt-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-8">
+      {/* 9. ENROLMENT & PRICING */}
+      <section id="enrolment-section" className="py-14 sm:py-20 bg-slate-50 scroll-mt-24 border-t border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-10">
           
           <div className="space-y-2 text-center max-w-2xl mx-auto">
+            <span className="text-xs font-bold uppercase tracking-wider text-accent block">
+              Transparent Enrolment Options
+            </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-              Enrolment
+              Course Pricing & Enrolment
             </h2>
             <p className="text-sm sm:text-base text-slate-600 font-normal">
-              Choose your enrolment option and complete payment via Direct UPI or contact us for assistance.
+              Select your preferred option below and transfer fee via Direct UPI for instant registration.
             </p>
           </div>
 
-          {/* Pricing Options */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          {/* Pricing Comparison Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch">
             
             {/* Full Course Option */}
-            <div className="bg-white border-2 border-accent rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm relative flex flex-col justify-between">
-              <div className="absolute top-4 right-4 bg-accent text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-                Full Mastery
+            <div className="bg-white border-2 border-accent rounded-3xl p-6 sm:p-8 space-y-6 shadow-md relative flex flex-col justify-between">
+              <div className="absolute -top-3.5 right-6 bg-accent text-white px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1.5">
+                <span>⭐</span> Recommended Plan
               </div>
 
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
-                  Complete Programme
-                </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-black text-slate-900">{priceDisplay}</span>
-                  <span className="text-xs text-slate-500 font-semibold">One-time payment</span>
+              <div className="space-y-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-accent block mb-1">
+                    Complete Programme
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+                    Full Mastery Course
+                  </h3>
                 </div>
+
+                <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-4 flex items-baseline justify-between">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-4xl font-black text-slate-900">{priceDisplay}</span>
+                    <span className="text-xs text-slate-500 font-medium line-through">₹9,999</span>
+                  </div>
+                  <span className="text-xs font-bold text-accent bg-white px-2.5 py-1 rounded-md border border-blue-200">
+                    One-time Fee
+                  </span>
+                </div>
+
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Full live interactive sessions, recording access, complete templates pack, CMA models, and Certificate of Completion.
+                  All 5 live interactive masterclasses, 6 months recording access, complete templates pack, CMA models, and Certificate of Completion.
                 </p>
+
+                <div className="space-y-2.5 text-xs sm:text-sm text-slate-700 border-t border-slate-100 pt-4 font-medium">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span><strong>5 Live Interactive Sessions</strong> ({duration})</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span><strong>6 Months Access</strong> to HD session recordings</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span>CMA format, MPBF calculator & CAM templates</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span>Approved & declined corporate case study pack</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span>Verified Certificate of Completion & WhatsApp Community</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-2.5 text-xs text-slate-700 border-t border-slate-100 pt-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>{duration} instructor-led training</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>Full recording & session access</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>Approved & declined case study pack</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>CMA model, MPBF calculator & CAM templates</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>Certificate of Completion</span>
-                </div>
+              <div className="pt-2">
+                <button
+                  onClick={() => {
+                    handleCopyUpi()
+                    scrollToSection('upi-box')
+                  }}
+                  className="w-full py-3.5 bg-accent hover:bg-blue-800 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Enrol Full Course — {priceDisplay}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
               </div>
             </div>
 
             {/* Trial Option */}
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs flex flex-col justify-between">
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
-                  Trial Access
-                </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-black text-slate-900">{salePriceDisplay}</span>
-                  <span className="text-xs text-slate-500 font-semibold">First Session Only</span>
+            <div className="bg-white border border-slate-200/90 hover:border-slate-300 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs flex flex-col justify-between">
+              <div className="space-y-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">
+                    Introductory Entry
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+                    Single Session Trial
+                  </h3>
                 </div>
+
+                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex items-baseline justify-between">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-4xl font-black text-slate-900">{salePriceDisplay}</span>
+                    <span className="text-xs text-slate-500 font-medium">Nominal Entry</span>
+                  </div>
+                  <span className="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-md border border-slate-200">
+                    Session 1 Only
+                  </span>
+                </div>
+
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Attend the first live session on {batchCommencement}. Evaluate the curriculum and practitioner delivery before enrolling in the full mastery programme.
+                  Attend the first live interactive session on {batchCommencement}. Evaluate the curriculum and practical instruction before committing to full programme.
                 </p>
+
+                <div className="space-y-2.5 text-xs sm:text-sm text-slate-700 border-t border-slate-100 pt-4 font-medium">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span>First live session attendance (2.5 hours)</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span>Intro to working capital & loan structuring</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span>Live Q&A with CA Arpit Suresh Kabra</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
+                    <span><strong>100% Fee Credited</strong> if upgraded to Full Course</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-2.5 text-xs text-slate-700 border-t border-slate-100 pt-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>First live session attendance (2.5 hours)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>Introductory working capital & loan structuring concepts</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>Live Q&A with CA Arpit Suresh Kabra</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>Seamless upgrade to full programme anytime</span>
-                </div>
+              <div className="pt-2">
+                <button
+                  onClick={() => {
+                    handleCopyUpi()
+                    scrollToSection('upi-box')
+                  }}
+                  className="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Book Trial Session — {salePriceDisplay}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
               </div>
             </div>
 
           </div>
 
           {/* Direct UPI Payment Box */}
-          <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 md:p-10 max-w-4xl mx-auto space-y-6 shadow-xs">
-            <div className="space-y-1 text-center">
-              <span className="text-xs font-bold uppercase tracking-wider text-accent block">
-                Direct UPI Transfer Details
-              </span>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900">
-                Pay Directly via UPI
-              </h3>
+          <div id="upi-box" className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 md:p-10 max-w-4xl mx-auto space-y-8 shadow-sm scroll-mt-28">
+            
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-accent">
+                    Direct UPI Payment Protocol
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+                  Instant Registration via Direct UPI
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1 bg-blue-50 border border-blue-200 rounded-full text-xs font-bold text-accent">
+                  Kotak Mahindra Bank
+                </span>
+                <span className="px-3 py-1 bg-emerald-50 border border-emerald-200 rounded-full text-xs font-bold text-emerald-700">
+                  Verified Merchant
+                </span>
+              </div>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="text-xs font-bold text-slate-500 block uppercase tracking-wider mb-0.5">
-                  UPI ID (Kotak Mahindra Bank)
+            {/* Copyable UPI Box */}
+            <div className="bg-slate-50 border-2 border-dashed border-accent/40 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                  Official Merchant UPI ID
                 </span>
-                <span className="text-lg sm:text-xl font-black text-slate-900 tracking-wide font-mono">
+                <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-wide font-mono block">
                   9820682991@kotak
                 </span>
-                <span className="text-xs text-slate-600 block mt-0.5">
-                  Payable to: <strong>Divyam Fincap Services</strong>
+                <span className="text-xs text-slate-600 block">
+                  Beneficiary Name: <strong className="text-slate-900">Divyam Fincap Services</strong>
                 </span>
               </div>
 
               <button
                 onClick={handleCopyUpi}
-                className="px-5 py-2.5 bg-accent hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer"
+                className={`px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs shrink-0 cursor-pointer flex items-center gap-2 ${
+                  copiedUpi 
+                    ? 'bg-emerald-600 text-white' 
+                    : 'bg-accent hover:bg-blue-800 text-white'
+                }`}
               >
-                {copiedUpi ? '✓ UPI ID Copied!' : 'Copy UPI ID'}
+                {copiedUpi ? (
+                  <>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>UPI ID Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Copy UPI ID</span>
+                  </>
+                )}
               </button>
             </div>
 
-            <div className="space-y-3 pt-2">
+            {/* 3 Step Visual Process */}
+            <div className="space-y-4">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                Enrolment Steps:
+                Follow 3 Simple Steps to Confirm Your Seat:
               </span>
-              <ol className="space-y-2.5 text-xs sm:text-sm text-slate-700">
-                <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
-                  <span>Transfer either <strong>{priceDisplay}</strong> (Full Course) or <strong>{salePriceDisplay}</strong> (Trial Session) to UPI ID <strong>9820682991@kotak</strong>.</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
-                  <span>Share the payment screenshot with your <strong>Full Name, Mobile Number, and Email Address</strong> to <a href="mailto:arpit.kabra@divyamfin.com" className="text-accent underline font-semibold">arpit.kabra@divyamfin.com</a> or WhatsApp <a href="https://wa.me/919820682991" target="_blank" rel="noreferrer" className="text-accent underline font-semibold">+91 98206 82991</a>.</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
-                  <span>Receive your batch confirmation, portal login credentials, and calendar invites within 24 hours.</span>
-                </li>
-              </ol>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                {/* Step 1 */}
+                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+                  <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center text-xs font-black">
+                    1
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Make Transfer
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                    Open Google Pay, PhonePe, Paytm or BHIM and transfer <strong>{priceDisplay}</strong> (Full) or <strong>{salePriceDisplay}</strong> (Trial) to <strong className="font-mono text-slate-900">9820682991@kotak</strong>.
+                  </p>
+                </div>
+
+                {/* Step 2 */}
+                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+                  <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center text-xs font-black">
+                    2
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Share Receipt
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                    Share screenshot with your <strong>Name, Mobile & Email</strong> via WhatsApp or Email below for verification.
+                  </p>
+                </div>
+
+                {/* Step 3 */}
+                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+                  <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center text-xs font-black">
+                    3
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Get Access
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                    Receive your official batch confirmation, learning portal login, and live calendar invites within 24 hours.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+
+            {/* Direct Contact / Screenshot Buttons */}
+            <div className="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="space-y-0.5 text-center sm:text-left">
+                <span className="text-xs font-bold text-slate-900 block">
+                  Quick Verification Links
+                </span>
+                <span className="text-xs text-slate-500">
+                  Send your payment screenshot directly to our verification team:
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="https://wa.me/919820682991?text=Hi%20Divyam%20Fincap,%20I%20have%20transferred%20the%20fee%20for%20the%20Corporate%20Loan%20Mastery%20Course.%20Here%20is%20my%20payment%20screenshot."
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
+                >
+                  <span>💬 WhatsApp (+91 98206 82991)</span>
+                </a>
+                <a
+                  href="mailto:arpit.kabra@divyamfin.com?subject=Enrolment%20Payment%20Screenshot%20-%20Corporate%20Loan%20Mastery%20Course"
+                  className="px-4 py-2 bg-white border border-slate-300 hover:border-accent text-slate-800 hover:text-accent rounded-xl text-xs font-bold transition-all shadow-2xs"
+                >
+                  <span>✉️ Email Receipt</span>
+                </a>
+              </div>
             </div>
 
             <div className="border-t border-slate-100 pt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
               <span className="text-xs text-slate-500 text-center sm:text-left">
-                Need guidance before enrolling? We are glad to assist.
+                Have questions before enrolling? We are here to help you.
               </span>
               <Link
                 to="/contact"
                 className="text-xs font-bold text-accent hover:text-blue-800 hover:underline transition-all shrink-0"
               >
-                Go to Contact Us Page →
+                Contact Admissions Support →
               </Link>
             </div>
 

@@ -39,41 +39,42 @@ const allowedOrigins = [
   "https://www.lapaas.com",
 ];
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (mobile apps, Postman, curl, server-to-server)
-      if (!origin) return callback(null, true);
-      // Allow any localhost port or configured origins or vercel preview deployments
-      if (
-        /^https?:\/\/localhost(:\d+)?$/.test(origin) ||
-        origin.endsWith(".vercel.app") ||
-        allowedOrigins.includes(origin)
-      ) {
-        return callback(null, origin); // Echo the exact origin to satisfy credentials: true
-      }
-      return callback(null, origin);
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
-    allowedHeaders: [
-      "Origin",
-      "X-Requested-With",
-      "Content-Type",
-      "Accept",
-      "Authorization",
-      "authorization",
-      "x-access-token",
-      "x-refresh-token",
-    ],
-    exposedHeaders: [
-      "x-access-token",
-      "x-refresh-token",
-      "Content-Length",
-      "Content-Disposition",
-    ],
-  })
-);
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, Postman, curl, server-to-server)
+    if (!origin) return callback(null, true);
+    // Allow any localhost port or configured origins or vercel preview deployments
+    if (
+      /^https?:\/\/localhost(:\d+)?$/.test(origin) ||
+      origin.endsWith(".vercel.app") ||
+      allowedOrigins.includes(origin)
+    ) {
+      return callback(null, origin); // Echo the exact origin to satisfy credentials: true
+    }
+    return callback(null, origin);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
+  allowedHeaders: [
+    "Origin",
+    "X-Requested-With",
+    "Content-Type",
+    "Accept",
+    "Authorization",
+    "authorization",
+    "x-access-token",
+    "x-refresh-token",
+  ],
+  exposedHeaders: [
+    "x-access-token",
+    "x-refresh-token",
+    "Content-Length",
+    "Content-Disposition",
+  ],
+};
+
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 
 
 
@@ -136,4 +137,3 @@ app.use("/", routes);
 app.use("/api", routes);
 
 export default app;
-

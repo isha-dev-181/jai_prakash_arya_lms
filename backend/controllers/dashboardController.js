@@ -2,6 +2,8 @@ import AssignmentSubmissionService from '../service/assignmentSubmissionService.
 import VideoSessionRepository from '../repository/VideoSessionRepository.js';
 import { getGlobalLeaderboard } from '../service/leaderboardService.js';
 import User from '../models/user.js';
+import Course from '../models/Course.js';
+import CourseBundle from '../models/CourseBundle.js';
 import CourseEnrollment from '../models/CourseEnrollment.js';
 import Certificate from '../models/Certificate.js';
 import Leaderboard from '../models/Leaderboard.js';
@@ -18,7 +20,13 @@ class DashboardController {
       // 1. Fetch User and Core Stats
       const [user, enrollments, news, leaderboardData, certificatesCount] = await Promise.all([
         User.findById(userId).select('fullName email profilePicture role bio phone company address education skills mobileVerified emailVerified').lean(),
-        CourseEnrollment.find({ userId, isWithdrawn: false }).populate('courseId', 'title thumbnail').lean(),
+        CourseEnrollment.find({ userId, isWithdrawn: false })
+          .populate('courseId', 'title thumbnail')
+          .populate({
+            path: 'courseBundleId',
+            populate: { path: 'courses', select: 'title thumbnail' }
+          })
+          .lean(),
         News.find({ status: 'active' }).sort({ publishedAt: -1 }).limit(5).select('title summary publishedAt imageUrl').lean(),
         Leaderboard.findOne({ userId }).lean(),
         Certificate.countDocuments({ user_id: userId, status: 'issued' })
@@ -29,33 +37,42 @@ class DashboardController {
       }
 
       // 2. Process Enrollment Stats
-      const activeCourses = enrollments.filter(e => e.status === 'active').map(e => ({
+      const activeCourses = (enrollments || []).filter(e => e.status === 'active').map(e => ({
         courseId: e.courseId?._id,
-        title: e.courseId?.title,
+        title: e.courseId?.title || 'Enrolled Course',
         thumbnail: e.courseId?.thumbnail,
         progress: e.progressPercentage || 0,
         enrolledAt: e.enrolledAt
       }));
 
-      const completedCoursesCount = enrollments.filter(e => e.iscompleted).length;
+      const completedCoursesCount = (enrollments || []).filter(e => e.iscompleted).length;
+      const completedModulesCount = (enrollments || []).reduce((acc, e) => acc + (e.completedLessons?.length || 0), 0);
 
       // 3. Fetch and Process Submissions
-      const submissions = await assignmentService.getMySubmissions(userId);
+      let submissions = [];
+      try {
+        submissions = await assignmentService.getMySubmissions(userId) || [];
+      } catch (e) {
+        submissions = [];
+      }
+
       const recentSubmissions = (submissions || [])
-        .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt))
+        .sort((a, b) => new Date(b.submittedAt || b.createdAt) - new Date(a.submittedAt || a.createdAt))
         .slice(0, 5)
         .map(s => ({
           id: s._id,
-          assignmentTitle: s.assignmentId?.title || s.assignmentTitle || '',
+          assignmentTitle: s.assignmentId?.title || s.assignmentTitle || 'Assignment',
           courseTitle: s.courseId?.title || s.courseTitle || '',
           status: s.status,
-          submittedAt: s.submittedAt
+          submittedAt: s.submittedAt || s.createdAt
         }));
 
       // 4. Fetch Pending Assignments
-      const enrolledCourseIds = enrollments.map(e => e.courseId?._id);
-      const allAssignments = await Assignment.find({ courseId: { $in: enrolledCourseIds } }).limit(10).lean();
-      const submittedAssignmentIds = submissions.map(s => s.assignmentId?._id?.toString() || s.assignmentId?.toString());
+      const enrolledCourseIds = (enrollments || []).map(e => e.courseId?._id).filter(Boolean);
+      const allAssignments = enrolledCourseIds.length > 0 
+        ? await Assignment.find({ courseId: { $in: enrolledCourseIds } }).limit(10).lean() 
+        : [];
+      const submittedAssignmentIds = (submissions || []).map(s => (s.assignmentId?._id || s.assignmentId)?.toString()).filter(Boolean);
       
       const upcomingAssignments = allAssignments
         .filter(a => !submittedAssignmentIds.includes(a._id.toString()))

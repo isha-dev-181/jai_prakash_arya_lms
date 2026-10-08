@@ -245,16 +245,16 @@ const DashboardCoursePlayer = () => {
             }
         }
 
-        if (lesson.ismobileOnly) {
-            setIsMobileModalOpen(true);
-        } else {
-            // Log lesson play event
-            trackEvent('play_lesson', {
-                lessonId: lesson._id || lesson.id,
-                title: lesson.title,
-                type: lesson.type || 'video',
-                courseId: currentCourse?._id || id,
-            });
+        // Mobile-only lessons are allowed in the web course player.
+        // if (lesson.ismobileOnly) {
+        //     setIsMobileModalOpen(true);
+        // } else {
+        trackEvent('play_lesson', {
+            lessonId: lesson._id || lesson.id,
+            title: lesson.title,
+            type: lesson.type || 'video',
+            courseId: currentCourse?._id || id,
+        });
 
             // notify server about last played video (include tokens)
             try {
@@ -289,7 +289,7 @@ const DashboardCoursePlayer = () => {
 
         setSelectedLesson(lesson);
             window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        // }
     };
 
     const getYouTubeEmbedUrl = (value) => {
@@ -382,37 +382,37 @@ const DashboardCoursePlayer = () => {
     if (!currentCourse) return null;
 
     return (
-        <div ref={containerRef} className="min-h-screen bg-dark text-white selection:bg-accent/40 relative overflow-x-hidden">
+        <div ref={containerRef} className="min-h-screen bg-slate-50 text-slate-900 selection:bg-accent/40 relative pb-20">
             <DashboardHeader />
             
-            <main className="pt-20 pb-4 px-4">
-                <div className="space-y-12">
+            <main className="pt-28 pb-12 px-4 md:px-8 max-w-7xl mx-auto">
+                <div className="space-y-8">
                     {/* Header Section */}
-                    <div className="flex flex-col md:flex-row md:items-end justify-between items-start gap-8 player-reveal opacity-0">
-                        <div className="space-y-4">
-                           <Link to="/dashboard/my-courses" className="font-jetbrains text-[8px] text-accent/40 uppercase tracking-[0.4em] hover:text-accent transition-colors flex items-center gap-2">
-                               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m15 18-6-6 6-6"/></svg>
-                               Return to Curriculum
-                           </Link>
-                           <h1 className="font-newsreader italic text-3xl md:text-6xl text-normal font-extralight tracking-tight leading-none uppercase">
-                               {sanitizeDisplay(currentCourse.title)}
-                           </h1>
-                           <div className="flex items-center gap-6 pt-2">
-                               <div className="flex items-center gap-2">
-                                   <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(139, 92, 246,0.5)]" />
-                                   <span className="font-jetbrains text-[9px] text-accent font-black uppercase tracking-widest leading-none">
-                                       {selectedLesson ? `Viewing: ${selectedLesson.title}` : 'Session Protocol Active'}
-                                   </span>
+                    <div className="space-y-3 player-reveal opacity-0">
+                        <Link to="/dashboard/my-courses" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-accent transition-colors">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                            Back to My Courses
+                        </Link>
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div className="space-y-1">
+                                <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                                    {sanitizeDisplay(currentCourse.title)}
+                                </h1>
+                                <div className="flex items-center gap-3 pt-1">
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-accent text-xs font-semibold">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                                        {selectedLesson ? `Playing: ${selectedLesson.title}` : 'Select a lesson to begin'}
+                                    </span>
+                                    <span className="text-xs text-slate-500 font-medium">
+                                        {currentCourse.modules?.length || 0} Modules Curated
+                                    </span>
                                 </div>
-                               <span className="font-jetbrains text-[8px] text-description/20 uppercase tracking-[0.4em] leading-none">
-                                   {currentCourse.modules?.length || 0} Modules Curated
-                               </span>
-                           </div>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Dashboard Video Area */}
-                    <div className="player-reveal opacity-0 w-full aspect-video bg-[#0d0d0d] border border-white/5 relative overflow-hidden flex items-center justify-center group shadow-2xl">
+                    {/* Video Player Area */}
+                    <div className="player-reveal opacity-0 w-full aspect-video bg-slate-950 rounded-2xl border border-slate-200 relative overflow-hidden flex items-center justify-center group shadow-xl">
                         {selectedLesson ? (
                             <div className="w-full h-full bg-black relative flex items-center justify-center overflow-hidden">
                                 {selectedLesson.type === 'video' || selectedLesson.type === 'video-lesson' || (selectedLesson.videoLessons?.length > 0) ? (
@@ -430,19 +430,19 @@ const DashboardCoursePlayer = () => {
                                             }}
                                         />
                                     ) : (
-                                        <div className="text-center space-y-4 z-10 relative">
-                                            <div className="w-16 h-16 bg-red-500/10 text-red-500 border border-red-500/20 rounded-full flex items-center justify-center mx-auto">
+                                        <div className="text-center space-y-3 z-10 relative p-6">
+                                            <div className="w-14 h-14 bg-red-500/10 text-red-500 border border-red-500/20 rounded-full flex items-center justify-center mx-auto">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                                             </div>
-                                            <p className="font-jetbrains text-[10px] text-red-500/80 uppercase tracking-widest">Media Source Not Found</p>
+                                            <p className="text-sm font-semibold text-red-400">Media Source Not Found</p>
                                         </div>
                                     )
                                 ) : (
-                                    <div className="text-center space-y-4 z-10 relative">
-                                        <div className="w-16 h-16 bg-accent/10 text-accent border border-accent/20 rounded-full flex items-center justify-center mx-auto">
+                                    <div className="text-center space-y-3 z-10 relative p-6">
+                                        <div className="w-14 h-14 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full flex items-center justify-center mx-auto">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zM12 6v6l4 2"/></svg>
                                         </div>
-                                        <p className="font-jetbrains text-[10px] text-accent/80 uppercase tracking-widest">Protocol Type Unrecognized</p>
+                                        <p className="text-sm font-semibold text-slate-300">Interactive Content Active</p>
                                     </div>
                                 )}
                                 
@@ -452,7 +452,7 @@ const DashboardCoursePlayer = () => {
                                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-white/20 mb-4">
                                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8 11h8"/><path d="M12 15V7"/>
                                         </svg>
-                                        <p className="font-jetbrains text-[10px] text-white/50 uppercase tracking-[0.4em]">Content Protected</p>
+                                        <p className="text-xs font-semibold text-white/50 tracking-wider">Content Protected</p>
                                     </div>
                                 )}
 
@@ -460,7 +460,7 @@ const DashboardCoursePlayer = () => {
                                 {user?.email && (
                                     <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-50">
                                         <div className="absolute animate-float-slow opacity-[0.03] md:opacity-[0.05] whitespace-nowrap">
-                                            <p className="font-jetbrains text-[10px] md:text-[14px] text-white tracking-[0.2em] font-black uppercase">
+                                            <p className="font-mono text-[10px] md:text-xs text-white uppercase font-bold">
                                                 {user.email} • {user.email} • {user.email}
                                             </p>
                                         </div>
@@ -479,10 +479,10 @@ const DashboardCoursePlayer = () => {
                                         return `${baseUrl}${thumb.startsWith('/') ? '' : '/'}${thumb}`;
                                     })()} 
                                     alt={sanitizeDisplay(currentCourse.title)}
-                                    className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-1000"
+                                    className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-700"
                                 />
                                 <div 
-                                    className={`text-center space-y-6 z-10 ${!currentCourse.demoVideo ? 'cursor-pointer absolute inset-0 flex flex-col items-center justify-center' : ''}`}
+                                    className={`text-center space-y-4 z-10 ${!currentCourse.demoVideo ? 'cursor-pointer absolute inset-0 flex flex-col items-center justify-center' : ''}`}
                                     onClick={() => {
                                         if (currentCourse.modules?.[0]?.lessons?.[0]) {
                                             handleLessonPlay(currentCourse.modules[0].lessons[0]);
@@ -491,10 +491,10 @@ const DashboardCoursePlayer = () => {
                                 >
                                     {currentCourse.demoVideo && (
                                         <>
-                                            <div className="w-20 h-20 bg-accent text-dark rounded-full flex items-center justify-center mx-auto hover:scale-105 transition-all shadow-[0_0_30px_rgba(139, 92, 246,0.2)] cursor-pointer group/start">
+                                            <div className="w-16 h-16 bg-accent text-white rounded-full flex items-center justify-center mx-auto hover:scale-105 transition-all shadow-lg cursor-pointer group/start">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
                                             </div>
-                                            <p className="font-montserrat text-[14px] text-accent/80 uppercase tracking-[0.6em] font-bold">Initialize Session: {sanitizeDisplay(currentCourse.title)}</p>
+                                            <p className="text-sm text-white font-bold tracking-wide">Start Learning: {sanitizeDisplay(currentCourse.title)}</p>
                                         </>
                                     )}
                                 </div>
@@ -502,66 +502,48 @@ const DashboardCoursePlayer = () => {
                         )}
                     </div>
 
-                    {/* DRM Troubleshooting Note */}
-                    {selectedLesson?.videoLessons?.[0]?.sourcePlatform === 'videocypher' && (
-                        <div className="player-reveal opacity-0 py-2 border-l-2 border-accent/20 pl-4">
-                            <p className="font-jetbrains text-[8px] text-description/80 uppercase tracking-[0.4em] leading-relaxed">
-                                Security Protocol: If feed decryption fails, ensure <span className="text-accent/60 font-black">Incognito Mode</span> is disabled and <span className="text-accent/60 font-black">Protected Content</span> is allowed in system settings.
-                            </p>
-                        </div>
-                    )}
-
                     {/* Curated Curriculum Accordion */}
-                    <div className="player-reveal opacity-0 space-y-4">
-                        <div className="flex items-center gap-4 mb-2">
-                           <p className="font-jetbrains text-[8px] text-accent uppercase tracking-[0.6em] font-black italic underline decoration-accent/20 underline-offset-4">Dossier Index</p>
-                           <div className="h-[1px] bg-white/5 flex-1" />
-                        </div>
-
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className="text-[12px] text-description/80">Status:</div>
-                            {dripLoading ? (
-                                <div className="text-[12px] text-accent">Fetching lesson statuses...</div>
-                            ) : dripError ? (
-                                <div className="text-[12px] text-red-400">Error fetching statuses</div>
-                            ) : (
-                                <div className="text-[12px] text-green-400">Statuses loaded</div>
-                            )}
-                            <button onClick={refreshStatuses} className="ml-4 px-3 py-1 bg-white/5 border border-white/5 text-[12px]">Refresh</button>
+                    <div className="player-reveal opacity-0 space-y-4 pt-2">
+                        <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                            <div>
+                                <h2 className="text-xl font-bold text-slate-900">Course Curriculum</h2>
+                                <p className="text-xs text-slate-500">Access modules and complete integrated lessons.</p>
+                            </div>
+                            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                {currentCourse.modules?.length || 0} Modules
+                            </span>
                         </div>
 
                         <div className="flex flex-col gap-4">
                             {currentCourse.modules?.map((module, i) => (
                                 <div 
                                     key={module._id || i}
-                                    className={`group border transition-all duration-700 bg-white/[0.01] overflow-hidden backdrop-blur-sm
-                                        ${activeAccordion === (module._id || i) ? 'border-accent/40 bg-white/[0.03]' : 'border-white/5 hover:border-white/20'}`}
+                                    className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:border-slate-300 transition-all"
                                 >
                                     <button 
                                         onClick={() => setActiveAccordion(activeAccordion === (module._id || i) ? null : (module._id || i))}
-                                        className="w-full flex items-center justify-between p-8 md:p-10 text-left"
+                                        className="w-full flex items-center justify-between p-5 md:p-6 text-left hover:bg-slate-50/50 transition-colors"
                                     >
-                                        <div className="flex items-center gap-6">
-                                            <div className={`w-10 h-10 border flex items-center justify-center font-jetbrains text-[10px] transition-all duration-700
-                                                ${activeAccordion === (module._id || i) ? 'border-accent bg-accent text-dark font-black' : 'border-white/10 text-white/40'}`}>
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-9 h-9 rounded-xl bg-blue-50 text-accent font-bold text-xs flex items-center justify-center border border-blue-200/80 shrink-0">
                                                 {String(i + 1).padStart(2, '0')}
                                             </div>
-                                            <div className="space-y-1">
-                                                <h3 className="font-newsreader italic text-xl md:text-2xl text-normal/90 lowercase tracking-tight transition-colors">
+                                            <div className="space-y-0.5">
+                                                <h3 className="font-bold text-slate-900 text-base md:text-lg leading-snug">
                                                     {sanitizeDisplay(module.title)}
                                                 </h3>
-                                                <p className="font-jetbrains text-[8px] text-description/40 uppercase tracking-widest">
+                                                <p className="text-xs text-slate-500 font-medium">
                                                     {module.lessons?.length || 0} Lessons Integrated
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className={`transition-transform duration-700 ${activeAccordion === (module._id || i) ? 'rotate-180 text-accent' : 'text-white/20'}`}>
-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m18 15-6-6-6 6"/></svg>
+                                        <div className={`p-2 rounded-lg text-slate-400 hover:text-slate-600 transition-transform duration-300 ${activeAccordion === (module._id || i) ? 'rotate-180 text-accent' : ''}`}>
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m18 15-6-6-6 6"/></svg>
                                         </div>
                                     </button>
                                     
-                                    <div className={`transition-all duration-700 ease-in-out ${activeAccordion === (module._id || i) ? 'max-h-[1200px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
-                                        <div className="border-t border-white/5 divide-y divide-white/5">
+                                    <div className={`transition-all duration-500 ease-in-out ${activeAccordion === (module._id || i) ? 'max-h-[1400px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
+                                        <div className="border-t border-slate-100 divide-y divide-slate-100">
                                             {module.lessons?.map((lesson, li) => {
                                                 const lid = lesson._id || lesson.id || li;
                                                 const status = dripStatuses[lid] || {};
@@ -571,7 +553,7 @@ const DashboardCoursePlayer = () => {
                                                     <LessonTrackItem 
                                                         key={lesson._id || li}
                                                         title={lesson.title}
-                                                                type={lesson.type}
+                                                        type={lesson.type}
                                                         progress={progress}
                                                         unlocked={unlocked}
                                                         isActive={selectedLesson?._id === lesson._id}

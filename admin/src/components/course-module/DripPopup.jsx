@@ -880,12 +880,14 @@ const DripPopup = ({
           </div>
         </div>
       </div>
-      <PopupAlert
-        message={popup.message}
-        type={popup.type}
-        isVisible={popup.isVisible}
-        onClose={() => setPopup({ ...popup, isVisible: false })}
-      />
+      {/*
+        <PopupAlert
+          message={popup.message}
+          type={popup.type}
+          isVisible={popup.isVisible}
+          onClose={() => setPopup({ ...popup, isVisible: false })}
+        />
+      */}
     </div>
   );
 };

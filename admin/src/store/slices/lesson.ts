@@ -122,7 +122,7 @@ export const updateLessonMobileOnly = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      const response = await axiosInstance.patch(
+      const response = await axiosInstance.post(
         `/lesson/${lessonId}/mobile-only`,
         { ismobileOnly },
         {

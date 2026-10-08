@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
-import RollingText from '../components/RollingText'
 import CourseCard from '../components/CourseCard'
 import DashboardHeader from '../components/dashboard/DashboardHeader'
 import { useDispatch, useSelector } from 'react-redux'
@@ -92,8 +91,8 @@ const DashboardPersonality = () => {
       window.scrollTo(0, 0)
       const ctx = gsap.context(() => {
         gsap.fromTo('.result-reveal', 
-          { y: 40, autoAlpha: 0, filter: 'blur(10px)' },
-          { y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 1.2, ease: 'power4.out', stagger: 0.15 }
+          { y: 30, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power3.out', stagger: 0.1 }
         )
       }, containerRef)
       return () => ctx.revert()
@@ -102,30 +101,37 @@ const DashboardPersonality = () => {
 
   if (loading && !results) {
     return (
-      <div className="min-h-screen bg-dark flex items-center justify-center">
-        <span className="font-jetbrains text-[10px] text-accent tracking-[0.5em] animate-pulse uppercase">Synchronizing Neural Profile...</span>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-3 border-accent/20 border-t-accent rounded-full animate-spin" />
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Loading Profile...</span>
+        </div>
       </div>
     )
   }
 
   if (!results) {
     return (
-      <div className="min-h-screen bg-dark">
+      <div className="min-h-screen bg-slate-50 text-slate-900">
         <DashboardHeader />
-        <main className="pt-40 pb-24 px-4 md:px-12 flex flex-col items-center justify-center text-center">
-           <div className="w-32 h-32 bg-white/5 border border-white/10 rounded-full flex items-center justify-center mb-10 group">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-description group-hover:text-accent transition-colors duration-500">
-                <circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" />
-              </svg>
+        <main className="pt-36 pb-24 px-4 md:px-12 flex flex-col items-center justify-center text-center">
+           <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200/80 p-8 text-center space-y-6 shadow-sm">
+             <div className="w-16 h-16 bg-blue-50 border border-blue-200/80 rounded-2xl flex items-center justify-center mx-auto text-accent">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" />
+                </svg>
+             </div>
+             <div className="space-y-2">
+               <h2 className="text-2xl font-bold text-slate-900">{t('noNeuralData') || 'No Personality Test Taken'}</h2>
+               <p className="text-sm text-slate-600">{t('cognitiveNotCalibrated') || 'Take our short personality assessment to receive personalized course recommendations and career insights.'}</p>
+             </div>
+             <Link 
+              to="/personality-test"
+              className="inline-block px-8 py-3.5 bg-accent hover:bg-accent/90 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-sm transition-all"
+             >
+              {t('startAssessment') || 'Take Personality Test'}
+             </Link>
            </div>
-           <h2 className="font-newsreader text-5xl italic text-normal font-extralight mb-6 tracking-tighter">{t('noNeuralData')}</h2>
-           <p className="font-jetbrains text-[9px] text-description/80 tracking-[0.4em] uppercase mb-12 max-w-sm leading-relaxed">{t('cognitiveNotCalibrated')}</p>
-           <Link 
-            to="/personality-test"
-            className="px-20 py-5 bg-accent text-dark font-montserrat text-[14px] font-bold tracking-[0.5em] uppercase hover:scale-105 transition-all duration-500"
-           >
-            {t('startAssessment')}
-           </Link>
         </main>
       </div>
     )
@@ -178,145 +184,132 @@ const DashboardPersonality = () => {
   }
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-dark selection:bg-accent/40 selection:text-white">
+    <div ref={containerRef} className="min-h-screen bg-slate-50 text-slate-900 pb-20">
       <DashboardHeader />
       
-      <main className="pt-32 pb-24 px-4 md:px-12 relative overflow-hidden">
-         {/* Background Subtle Elements */}
-         <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
-            <div className="absolute top-1/4 -left-20 w-[800px] h-[800px] border border-accent/20 blur-[150px] opacity-20 rounded-full" />
-            <div className="absolute bottom-1/4 -right-20 w-[600px] h-[600px] border border-accent/10 blur-[120px] opacity-10 rounded-full" />
-         </div>
+      <main className="pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto space-y-12">
+        {/* 1. Profile Summary Header */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-8 md:p-12 shadow-sm flex flex-col md:flex-row items-center md:items-start gap-8 result-reveal">
+            <div className="w-36 h-36 bg-accent rounded-3xl flex items-center justify-center text-white shadow-sm shrink-0">
+               <div className="text-center">
+                 <span className="block text-4xl font-extrabold tracking-tight leading-none mb-1">{displayData.type}</span>
+                 <span className="block text-[10px] font-bold tracking-wider text-blue-200 uppercase">Personality</span>
+               </div>
+            </div>
+            <div className="text-center md:text-left space-y-4 flex-1">
+               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold uppercase tracking-wider">
+                 <span>Assessment Result</span>
+               </div>
+               <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+                 Type: <span className="text-accent">{displayData.name}</span>
+               </h1>
+               <p className="text-sm md:text-base text-slate-600 max-w-2xl leading-relaxed">
+                 {displayData.shortIntro}
+               </p>
+               <div className="flex flex-wrap justify-center md:justify-start gap-2 pt-2">
+                 {displayData.tags.map((tag, i) => (
+                     <span key={i} className="px-4 py-1.5 border border-slate-200 rounded-full text-xs font-semibold text-slate-700 bg-slate-50 uppercase">
+                         {tag}
+                     </span>
+                 ))}
+               </div>
+            </div>
+        </div>
 
-         <div className="max-w-[1600px] mx-auto relative z-10">
-            {/* 1. Profile Summary Header */}
-            <div className="flex flex-col md:flex-row items-center md:items-start gap-12 lg:gap-20 mb-24 result-reveal opacity-0 invisible">
-                <div className="w-48 h-48 bg-accent rounded-[3rem] flex items-center justify-center shadow-[0_0_80px_rgba(139, 92, 246,0.3)] shrink-0 group hover:scale-105 transition-transform duration-500">
-                   <div className="text-center">
-                     <span className="block text-dark font-jetbrains text-5xl font-bold tracking-tighter leading-none mb-1">{displayData.type}</span>
-                     <span className="block text-dark/60 font-jetbrains text-[9px] font-bold tracking-[0.2em] uppercase">Core Frequency</span>
-                   </div>
-                </div>
-                <div className="text-center md:text-left pt-4">
-                   <p className="font-jetbrains text-[8px] text-accent font-black tracking-[0.6em] uppercase mb-4 italic">Analysis Synchronized</p>
-                   <h1 className="font-newsreader text-6xl md:text-8xl italic text-normal font-extralight mb-6 tracking-tighter leading-none">
-                     Type: <span className="text-accent underline-lime">{displayData.name}</span>
-                   </h1>
-                   <p className="font-montserrat text-[14px] md:text-xs text-description/80 max-w-2xl leading-relaxed uppercase tracking-[0.3em] mb-10">
-                     {displayData.shortIntro}
-                   </p>
-                   <div className="flex flex-wrap justify-center md:justify-start gap-4">
-                     {displayData.tags.map((tag, i) => (
-                         <span key={i} className="px-6 py-2 border border-white/10 rounded-full font-jetbrains text-[8px] font-bold text-accent tracking-[0.2em] bg-white/5 uppercase">
-                             {tag}
-                         </span>
-                     ))}
-                   </div>
-                </div>
+        {/* 2. Calibration & Analysis Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Left: Traits */}
+            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-8 shadow-sm space-y-6 result-reveal">
+               <div className="space-y-1">
+                  <h3 className="text-base font-bold text-slate-900">Personality Dimensions</h3>
+                  <p className="text-xs text-slate-500">Breakdown across the key behavioral axes</p>
+               </div>
+               
+               <div className="space-y-6 pt-2">
+                 {displayData.traits.map((trait, i) => (
+                    <div key={i} className="space-y-2">
+                      <div className="flex justify-between items-center text-xs font-bold">
+                          <span className={trait.activeSide === 'left' ? 'text-accent' : 'text-slate-500'}>{trait.left}</span>
+                          <span className={trait.activeSide === 'right' ? 'text-accent' : 'text-slate-500'}>{trait.right}</span>
+                      </div>
+                      <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-accent rounded-full transition-all duration-1000"
+                            style={{ width: `${trait.score}%`, marginLeft: trait.activeSide === 'right' ? `${100 - trait.score}%` : 0 }}
+                          />
+                      </div>
+                      <div className="flex justify-between text-[11px] text-slate-500 font-medium">
+                          <span>{trait.score}% {trait.activeSide === 'right' ? trait.right : trait.left}</span>
+                      </div>
+                    </div>
+                 ))}
+               </div>
             </div>
 
-            {/* 2. Calibration & Analysis Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-32">
-                {/* Left: Traits */}
-                <div className="lg:col-span-5 space-y-10 result-reveal opacity-0 invisible">
-                   <div className="flex items-center gap-6 mb-12">
-                      <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_#8B5CF6]" />
-                      <h3 className="font-jetbrains text-[9px] font-bold tracking-[0.5em] text-normal uppercase">Biological Calibration</h3>
-                   </div>
-                   {displayData.traits.map((trait, i) => (
-                      <div key={i} className="group cursor-default">
-                        <div className="flex justify-between items-center mb-5">
-                            <span className={`font-jetbrains text-[8px] font-bold tracking-[0.3em] transition-colors duration-500 ${trait.activeSide === 'left' ? 'text-accent' : 'text-description/80'}`}>{trait.left}</span>
-                            <span className={`font-jetbrains text-[8px] font-bold tracking-[0.3em] transition-colors duration-500 ${trait.activeSide === 'right' ? 'text-accent' : 'text-description/80'}`}>{trait.right}</span>
-                        </div>
-                        <div className="h-[1.5px] bg-white/5 rounded-full relative overflow-hidden">
-                            <div 
-                              className="absolute h-full bg-accent shadow-[0_0_20px_#8B5CF6] transition-all duration-[2000ms] ease-out"
-                              style={{ width: `${trait.score}%`, left: trait.activeSide === 'right' ? 'auto' : 0, right: trait.activeSide === 'right' ? 0 : 'auto' }}
-                            />
-                        </div>
-                        <div className="mt-3 flex justify-between">
-                            <span className="font-jetbrains text-[7px] italic text-description/80 tracking-[0.4em] uppercase">SYSTEM THRESHOLD 99.8%</span>
-                            <span className="font-jetbrains text-[9px] font-bold text-accent italic tracking-widest">{trait.score}% {trait.activeSide === 'right' ? trait.right : trait.left}</span>
-                        </div>
-                      </div>
-                   ))}
+            {/* Right: Detailed Analysis Tabs */}
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-8 shadow-sm flex flex-col result-reveal space-y-6">
+                <div className="flex border-b border-slate-200 gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                    {Object.keys(displayData.tabs).map((tabKey) => (
+                        <button
+                            key={tabKey}
+                            onClick={() => setActiveTab(tabKey)}
+                            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all capitalize
+                                ${activeTab === tabKey ? 'bg-accent text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                        >
+                            {tabKey}
+                        </button>
+                    ))}
                 </div>
-
-                {/* Right: Detailed Analysis Tabs */}
-                <div className="lg:col-span-7 flex flex-col result-reveal opacity-0 invisible">
-                    <div className="flex border-b border-white/5 mb-10 overflow-x-auto no-scrollbar scrollbar-hide">
-                        {Object.keys(displayData.tabs).map((tabKey) => (
-                            <button
-                                key={tabKey}
-                                onClick={() => setActiveTab(tabKey)}
-                                className={`px-10 py-5 font-jetbrains text-[9px] font-bold tracking-[0.5em] uppercase transition-all relative shrink-0
-                                    ${activeTab === tabKey ? 'text-accent' : 'text-description/80 hover:text-normal'}`}
-                            >
-                                {tabKey}
-                                {activeTab === tabKey && (
-                                    <div className="absolute bottom-0 left-0 w-full h-[1.5px] bg-accent shadow-[0_0_10px_#8B5CF6]" />
-                                )}
-                            </button>
+                
+                <div className="space-y-4 flex-1">
+                    <h4 className="text-xl font-bold text-slate-900">{displayData.tabs[activeTab].title}</h4>
+                    <div className="space-y-3">
+                        {displayData.tabs[activeTab].content.map((p, i) => (
+                            <p key={i} className="text-sm text-slate-600 leading-relaxed">
+                                • {p}
+                            </p>
                         ))}
                     </div>
-                    <div className="bg-white/[0.02] border border-white/5 p-10 md:p-14 lg:p-16 rounded-[2rem] flex-1 backdrop-blur-xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-10 opacity-5">
-                            <span className="font-jetbrains text-[90px] font-black tracking-tighter text-white leading-none">0{Object.keys(displayData.tabs).indexOf(activeTab) + 1}</span>
-                        </div>
-                        <h4 className="font-newsreader italic text-4xl text-normal mb-10 font-extralight tracking-tight underline-lime decoration-accent/30">{displayData.tabs[activeTab].title}</h4>
-                        <div className="space-y-8">
-                            {displayData.tabs[activeTab].content.map((p, i) => (
-                                <p key={i} className="font-montserrat text-[14px] text-description/80 leading-[2.2] tracking-widest uppercase">
-                                    <span className="text-accent/30 mr-4 font-bold">»</span> {p}
-                                </p>
-                            ))}
-                        </div>
-                    </div>
                 </div>
             </div>
+        </div>
 
-            {/* 3. Recommended Architecture Section */}
-            <div className="result-reveal pt-12 border-t border-white/5 opacity-0 invisible">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-20">
-                    <div>
-                        <h2 className="font-newsreader italic text-5xl md:text-6xl text-normal font-extralight mb-4 tracking-tighter">Recommended Architecture</h2>
-                        <p className="font-jetbrains text-[9px] text-description/80 tracking-[0.5em] uppercase italic">Accelerated learning paths tailored to your frequency.</p>
-                    </div>
-                    <Link 
-                      to="/dashboard/courses"
-                      className="px-10 py-5 border border-white/10 font-jetbrains text-[9px] font-bold tracking-[0.4em] uppercase text-description/80 hover:text-normal hover:bg-white/5 transition-all duration-500 rounded-full"
-                    >
-                      Browse Full Catalog
-                    </Link>
+        {/* 3. Recommended Courses Section */}
+        <div className="space-y-6 result-reveal">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Recommended Courses</h2>
+                    <p className="text-sm text-slate-600">Curated learning paths tailored to your personality profile.</p>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mb-24">
-                   {displayData.recommendedCourses.map((course) => (
-                     <CourseCard key={course.id} item={course} />
-                   ))}
-                </div>
-
-                <div className="flex flex-col md:flex-row items-center justify-center gap-8 py-12 border-t border-white/5">
-                   <Link 
-                      to="/personality-test"
-                      className="group flex items-center gap-6 px-12 py-5 border border-white/10 font-jetbrains text-[9px] font-bold tracking-[0.4em] uppercase text-description/80 hover:text-normal hover:bg-white/5 transition-all duration-500 rounded-full"
-                   >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="group-hover:rotate-180 transition-transform duration-700 opacity-40">
-                         <path d="M2.5 2v6h6M21.5 22v-6h-6M22 11.5A10 10 0 0 0 3.2 7.2M2 12.5a10 10 0 0 0 18.8 4.3" />
-                      </svg>
-                      {t('retakeProtocol')}
-                   </Link>
-                   <Link 
-                      to="/dashboard"
-                      className="group relative px-20 py-5 bg-accent text-dark font-montserrat text-[14px] font-bold tracking-[0.5em] uppercase shadow-accent-soft hover:scale-105 transition-all duration-500 overflow-hidden"
-                   >
-                      <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 skew-x-12" />
-                      {t('systemOverview')}
-                   </Link>
-                </div>
+                <Link 
+                  to="/dashboard/courses"
+                  className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all"
+                >
+                  Browse Full Catalog
+                </Link>
             </div>
-         </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+               {displayData.recommendedCourses.map((course) => (
+                 <CourseCard key={course.id} item={course} />
+               ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-6">
+               <Link 
+                  to="/personality-test"
+                  className="px-6 py-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold rounded-xl shadow-sm transition-all"
+               >
+                  {t('retakeProtocol') || 'Retake Personality Test'}
+               </Link>
+               <Link 
+                  to="/dashboard"
+                  className="px-8 py-3 bg-accent hover:bg-accent/90 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm transition-all"
+               >
+                  {t('systemOverview') || 'Go to Dashboard'}
+               </Link>
+            </div>
+        </div>
       </main>
     </div>
   )

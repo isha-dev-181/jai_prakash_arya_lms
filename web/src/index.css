@@ -44,6 +44,7 @@ input, textarea, [contenteditable="true"] {
   --font-newsreader: "Inter", sans-serif;
   --font-Montserrat: "Inter", sans-serif;
   --font-anton: "Inter", sans-serif;
+  --font-jetbrains: "Inter", sans-serif;
   --font-signature: "Mrs Saint Delafield", cursive;
 
   /* Override amber with primary blue (#003375) shades to fix all the hardcoded amber colors */

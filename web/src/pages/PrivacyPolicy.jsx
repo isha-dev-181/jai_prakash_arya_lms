@@ -7,11 +7,11 @@ const PrivacyPolicy = () => {
 
   return (
     <div className="pt-32 pb-20 px-6 md:px-12 lg:px-20 max-w-4xl mx-auto min-h-screen">
-      <h1 className="font-newsreader italic text-4xl md:text-5xl text-amber-700 font-bold mb-8">
+      <h1 className="text-3xl md:text-5xl text-slate-900 font-extrabold tracking-tight mb-8">
         Privacy Policy
       </h1>
       
-      <div className="font-jetbrains text-sm md:text-base text-slate-700 leading-relaxed space-y-6">
+      <div className="text-sm md:text-base text-slate-700 leading-relaxed space-y-6">
         <p>
           At Divyam Fincap Services, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our services.
         </p>
