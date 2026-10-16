@@ -59,7 +59,7 @@ const Footer = () => {
     { label: 'Strategic Counseling', path: '/contact' },
     { label: 'Forum', path: '/forum' },
     { label: 'Gigs', path: '/gig' },
-    { label: 'News', path: '/news' }
+    { label: 'Blogs', path: '/news' }
   ]
 
   const serviceLinks = [

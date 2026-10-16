@@ -43,7 +43,7 @@ const ROLE_TABS: { id: string; label: string; role?: UserRole }[] = [
   { id: 'admin', label: 'Admins', role: 'admin' },
   { id: 'instructor', label: 'Instructors', role: 'instructor' },
   { id: 'student', label: 'Students', role: 'student' },
-  { id: 'news_editor', label: 'News Editors', role: 'news_editor' },
+  { id: 'news_editor', label: 'Blog Editors', role: 'news_editor' },
   { id: 'super_admin', label: 'Super Admins', role: 'super_admin' },
 ];
 
@@ -248,7 +248,7 @@ export const UserManagement: React.FC = () => {
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
             <Newspaper className="w-3.5 h-3.5" />
-            {label}
+            Blog Editor
           </span>
         );
       case 'student':

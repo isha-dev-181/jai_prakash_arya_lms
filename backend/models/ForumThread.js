@@ -10,7 +10,7 @@ const forumThreadSchema = new mongoose.Schema({
   likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   // tags: [String],
   tags: [{ type: String, lowercase: true, trim: true }], 
-  isApproved: { type: Boolean, default: true },
+  isApproved: { type: Boolean, default: false },
   Is_openSource: { type: Boolean, default: true },
   attachments: [
   {

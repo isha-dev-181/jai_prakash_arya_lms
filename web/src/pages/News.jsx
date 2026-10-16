@@ -186,7 +186,7 @@ const News = () => {
                   <span>{t('archive2024') || 'Dispatches & Insights'}</span>
                </div>
                <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                  {t('latestTitle') || 'Latest News & Articles'}
+                  {t('latestTitle') || 'Latest Blogs & Articles'}
                </h1>
             </div>
             
@@ -194,7 +194,7 @@ const News = () => {
             <div className="w-full md:w-[380px] group relative">
               <input 
                 type="text" 
-                placeholder={t('searchNewsPlaceholder') || 'Search news & articles...'}
+                placeholder={t('searchNewsPlaceholder') || 'Search blogs & articles...'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full bg-white border border-slate-200/80 rounded-xl py-2.5 px-4 pr-10 text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 shadow-sm transition-all duration-200 placeholder:text-slate-400"

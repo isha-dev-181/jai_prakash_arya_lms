@@ -3,7 +3,8 @@ import {
   signup, updateProfile, login, getUserById, blockUser, changeUserPassword, forgotPassword, resetPassword, getMyProfile, deleteDocument, getUserDashboard, deleteUser, getOverviewDashboard, deleteEducation, createUserByAdmin, logoutAllSessions, updateFcmToken, sendTestNotification, banOrShadowBanUser, unbanUser,   listDeviceApprovalRequests,
   manageDeviceRequest, checkDeviceApprovalStatus, requestDeviceApproval,
   searchUsers, sendOtpviaemail, verifyOtpviaemail, googleLogin, updateUserRole,
-  getAllUsersForAdmin, adminCreateNewUser, adminUpdateUser, toggleUserStatus, deleteUserByAdmin
+  getAllUsersForAdmin, adminCreateNewUser, adminUpdateUser, toggleUserStatus, deleteUserByAdmin,
+  refreshUserToken
 } from '../controllers/userController.js';
 import { getStudentWebProfile } from '../controllers/studentWebController.js';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
@@ -21,6 +22,7 @@ const userRouter = express.Router();
 
 
 userRouter.post('/signup', signup);
+userRouter.post('/refresh-token', refreshUserToken);
 userRouter.post('/forgot-password', forgotPassword);
 //update-fcm-token (requires authentication — prevents notification hijacking)
 userRouter.post('/fcm/update', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), updateFcmToken);

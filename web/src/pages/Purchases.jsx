@@ -5,12 +5,16 @@ import { gsap } from 'gsap'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchMyEnrollments } from '../redux/slices/enrollmentSlice'
 import { useLanguage } from '../context/LanguageContext'
+import ReceiptModal from '../components/dashboard/ReceiptModal'
+import RefundModal from '../components/dashboard/RefundModal'
 
 const Purchases = () => {
   const dispatch = useDispatch()
   const { t } = useLanguage()
   const { enrollments, loading, error } = useSelector((state) => state.enrollment)
   const [currentPage, setCurrentPage] = useState(1)
+  const [selectedReceipt, setSelectedReceipt] = useState(null)
+  const [selectedRefund, setSelectedRefund] = useState(null)
   const itemsPerPage = 5
 
   useEffect(() => {
@@ -148,24 +152,61 @@ const Purchases = () => {
 
                         {/* Amount Paid */}
                         <div className="col-span-1 text-sm text-slate-900 font-bold text-right">
-                           {item.pricePaid !== undefined ? `₹${item.pricePaid.toLocaleString()}` : 'FREE'}
+                           {item.pricePaid && item.pricePaid > 0 ? `₹${item.pricePaid.toLocaleString()}` : (item.order?.grandTotal ? `₹${Number(item.order.grandTotal).toLocaleString()}` : '₹0')}
                         </div>
 
                         {/* Actions */}
-                        <div className="col-span-2 flex justify-end gap-2 transition-all duration-300">
-                           {item.certificate ? (
-                              <a 
-                                href={`https://api.divyamfin.com/${item.certificate.certificate_url}`} 
-                                target="_blank" 
-                                rel="noreferrer"
-                                className="text-xs font-semibold text-accent hover:text-white transition-colors bg-blue-50 hover:bg-accent px-3 py-1.5 rounded-lg border border-blue-200"
-                              >
-                                Certificate
-                              </a>
+                        <div className="col-span-2 flex items-center justify-end gap-2 transition-all duration-300">
+                           {/* Receipt Action */}
+                           <button
+                             onClick={() => setSelectedReceipt(item)}
+                             className="text-xs font-semibold text-slate-700 hover:text-slate-900 transition-all px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                             title="View & Print Official Receipt"
+                           >
+                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                             <span>{t('receipt') || 'Receipt'}</span>
+                           </button>
+
+                           {/* Refund Action */}
+                           {item.refundStatus === 'requested' ? (
+                             <button
+                               onClick={() => setSelectedRefund(item)}
+                               className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                               title="Refund Request Under Review"
+                             >
+                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                               <span>Review</span>
+                             </button>
+                           ) : item.refundStatus === 'refunded' ? (
+                             <button
+                               onClick={() => setSelectedRefund(item)}
+                               className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition-all cursor-pointer shadow-2xs"
+                               title="Refund Completed"
+                             >
+                               Refunded
+                             </button>
                            ) : (
-                              <button className="text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 cursor-pointer">{t('receipt') || 'Receipt'}</button>
+                             <button
+                               onClick={() => setSelectedRefund(item)}
+                               className="text-xs font-semibold text-slate-400 hover:text-red-600 hover:bg-red-50/80 px-2 py-1.5 rounded-lg transition-colors cursor-pointer"
+                               title="Request Refund or Cancellation"
+                             >
+                               {t('refund') || 'Refund'}
+                             </button>
                            )}
-                           <button className="text-xs font-semibold text-slate-400 hover:text-red-600 transition-colors cursor-pointer">{t('refund') || 'Refund'}</button>
+
+                           {/* Certificate Link if available */}
+                           {item.certificate && (
+                             <a 
+                               href={`https://api.divyamfin.com/${item.certificate.certificate_url}`} 
+                               target="_blank" 
+                               rel="noreferrer"
+                               className="text-xs font-semibold text-accent hover:text-white transition-colors bg-blue-50 hover:bg-accent px-2.5 py-1.5 rounded-lg border border-blue-200 flex items-center gap-1 shadow-2xs"
+                               title="View Verifiable Certificate"
+                             >
+                               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                             </a>
+                           )}
                         </div>
                      </div>
                   ))}
@@ -217,6 +258,26 @@ const Purchases = () => {
 
         </div>
       </main>
+
+      {/* RECEIPT MODAL */}
+      {selectedReceipt && (
+        <ReceiptModal
+          enrollment={selectedReceipt}
+          onClose={() => setSelectedReceipt(null)}
+        />
+      )}
+
+      {/* REFUND MODAL */}
+      {selectedRefund && (
+        <RefundModal
+          enrollment={selectedRefund}
+          onClose={() => setSelectedRefund(null)}
+          onRefundSuccess={({ enrollmentId, status, refundStatus, refundRequest }) => {
+            dispatch(fetchMyEnrollments());
+            setSelectedRefund(null);
+          }}
+        />
+      )}
     </div>
   )
 }

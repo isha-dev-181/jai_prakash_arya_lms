@@ -161,11 +161,25 @@ const MyCourses = () => {
                    {/* 2. Text Content */}
                    <div className="p-6 flex flex-col flex-grow space-y-5 z-10 relative">
                       <div className="space-y-3">
-                         {/* Status Badge */}
-                         <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-                            <span className="text-[11px] text-accent font-bold uppercase tracking-wider leading-none">
-                               {item.iscompleted ? 'Completed' : 'In Progress'}
-                            </span>
+                         {/* Status and Price Badges */}
+                         <div className="flex items-center gap-2 flex-wrap">
+                            <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                               <span className="text-[11px] text-accent font-bold uppercase tracking-wider leading-none">
+                                  {item.iscompleted ? 'Completed' : 'In Progress'}
+                               </span>
+                            </div>
+                            {(() => {
+                               const rawPrice = item.coursePlan?.salePrice || item.coursePlan?.price || item.course?.salePrice || item.course?.price || item.order?.grandTotal;
+                               const numPrice = typeof rawPrice === 'number' ? rawPrice : (parseFloat(rawPrice) || 0);
+                               const priceText = numPrice > 0 ? `₹${numPrice.toLocaleString('en-IN')}` : 'FREE';
+                               return (
+                                  <div className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                                     <span className="text-[11px] text-emerald-800 font-bold uppercase tracking-wider leading-none">
+                                        Price: {priceText}
+                                     </span>
+                                  </div>
+                               );
+                            })()}
                          </div>
   
                          <h2 className="text-xl md:text-2xl text-slate-900 group-hover:text-accent transition-colors duration-200 leading-snug font-bold tracking-tight line-clamp-2">

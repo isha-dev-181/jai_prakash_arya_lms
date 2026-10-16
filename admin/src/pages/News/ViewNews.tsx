@@ -260,7 +260,7 @@ export default function ViewNews() {
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-400 text-lg">
-            Loading news...
+            Loading blog...
           </p>
         </div>
       </div>
@@ -275,16 +275,16 @@ export default function ViewNews() {
             <FileText className="w-10 h-10 text-red-600" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            News Not Found
+            Blog Not Found
           </h2>
           <p className="text-red-600 dark:text-red-400 mb-6">
-            {error || "The news you're looking for doesn't exist."}
+            {error || "The blog you're looking for doesn't exist."}
           </p>
           <button
             onClick={() => navigate("/news")}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
           >
-            Back to All News
+            Back to All Blogs
           </button>
         </div>
       </div>
@@ -300,7 +300,7 @@ export default function ViewNews() {
   return (
     <>
       <PageMeta title={`${news.title} | LMS Admin`} description={news.summary || news.title} />
-      <PageBreadcrumb pageTitle="View News" />
+      <PageBreadcrumb pageTitle="View Blog" />
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
         {/* Header Navigation */}
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 shadow-sm">
@@ -311,7 +311,7 @@ export default function ViewNews() {
                 className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
               >
                 <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-                <span className="font-medium">Back to News</span>
+                <span className="font-medium">Back to Blogs</span>
               </button>
 
               <div className="flex items-center gap-3">
@@ -320,7 +320,7 @@ export default function ViewNews() {
                   className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium shadow-sm hover:shadow-md"
                 >
                   <Edit3 className="w-4 h-4" />
-                  <span className="hidden sm:inline">Edit News</span>
+                  <span className="hidden sm:inline">Edit Blog</span>
                   <span className="sm:hidden">Edit</span>
                 </button>
               </div>
@@ -460,7 +460,7 @@ export default function ViewNews() {
                 <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
                   <MessageCircle className="w-6 h-6 text-blue-600" />
                   <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    News Content
+                    Blog Content
                   </h2>
                 </div>
 

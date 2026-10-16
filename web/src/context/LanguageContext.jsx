@@ -8,7 +8,7 @@ const translations = {
     ourCourses: 'Our Courses',
     forum: 'Forum',
     gig: 'Gig',
-    news: 'News',
+    news: 'Blogs',
     dashboard: 'Dashboard',
     signIn: 'Sign In',
     logOut: 'Log Out',
@@ -289,7 +289,7 @@ const translations = {
     archive2024: 'ARCHIVE 2024',
     latestTitle: 'Latest',
     dispatchesTitle: 'Dispatches',
-    searchNewsPlaceholder: 'Search news by topic...',
+    searchNewsPlaceholder: 'Search blogs by topic...',
     viewsText: 'VIEWS',
     likesText: 'LIKES',
 
@@ -378,7 +378,7 @@ const translations = {
     phoneNumber: 'PHONE NUMBER',
 
     // News & Dossier
-    backToNews: 'BACK TO ALL NEWS',
+    backToNews: 'BACK TO ALL BLOGS',
     scrollToUnlock: 'SCROLL TO UNLOCK ARCHIVE',
     endOfArchive: 'END OF INTELLIGENCE DOSSIER',
     prevDispatch: 'PREVIOUS DISPATCH',
@@ -539,7 +539,7 @@ const translations = {
     ourCourses: 'हमारे कोर्स',
     forum: 'मंच (फोरम)',
     gig: 'गिग (नौकरियां)',
-    news: 'समाचार',
+    news: 'ब्लॉग',
     dashboard: 'डैशबोर्ड',
     signIn: 'साइन इन',
     logOut: 'लॉग आउट',
@@ -820,7 +820,7 @@ const translations = {
     archive2024: 'संग्रह 2024',
     latestTitle: 'नवीनतम',
     dispatchesTitle: 'प्रेषण',
-    searchNewsPlaceholder: 'विषय के अनुसार समाचार खोजें...',
+    searchNewsPlaceholder: 'विषय के अनुसार ब्लॉग खोजें...',
     viewsText: 'दृश्य',
     likesText: 'पसंद',
 
@@ -909,7 +909,7 @@ const translations = {
     phoneNumber: 'फोन नंबर',
 
     // News & Dossier
-    backToNews: 'सभी समाचारों पर वापस जाएं',
+    backToNews: 'सभी ब्लॉगों पर वापस जाएं',
     scrollToUnlock: 'आर्काइव अनलॉक करने के लिए स्क्रॉल करें',
     endOfArchive: 'इंटेलीजेंस डोजियर समाप्त',
     prevDispatch: 'पिछला संदेश',

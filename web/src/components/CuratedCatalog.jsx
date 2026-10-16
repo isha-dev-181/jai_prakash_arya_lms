@@ -201,20 +201,30 @@ const CuratedCatalog = () => {
         ) : error ? (
           <div className="col-span-full text-center py-20 text-red-500/40 font-jetbrains uppercase text-[10px] tracking-widest">Archive Offline</div>
         ) : courses && courses.length > 0 ? (
-          courses.slice(0, 6).map((item) => (
-            <CourseCard 
-              key={item._id || item.id} 
-              item={{
-                id: item._id || item.id,
-                title: item.title,
-                category: item.category?.name || item.category || 'COURSE',
-                description: item.shortDescription || item.description,
-                price: item.salePrice ? `₹${item.salePrice}` : item.price ? `₹${item.price}` : 'FREE',
-                image: item.thumbnail ? `https://api.divyamfin.com/${item.thumbnail}` : '/herocard.png',
-                isNew: true,
-              }} 
-            />
-          ))
+          courses.slice(0, 6).map((item) => {
+            const numPrice = typeof item.price === 'number' ? item.price : (parseFloat(item.price) || 0);
+            const numSalePrice = typeof item.salePrice === 'number' ? item.salePrice : (item.salePrice ? parseFloat(item.salePrice) : null);
+            const hasSale = numSalePrice !== null && numSalePrice > 0 && numSalePrice < numPrice;
+
+            const displayPrice = hasSale ? `₹${numSalePrice.toLocaleString('en-IN')}` : (numPrice > 0 ? `₹${numPrice.toLocaleString('en-IN')}` : 'FREE');
+            const originalPrice = hasSale ? `₹${numPrice.toLocaleString('en-IN')}` : null;
+
+            return (
+              <CourseCard 
+                key={item._id || item.id} 
+                item={{
+                  id: item._id || item.id,
+                  title: item.title,
+                  category: item.category?.name || item.category || 'COURSE',
+                  description: item.shortDescription || item.description,
+                  price: displayPrice,
+                  originalPrice: originalPrice,
+                  image: item.thumbnail ? `https://api.divyamfin.com/${item.thumbnail}` : '/herocard.png',
+                  isNew: true,
+                }} 
+              />
+            );
+          })
         ) : (
           <div className="col-span-full text-center py-20 text-description font-montserrat">NO COURSES AVAILABLE</div>
         )}

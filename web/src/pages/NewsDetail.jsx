@@ -63,7 +63,7 @@ const NewsDetail = () => {
 
   // Map API data
   const article = {
-    category: articleData.categories?.[0]?.toUpperCase() || "NEWS",
+    category: articleData.categories?.[0]?.toUpperCase() || "BLOG",
     title: articleData.title,
     date: new Date(articleData.publishedAt || articleData.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
     time: new Date(articleData.publishedAt || articleData.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
@@ -101,7 +101,7 @@ const NewsDetail = () => {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
-            <span>{t('backToNews') || 'Back to News'}</span>
+            <span>{t('backToNews') || 'Back to Blogs'}</span>
           </Link>
         </div>
 

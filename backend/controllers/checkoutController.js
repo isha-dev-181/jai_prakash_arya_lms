@@ -1,6 +1,7 @@
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
 import CourseEnrollment from "../models/CourseEnrollment.js";
+import RefundRequest from "../models/RefundRequest.js";
 import Course from "../models/Course.js";
 import CourseBundle from "../models/CourseBundle.js";
 import Coupon from "../models/Coupon.js";
@@ -23,6 +24,7 @@ import user from "../models/user.js";
 import fs from "fs";
 import path from "path";
 import PDFDocument from "pdfkit";
+import { normalizeCoursePricing } from "../utils/pricingHelper.js";
 import { renderHtmlToPdf } from "../utils/pdfRenderer.js";
 import getRazorpayInstance from "../config/razorpay.js";
 import axios from 'axios';
@@ -1092,9 +1094,9 @@ export const getMyEnrollments = async (req, res) => {
     // Fetch enrollments without populating lastVideoPlayed
     const enrollments = await CourseEnrollment.find({
       userId
-
     })
-      .populate('orderId', 'orderNo subTotal discount gstRate grandTotal invoice_url')
+      .populate('orderId', 'orderNo subTotal discount gstRate grandTotal invoice_url payment company createdAt items')
+      .sort({ enrolledAt: -1 })
       .lean();
 
     if (!enrollments.length) {
@@ -1111,6 +1113,17 @@ export const getMyEnrollments = async (req, res) => {
       ) {
         enrollment.status = 'expired';
       }
+    }
+
+    // Batch fetch any refund requests and orders for fallback linking
+    const [refundRequests, userOrders] = await Promise.all([
+      RefundRequest.find({ userId }).sort({ createdAt: -1 }).lean(),
+      Order.find({ userId }).sort({ createdAt: -1 }).lean(),
+    ]);
+    const refundMap = new Map();
+    for (const rf of refundRequests) {
+      const k = rf.enrollmentId ? rf.enrollmentId.toString() : '';
+      if (k && !refundMap.has(k)) refundMap.set(k, rf);
     }
 
     // -----------------------------------------------------------------------
@@ -1267,6 +1280,41 @@ export const getMyEnrollments = async (req, res) => {
 
     const populatedEnrollments = [];
     for (const enrollment of enrollments) {
+      // Order fallback matching
+      let order = enrollment.orderId || null;
+      if (!order && userOrders && userOrders.length > 0) {
+        order = userOrders.find(o => 
+          (o.items || []).some(item => 
+            (enrollment.courseId && item.courseId && item.courseId.toString() === enrollment.courseId.toString()) ||
+            (enrollment.coursePlanId && item.coursePlanId && item.coursePlanId.toString() === enrollment.coursePlanId.toString()) ||
+            (enrollment.courseBundleId && item.courseBundleId && item.courseBundleId.toString() === enrollment.courseBundleId.toString())
+          )
+        ) || null;
+      }
+
+      // Refund status & request
+      const refundReq = refundMap.get(enrollment._id.toString()) || null;
+      const refundStatus = enrollment.refundStatus && enrollment.refundStatus !== 'none'
+        ? enrollment.refundStatus
+        : (refundReq ? refundReq.status : 'none');
+
+      // Price paid resolution
+      let pricePaid = enrollment.pricePaid;
+      if (pricePaid == null || pricePaid === 0) {
+        if (order && order.grandTotal) {
+          pricePaid = Number(order.grandTotal.toString());
+        } else if (order && order.items && order.items.length > 0) {
+          const matchingItem = order.items.find(it => 
+            (enrollment.courseId && it.courseId && it.courseId.toString() === enrollment.courseId.toString()) ||
+            (enrollment.coursePlanId && it.coursePlanId && it.coursePlanId.toString() === enrollment.coursePlanId.toString())
+          );
+          if (matchingItem && matchingItem.pricePaid) {
+            pricePaid = Number(matchingItem.pricePaid.toString());
+          }
+        }
+      }
+      if (pricePaid == null) pricePaid = 0;
+
       // lastVideoPlayed joined from the batched VideoLesson fetch
       let lastVideoPlayed = null;
       if (enrollment.lastVideoPlayed) {
@@ -1303,17 +1351,20 @@ export const getMyEnrollments = async (req, res) => {
             }
           }
 
-          const course = {
+          const course = normalizeCoursePricing({
             ...courseDoc,
             overallProgress: progress,
-          };
+          });
 
           populatedEnrollments.push({
             ...enrollment,
             iscompleted,
             course,
             certificate,
-            order: enrollment.orderId,
+            order,
+            pricePaid,
+            refundStatus,
+            refundRequest: refundReq,
             lastVideoPlayed
           });
           continue;
@@ -1322,6 +1373,10 @@ export const getMyEnrollments = async (req, res) => {
           ...enrollment,
           course: null,
           certificate: null,
+          order,
+          pricePaid,
+          refundStatus,
+          refundRequest: refundReq,
           lastVideoPlayed,
           error: `Course with ID ${enrollment.courseId} not found`,
         });
@@ -1334,7 +1389,7 @@ export const getMyEnrollments = async (req, res) => {
           bundle = {
             ...bundleDoc,
             courses: bundleDoc.courses.map((course) => ({
-              ...course,
+              ...normalizeCoursePricing(course),
               overallProgress: overallProgressFor(course._id.toString()),
               certificate: null,
             })),
@@ -1343,7 +1398,10 @@ export const getMyEnrollments = async (req, res) => {
         populatedEnrollments.push({
           ...enrollment,
           bundle,
-          order: enrollment.orderId,
+          order,
+          pricePaid,
+          refundStatus,
+          refundRequest: refundReq,
           lastVideoPlayed,
         });
         continue;
@@ -1373,10 +1431,10 @@ export const getMyEnrollments = async (req, res) => {
               }
             }
 
-            course = {
+            course = normalizeCoursePricing({
               ...courseDoc,
               overallProgress: progress,
-            };
+            });
           }
           populatedEnrollments.push({
             ...enrollment,
@@ -1384,7 +1442,10 @@ export const getMyEnrollments = async (req, res) => {
             course,
             coursePlan: plan,
             certificate,
-            order: enrollment.orderId,
+            order,
+            pricePaid,
+            refundStatus,
+            refundRequest: refundReq,
             lastVideoPlayed
           });
           continue;
@@ -1394,6 +1455,10 @@ export const getMyEnrollments = async (req, res) => {
           course: null,
           coursePlan: plan,
           certificate: null,
+          order,
+          pricePaid,
+          refundStatus,
+          refundRequest: refundReq,
           lastVideoPlayed,
           error: `Course with ID ${plan?.courseId} not found`,
         });
@@ -1401,7 +1466,10 @@ export const getMyEnrollments = async (req, res) => {
       }
       populatedEnrollments.push({
         ...enrollment,
-        order: enrollment.orderId,
+        order,
+        pricePaid,
+        refundStatus,
+        refundRequest: refundReq,
         lastVideoPlayed,
       });
     }
@@ -2667,7 +2735,8 @@ export const buyNow = async (req, res) => {
             accessType,
             accessExpiry,
             orderId: order._id,
-            coursePlanId: plan._id
+            coursePlanId: plan._id,
+            pricePaid: parseFloat(item.pricePaid?.toString() || 0),
           }], { session });
           // Update course enrolledStudents
           const course = await Course.findById(plan.courseId).session(session);
@@ -2730,6 +2799,8 @@ export const buyNow = async (req, res) => {
               enrollmentSource: "purchase",
               accessType,
               accessExpiry,
+              orderId: order._id,
+              pricePaid: parseFloat(item.pricePaid?.toString() || 0),
             }], { session });
 
             if (!course.enrolledStudents.includes(userId)) {
@@ -2794,6 +2865,8 @@ export const buyNow = async (req, res) => {
                   enrollmentSource: "purchase",
                   accessType,
                   accessExpiry,
+                  orderId: order._id,
+                  pricePaid: parseFloat(item.pricePaid?.toString() || 0),
                 }], { session });
                 const courseToUpdate = await Course.findById(course._id).session(session);
                 if (!courseToUpdate) {
@@ -2847,6 +2920,8 @@ export const buyNow = async (req, res) => {
             enrollmentSource: "purchase",
             accessType: bundleAccessType,
             accessExpiry: bundleAccessExpiry,
+            orderId: order._id,
+            pricePaid: parseFloat(item.pricePaid?.toString() || 0),
           }], { session });
 
           if (!bundle.enrolledStudents.includes(userId)) {
@@ -2973,5 +3048,219 @@ export const buyNow = async (req, res) => {
     return res.status(500).json({ message: "Buy Now failed", error: err.message });
   }
 };
+
+// ── Refund & Receipt Controllers ──────────────────────────────────────────────
+
+export const requestRefund = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { enrollmentId, reason, details = '', upiId = '', bankDetails = {} } = req.body;
+
+    if (!enrollmentId) {
+      return res.status(400).json({ success: false, message: 'Enrollment ID is required' });
+    }
+    if (!reason || !reason.trim()) {
+      return res.status(400).json({ success: false, message: 'Please select a reason for the refund request' });
+    }
+
+    const enrollment = await CourseEnrollment.findOne({ _id: enrollmentId, userId });
+    if (!enrollment) {
+      return res.status(404).json({ success: false, message: 'Enrollment record not found' });
+    }
+
+    if (enrollment.refundStatus === 'requested') {
+      return res.status(400).json({ success: false, message: 'A refund request is already pending for this enrollment' });
+    }
+    if (enrollment.refundStatus === 'refunded' || enrollment.status === 'cancelled') {
+      return res.status(400).json({ success: false, message: 'This enrollment has already been refunded or cancelled' });
+    }
+
+    // Determine amount
+    let amount = enrollment.pricePaid || 0;
+    if (amount === 0 && enrollment.orderId) {
+      const ord = await Order.findById(enrollment.orderId).lean();
+      if (ord && ord.grandTotal) {
+        amount = Number(ord.grandTotal.toString());
+      }
+    }
+
+    // If it is a free enrollment (₹0):
+    if (amount === 0) {
+      enrollment.status = 'cancelled';
+      enrollment.refundStatus = 'refunded';
+      enrollment.refundReason = reason;
+      enrollment.refundRequestedAt = new Date();
+      enrollment.refundProcessedAt = new Date();
+      await enrollment.save();
+
+      // Decrement course enrolled count if enrolled
+      if (enrollment.courseId) {
+        await Course.findByIdAndUpdate(enrollment.courseId, {
+          $pull: { enrolledStudents: userId },
+          $inc: { enrolledStudentsCount: -1 }
+        });
+      }
+
+      const refundRecord = await RefundRequest.create({
+        userId,
+        enrollmentId: enrollment._id,
+        orderId: enrollment.orderId || null,
+        courseId: enrollment.courseId || null,
+        amount: 0,
+        reason,
+        details: details || 'Complimentary course cancellation',
+        status: 'processed',
+        adminNotes: 'Auto-processed complimentary enrollment cancellation',
+        processedAt: new Date()
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: 'Your complimentary enrollment has been cancelled successfully.',
+        isFreeCancellation: true,
+        refund: refundRecord
+      });
+    }
+
+    // Paid course refund request:
+    const newRefundRequest = await RefundRequest.create({
+      userId,
+      enrollmentId: enrollment._id,
+      orderId: enrollment.orderId || null,
+      courseId: enrollment.courseId || null,
+      amount,
+      reason,
+      details,
+      upiId,
+      bankDetails,
+      status: 'pending'
+    });
+
+    enrollment.refundStatus = 'requested';
+    enrollment.refundReason = reason;
+    enrollment.refundRequestedAt = new Date();
+    await enrollment.save();
+
+    return res.status(201).json({
+      success: true,
+      message: 'Refund request submitted successfully. Our team will review and process it within 5-7 business days.',
+      refund: newRefundRequest
+    });
+  } catch (err) {
+    console.error('Request Refund Error:', err);
+    return res.status(500).json({ success: false, message: 'Failed to submit refund request', error: err.message });
+  }
+};
+
+export const getRefundStatus = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { enrollmentId } = req.params;
+
+    const refund = await RefundRequest.findOne({ enrollmentId, userId }).sort({ createdAt: -1 }).lean();
+    return res.status(200).json({ success: true, refund: refund || null });
+  } catch (err) {
+    console.error('Get Refund Status Error:', err);
+    return res.status(500).json({ success: false, message: 'Failed to get refund status', error: err.message });
+  }
+};
+
+export const getReceiptData = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { enrollmentId } = req.params;
+
+    const enrollment = await CourseEnrollment.findOne({ _id: enrollmentId, userId })
+      .populate('courseId')
+      .populate('coursePlanId')
+      .populate('orderId')
+      .lean();
+
+    if (!enrollment) {
+      return res.status(404).json({ success: false, message: 'Enrollment record not found' });
+    }
+
+    const userDoc = await User.findById(userId).select('fullName email phone company address city state zipCode').lean();
+
+    // Fallback matching for order if orderId wasn't populated on the enrollment
+    let order = enrollment.orderId || null;
+    if (!order) {
+      order = await Order.findOne({
+        userId,
+        $or: [
+          { 'items.courseId': enrollment.courseId?._id || enrollment.courseId },
+          { 'items.coursePlanId': enrollment.coursePlanId?._id || enrollment.coursePlanId }
+        ]
+      }).sort({ createdAt: -1 }).lean();
+    }
+
+    const price = enrollment.pricePaid != null && enrollment.pricePaid > 0
+      ? enrollment.pricePaid
+      : (order?.grandTotal != null ? Number(order.grandTotal.toString()) : (enrollment.pricePaid || 0));
+
+    const subTotal = order?.subTotal ? Number(order.subTotal.toString()) : price;
+    const discount = order?.discount ? Number(order.discount.toString()) : 0;
+    const gstRate = order?.gstRate ? Number(order.gstRate.toString()) : 0.18;
+    const tax = order?.tax ? Number(order.tax.toString()) : (price > 0 ? Math.max(0, Number((price - (price / (1 + gstRate))).toFixed(2))) : 0);
+    const taxableAmount = Math.max(0, Number((price - tax).toFixed(2)));
+
+    const receiptNumber = order?.orderNo ? `REC-${order.orderNo}` : `REC-${enrollment._id.toString().slice(-8).toUpperCase()}`;
+
+    const receipt = {
+      receiptNumber,
+      orderNumber: order?.orderNo || `DFS-${enrollment._id.toString().slice(-8).toUpperCase()}`,
+      enrollmentId: enrollment._id,
+      issueDate: enrollment.enrolledAt || enrollment.createdAt || new Date(),
+      status: enrollment.refundStatus === 'refunded' ? 'REFUNDED' : (enrollment.refundStatus === 'requested' ? 'REFUND REQUESTED' : 'PAID'),
+      paymentMethod: order?.payment?.provider ? order.payment.provider.toUpperCase() : (price === 0 ? 'COMPLIMENTARY' : 'ONLINE'),
+      transactionId: order?.payment?.paymentIntent || order?._id || `TXN-${enrollment._id.toString().slice(-10)}`,
+      student: {
+        name: userDoc?.fullName || 'Student',
+        email: userDoc?.email || '',
+        phone: userDoc?.phone || '',
+        company: userDoc?.company?.name || (order?.company?.name || ''),
+        gstNumber: userDoc?.company?.gstNumber || (order?.company?.gstNumber || ''),
+        city: userDoc?.city || '',
+        state: userDoc?.state || ''
+      },
+      organization: {
+        name: 'Divyam Fincap Services',
+        tagline: 'Premier Banking & Corporate Credit Intelligence',
+        founder: 'CA Arpit Suresh Kabra',
+        title: 'Founder & Lead Instructor',
+        phone: '+91 9820682991',
+        email: 'arpit.kabra@divyamfin.com',
+        website: 'learning.divyamfin.com',
+        address: 'Mumbai, Maharashtra, India',
+        sacCode: '999293'
+      },
+      item: {
+        title: enrollment.courseId?.title || 'Corporate Loan & Credit Analysis Mastery',
+        description: enrollment.courseId?.shortDescription || enrollment.courseId?.headline || 'Professional Corporate Credit & Loan Structuring Certification',
+        planName: enrollment.coursePlanId?.name || (enrollment.accessType === 'lifetime' ? 'Lifetime Complete Access' : `${enrollment.accessType} Access`),
+        accessPeriod: enrollment.accessExpiry
+          ? `Valid until ${new Date(enrollment.accessExpiry).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+          : 'Lifetime Institutional Access'
+      },
+      financials: {
+        subTotal: Number(subTotal.toFixed(2)),
+        discount: Number(discount.toFixed(2)),
+        taxableAmount: Number(taxableAmount.toFixed(2)),
+        gstRate: Number((gstRate * 100).toFixed(0)),
+        cgst: Number((tax / 2).toFixed(2)),
+        sgst: Number((tax / 2).toFixed(2)),
+        totalTax: Number(tax.toFixed(2)),
+        grandTotal: Number(price.toFixed(2)),
+        currency: 'INR'
+      }
+    };
+
+    return res.status(200).json({ success: true, receipt });
+  } catch (err) {
+    console.error('Get Receipt Data Error:', err);
+    return res.status(500).json({ success: false, message: 'Failed to retrieve receipt data', error: err.message });
+  }
+};
+
 
 

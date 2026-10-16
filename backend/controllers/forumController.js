@@ -79,9 +79,18 @@ const sanitizeThread = (thread, userId) => {
 // Thread Controllers
 export const createThread = async (req, res) => {
   try {
+    const isAdminUser = ['admin', 'super_admin', 'instructor'].includes(
+      (req.user.role || '').toLowerCase()
+    );
+
     const threadData = {
       ...req.body,
-      isApproved: req.body.isApproved !== undefined ? (req.body.isApproved === 'true' || req.body.isApproved === true) : true,
+      // Regular users' threads require admin approval; admins can approve at creation
+      isApproved: isAdminUser
+        ? (req.body.isApproved !== undefined
+            ? (req.body.isApproved === 'true' || req.body.isApproved === true)
+            : true)
+        : false,
       Is_openSource: req.body.Is_openSource !== undefined ? (req.body.Is_openSource === 'true' || req.body.Is_openSource === true) : true,
       createdBy: req.user._id,
       attachments:
@@ -104,7 +113,13 @@ export const createThread = async (req, res) => {
 
     res
       .status(201)
-      .json({ success: true, message: "Thread created", data: thread });
+      .json({
+        success: true,
+        message: threadData.isApproved
+          ? "Thread created"
+          : "Thread created and pending admin approval",
+        data: thread,
+      });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -964,6 +979,17 @@ export const approveThread = async (req, res) => {
 
     if (!updated) {
       return res.status(404).json({ success: false, message: "Thread not found" });
+    }
+
+    // Invalidate forum caches so approval takes effect immediately
+    try {
+      const redis = await initRedis();
+      await redis.del(`forum:threads:${updated.courseId?._id || updated.courseId}*`);
+      await redis.del("forum:threads:*");
+      await redis.del(`forum:thread:${id}`);
+      await redis.del(`forum:thread:admin:${id}`);
+    } catch (e) {
+      // ignore redis error
     }
 
     // Send notification to the thread creator

@@ -831,10 +831,11 @@ const DashboardMessages = () => {
                                     const senderId = getSenderId(msg);
                                     const currentUserId = getAuthUserId(authUser);
                                     const isSent = !!(
-                                        msg.isSent === true ||
                                         (currentUserId && senderId && String(senderId) === String(currentUserId)) ||
                                         senderId === 'me' ||
-                                        (typeof senderId === 'string' && senderId.toLowerCase() === 'you')
+                                        (typeof senderId === 'string' && senderId.toLowerCase() === 'you') ||
+                                        (msg.senderName && msg.senderName.toLowerCase() === 'you') ||
+                                        (msg._id && typeof msg._id === 'string' && msg._id.startsWith('temp-'))
                                     );
                                     console.debug(`[CHAT_DEBUG] Rendering Message #${idx}:`, { text: msg.message || msg.text, isSent, senderId, currentUserId, id: msg._id });
                                     return (

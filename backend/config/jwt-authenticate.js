@@ -17,15 +17,16 @@ if (!ServerConfig.JWT_ACCESS_SECRET) {
   );
 }
 
-// Web clients send the JWT as a secure httpOnly `accessToken` cookie; mobile/app
-// clients send it as an Authorization: Bearer header. Read the cookie FIRST so a
-// stale/sentinel Authorization header from a migrated web client is ignored.
+// Prioritize explicit Authorization: Bearer header and x-access-token header sent by the client.
+// This prevents cross-session cookies (e.g. admin cookie in same browser or subdomain)
+// from overriding the student's authenticated Bearer token.
 const cookieExtractor = (req) =>
   req && req.cookies && req.cookies.accessToken ? req.cookies.accessToken : null;
 
 const tokenExtractor = ExtractJwt.fromExtractors([
-  cookieExtractor,
   ExtractJwt.fromAuthHeaderAsBearerToken(),
+  ExtractJwt.fromHeader("x-access-token"),
+  cookieExtractor,
 ]);
 
 const opts = {

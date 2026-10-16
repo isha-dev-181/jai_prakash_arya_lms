@@ -49,7 +49,7 @@ interface Course {
     name: string;
     slug: string;
   };
-  price: { $numberDecimal: string };
+  price: number | string | { $numberDecimal: string };
   currency: string;
   duration: number;
   instructorId: {
@@ -259,7 +259,7 @@ const CourseList: React.FC = () => {
         </div>
         <div className="absolute top-3 right-3">
           <span className="bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-sm font-semibold text-gray-800">
-            {course.currency} {course.price?.$numberDecimal}
+            {course.currency} {typeof course.price === 'object' && course.price?.$numberDecimal ? course.price.$numberDecimal : course.price}
           </span>
         </div>
       </div>
@@ -595,7 +595,7 @@ const CourseList: React.FC = () => {
                          
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className="text-sm font-semibold text-gray-900 dark:text-white">
-                              {course.currency} {course.price?.$numberDecimal}
+                              {course.currency} {typeof course.price === 'object' && course.price?.$numberDecimal ? course.price.$numberDecimal : course.price}
                             </span>
                           </td>
 

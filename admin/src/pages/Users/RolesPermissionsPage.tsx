@@ -517,7 +517,7 @@ export const RolesPermissionsPage: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Can write news posts and manage courses"
+                  placeholder="e.g. Can write blog posts and manage courses"
                   value={newRoleDesc}
                   onChange={(e) => setNewRoleDesc(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"

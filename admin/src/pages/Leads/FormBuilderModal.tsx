@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Check, Trash2, Plus, X, ChevronUp, ChevronDown, Palette, Layout, Sparkles, MessageSquare, Link as LinkIcon } from 'lucide-react';
+import { Check, Trash2, Plus, X, ChevronUp, ChevronDown, Palette, Layout, Sparkles, MessageSquare, Link as LinkIcon, MessageCircle } from 'lucide-react';
 import Button from '../../components/ui/button/Button';
 import Input from '../../components/form/input/InputField';
 
@@ -26,6 +26,8 @@ export interface LeadFormData {
   badgeText?: string;
   successMessage?: string;
   redirectUrl?: string;
+  whatsappNotificationNumber?: string;
+  sendWhatsAppAlert?: boolean;
 }
 
 interface FormBuilderModalProps {
@@ -58,6 +60,8 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
   const [badgeText, setBadgeText] = useState('');
   const [successMessage, setSuccessMessage] = useState('Form submitted successfully! Thank you for reaching out.');
   const [redirectUrl, setRedirectUrl] = useState('');
+  const [whatsappNotificationNumber, setWhatsappNotificationNumber] = useState('91373 91288');
+  const [sendWhatsAppAlert, setSendWhatsAppAlert] = useState(true);
 
   const [fields, setFields] = useState<FormField[]>([
     { id: 'name', label: 'Full Name', type: 'text', required: true, placeholder: 'Enter your name' },
@@ -80,6 +84,8 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
       setBadgeText(initialForm.badgeText || '');
       setSuccessMessage(initialForm.successMessage || 'Form submitted successfully! Thank you for reaching out.');
       setRedirectUrl(initialForm.redirectUrl || '');
+      setWhatsappNotificationNumber(initialForm.whatsappNotificationNumber || '91373 91288');
+      setSendWhatsAppAlert(initialForm.sendWhatsAppAlert !== undefined ? initialForm.sendWhatsAppAlert : true);
       setFields(initialForm.fields && initialForm.fields.length > 0 ? initialForm.fields : [
         { id: 'name', label: 'Full Name', type: 'text', required: true, placeholder: 'Enter your name' },
         { id: 'email', label: 'Email Address', type: 'email', required: true, placeholder: 'Enter your email' },
@@ -93,6 +99,8 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
       setBadgeText('✨ Special Request');
       setSuccessMessage('Form submitted successfully! Thank you for reaching out.');
       setRedirectUrl('');
+      setWhatsappNotificationNumber('91373 91288');
+      setSendWhatsAppAlert(true);
       setFields([
         { id: 'name', label: 'Full Name', type: 'text', required: true, placeholder: 'Enter your name' },
         { id: 'email', label: 'Email Address', type: 'email', required: true, placeholder: 'Enter your email' },
@@ -160,6 +168,8 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
         badgeText: badgeText.trim(),
         successMessage: successMessage.trim() || 'Form submitted successfully! Thank you for reaching out.',
         redirectUrl: redirectUrl.trim(),
+        whatsappNotificationNumber: whatsappNotificationNumber.trim() || '91373 91288',
+        sendWhatsAppAlert,
         fields,
       });
       onClose();
@@ -439,6 +449,38 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                   value={redirectUrl}
                   onChange={e => setRedirectUrl(e.target.value)}
                 />
+              </div>
+
+              {/* WhatsApp Notification Settings */}
+              <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold uppercase text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 cursor-pointer">
+                    <MessageCircle className="w-4 h-4 text-emerald-600" />
+                    SEND WHATSAPP ALERT TO ADMIN
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={sendWhatsAppAlert}
+                    onChange={e => setSendWhatsAppAlert(e.target.checked)}
+                    className="w-4 h-4 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500 cursor-pointer"
+                  />
+                </div>
+                {sendWhatsAppAlert && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                      ADMIN WHATSAPP NUMBER
+                    </label>
+                    <Input
+                      type="tel"
+                      placeholder="e.g. 91373 91288"
+                      value={whatsappNotificationNumber}
+                      onChange={e => setWhatsappNotificationNumber(e.target.value)}
+                    />
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
+                      New leads submitted via this form link will automatically be sent to this WhatsApp number.
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div>

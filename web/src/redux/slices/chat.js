@@ -12,17 +12,37 @@ export const connectSocket = createAsyncThunk('chat/connectSocket', async (_, { 
     await socketService.connect(token);
 
     // register common handlers
-    socketService.on('newMessage', (msg) => dispatch(addMessage(msg)));
+    socketService.on('newMessage', (msg) => {
+      const normalized = msg.newMessage || msg;
+      const roomId = normalized.roomId || normalized.chatRoomId || normalized.courseChatRoomId;
+      dispatch(addMessage({ ...normalized, roomId }));
+    });
     socketService.on('newCourseChatMessage', (msg) => {
       console.debug('[SOCKET_DEBUG] Received newCourseChatMessage', msg);
       // Normalize course message structure if needed (ensure it has roomId for the reducer)
       const normalized = msg.newMessage || msg;
-      if (!normalized.roomId && normalized.courseChatRoomId) {
-        normalized.roomId = normalized.courseChatRoomId;
-      }
-      dispatch(addMessage(normalized));
+      const roomId = normalized.roomId || normalized.courseChatRoomId || normalized.chatRoomId;
+      dispatch(addMessage({ ...normalized, roomId }));
     });
-    socketService.on('messageSent', (msg) => dispatch(updateMessageStatus({ roomId: msg.roomId || msg.chatRoomId, messageId: msg._id, status: 'sent' })));
+    socketService.on('messageSent', (msg) => {
+      console.debug('[SOCKET_DEBUG] Received messageSent confirmation', msg);
+      const normalized = msg.newMessage || msg;
+      const roomId = normalized.roomId || normalized.chatRoomId;
+      dispatch(addMessage({ ...normalized, roomId, status: 'sent' }));
+      dispatch(updateMessageStatus({ roomId, messageId: normalized._id, tempId: normalized.tempId, status: 'sent' }));
+    });
+    socketService.on('courseChatMessageSent', (msg) => {
+      console.debug('[SOCKET_DEBUG] Received courseChatMessageSent confirmation', msg);
+      const normalized = msg.newMessage || msg;
+      const roomId = normalized.roomId || normalized.courseChatRoomId;
+      dispatch(addMessage({ ...normalized, roomId, _id: normalized._id || normalized.messageId, status: 'sent' }));
+      dispatch(updateMessageStatus({ roomId, messageId: normalized._id || normalized.messageId, tempId: normalized.tempId, status: 'sent' }));
+    });
+    socketService.on('messageRead', (data) => {
+      if (data && data.messageId) {
+        dispatch(updateMessageStatus({ roomId: data.roomId, messageId: data.messageId, status: 'read' }));
+      }
+    });
     socketService.on('user_typing', (data) => dispatch(addTypingUser(data)));
     socketService.on('user_stopped_typing', (data) => dispatch(removeTypingUser(data)));
     socketService.on('user_online', (data) => dispatch(addOnlineUser(data.userId)));
@@ -177,9 +197,27 @@ export const sendMessageSocket = createAsyncThunk('chat/sendMessageSocket', asyn
 
     // IF NO FILES: Try socket first
     if (!hasFiles && socketService.socket && socketService.connected) {
-      const socketPayload = { [ROOM_ID_KEY]: roomId, receiverId, message, messageType: 'text', replyTo };
+      const socketPayload = {
+        [ROOM_ID_KEY]: roomId,
+        receiverId,
+        message,
+        messageType: 'text',
+        replyTo,
+        tempId: optimisticMsg._id
+      };
       console.debug(`[SOCKET_DEBUG] Emitting ${SOCKET_EVENT}`, socketPayload);
-      socketService.socket.emit(SOCKET_EVENT, socketPayload);
+      socketService.socket.emit(SOCKET_EVENT, socketPayload, (ack) => {
+        if (ack && ack.success && ack.message) {
+          const confirmed = {
+            ...ack.message,
+            roomId: ack.message.roomId || roomId,
+            tempId: optimisticMsg._id,
+            isSent: true,
+            status: 'sent'
+          };
+          dispatch(addMessage(confirmed));
+        }
+      });
       return optimisticMsg;
     }
 
@@ -189,6 +227,7 @@ export const sendMessageSocket = createAsyncThunk('chat/sendMessageSocket', asyn
     if (!isCourseGroup && receiverId) formData.append('receiverId', receiverId);
     if (message) formData.append('message', message);
     if (replyTo) formData.append('replyTo', replyTo);
+    formData.append('tempId', optimisticMsg._id);
 
     if (hasFiles) {
       files.forEach(file => {
@@ -203,8 +242,8 @@ export const sendMessageSocket = createAsyncThunk('chat/sendMessageSocket', asyn
 
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || `Send failed (${response.status})`);
-    const savedMsg = data.data || data.message_obj || data.chat || null;
-    return savedMsg ? { ...savedMsg, isSent: true, status: 'sent' } : { ...optimisticMsg, status: 'sent' };
+    const savedMsg = data.newMessage || data.data || data.message_obj || data.chat || null;
+    return savedMsg ? { ...savedMsg, tempId: optimisticMsg._id, roomId, isSent: true, status: 'sent' } : { ...optimisticMsg, status: 'sent' };
 
   } catch (error) {
     console.error('[CHAT_DEBUG] Send failed:', error);
@@ -353,31 +392,32 @@ const chatSlice = createSlice({
       if (!roomId) return;
       if (!state.messages[roomId]) state.messages[roomId] = [];
 
-      // DEDUPLICATION: Skip if this exact backend ID is already in the store
-      if (message._id && state.messages[roomId].some(m => m._id === message._id)) {
-        console.debug(`[REDUCER_DEBUG] Skipping duplicate message ID: ${message._id}`);
+      // DEDUPLICATION: If this backend ID is already in the store, update status and clean up tempId
+      const existingIdx = message._id ? state.messages[roomId].findIndex(m => m._id === message._id || m.id === message._id) : -1;
+      if (existingIdx !== -1) {
+        state.messages[roomId][existingIdx] = {
+          ...state.messages[roomId][existingIdx],
+          ...message,
+          roomId,
+          status: 'sent'
+        };
+        if (message.tempId) {
+          state.messages[roomId] = state.messages[roomId].filter(m => m._id !== message.tempId && m.id !== message.tempId);
+        }
         return;
       }
 
-      // MATCHING: Replace temp optimistic message with real server message if content matches
-      const serverText = (message.message || message.text || message.body || message.content || '').trim();
-
-      const tempIdx = state.messages[roomId].findIndex(m => {
-        const isTemp = m._id?.startsWith?.('temp-') || m.id?.startsWith?.('temp-');
-        if (!isTemp) return false;
-
-        const localText = (m.message || m.text || m.body || m.content || '').trim();
-        const contentMatch = localText === serverText;
-        return contentMatch;
-      });
+      // MATCHING: Replace local temp message ONLY when this confirmation corresponds to our sent message (has tempId)
+      let tempIdx = -1;
+      if (message.tempId) {
+        tempIdx = state.messages[roomId].findIndex(m => m._id === message.tempId || m.id === message.tempId);
+      }
 
       if (tempIdx !== -1) {
-        console.debug(`[REDUCER_DEBUG] Matched and replacing temp message.`);
-        state.messages[roomId].splice(tempIdx, 1, { ...message, isSent: true, status: 'sent' });
+        console.debug(`[REDUCER_DEBUG] Matched and replacing temp message at index ${tempIdx}.`);
+        state.messages[roomId].splice(tempIdx, 1, { ...message, roomId, status: 'sent' });
       } else {
-        if (serverText) {
-          state.messages[roomId].push({ ...message, status: 'sent' });
-        }
+        state.messages[roomId].push({ ...message, roomId, status: 'sent' });
       }
 
       // update room last message
@@ -407,12 +447,22 @@ const chatSlice = createSlice({
       }
     },
     updateMessageStatus(state, action) {
-      const { roomId, messageId, status } = action.payload;
-      if (!state.messages[roomId]) return;
-      const msg = state.messages[roomId].find((m) => m._id === messageId || m.id === messageId);
+      const { roomId, messageId, tempId, status } = action.payload;
+      if (!roomId || !state.messages[roomId]) return;
+
+      let msg = state.messages[roomId].find((m) =>
+        (tempId && (m._id === tempId || m.id === tempId)) ||
+        (messageId && (m._id === messageId || m.id === messageId))
+      );
+
       if (msg) {
         if (status === 'read') msg.isRead = true;
-        if (status === 'sent') msg.status = 'sent';
+        if (status === 'sent') {
+          msg.status = 'sent';
+          if (messageId && !messageId.startsWith('temp-')) {
+            msg._id = messageId;
+          }
+        }
       }
     },
     addTypingUser(state, action) {
@@ -513,27 +563,30 @@ const chatSlice = createSlice({
         if (!state.messages[roomId]) state.messages[roomId] = [];
 
         // If this is the optimistic return, just add if not present
-        if (message._id && message._id.startsWith('temp-')) {
+        if (message._id && message._id.startsWith('temp-') && message.status === 'sending') {
           if (!state.messages[roomId].some(m => m._id === message._id)) {
             state.messages[roomId].push(message);
           }
           return;
         }
 
-        // If it's a real server message, perform fuzzy replacement
-        if (message._id && state.messages[roomId].some(m => m._id === message._id)) return;
+        // If it's a real server message, perform deduplication
+        if (message._id && state.messages[roomId].some(m => m._id === message._id)) {
+          if (message.tempId) {
+            state.messages[roomId] = state.messages[roomId].filter(m => m._id !== message.tempId && m.id !== message.tempId);
+          }
+          return;
+        }
 
-        const serverText = (message.message || message.text || message.body || message.content || '').trim();
-        const tempIdx = state.messages[roomId].findIndex(m => {
-          const isTemp = m._id?.startsWith?.('temp-') || m.id?.startsWith?.('temp-');
-          const localText = (m.message || m.text || m.body || m.content || '').trim();
-          return isTemp && localText === serverText;
-        });
+        let tempIdx = -1;
+        if (message.tempId) {
+          tempIdx = state.messages[roomId].findIndex(m => m._id === message.tempId || m.id === message.tempId);
+        }
 
         if (tempIdx !== -1) {
-          state.messages[roomId][tempIdx] = { ...message, isSent: true, status: 'sent' };
+          state.messages[roomId][tempIdx] = { ...message, status: 'sent' };
         } else {
-          state.messages[roomId].push({ ...message, isSent: true, status: 'sent' });
+          state.messages[roomId].push({ ...message, status: 'sent' });
         }
       })
       .addCase(sendMessageSocket.rejected, (state, action) => {

@@ -102,20 +102,24 @@ io.on('connection', (socket) => {
   videoSocketHandler(socket);
 
   // One-on-one message events (unchanged)
-  socket.on('sendMessage', async (data) => {
+  socket.on('sendMessage', async (data, callback) => {
     try {
-      const { roomId, receiverId, message: msg, emoji, replyTo } = data;
+      const { roomId, receiverId, message: msg, emoji, replyTo, tempId } = data;
       // Merge emoji into message for sockets
       const message = emoji ? (msg ? `${msg} ${emoji}` : emoji) : msg;
       if (!roomId || !receiverId || !message) {
-        return socket.emit('error', { message: 'Missing required fields: roomId, receiverId, message' });
+        const errPayload = { message: 'Missing required fields: roomId, receiverId, message' };
+        if (typeof callback === 'function') callback({ success: false, ...errPayload });
+        return socket.emit('error', errPayload);
       }
 
       // Validate replyTo message exists and belongs to this room if provided
       if (replyTo) {
         const replyToMessage = await Message.findOne({ _id: replyTo, chatRoomId: roomId });
         if (!replyToMessage) {
-          return socket.emit('error', { message: 'ReplyTo message not found in this room' });
+          const errPayload = { message: 'ReplyTo message not found in this room' };
+          if (typeof callback === 'function') callback({ success: false, ...errPayload });
+          return socket.emit('error', errPayload);
         }
       }
 
@@ -139,13 +143,31 @@ io.on('connection', (socket) => {
       // Populate sender and receiver for response
       await newMessage.populate('sender receiver', 'fullName email');
 
+      const messageObj = newMessage.toObject ? newMessage.toObject() : newMessage;
       const receiverSocketId = onlineUsers.get(receiverId.toString());
       if (receiverSocketId) {
-        io.to(receiverSocketId).emit('newMessage', newMessage);
+        io.to(receiverSocketId).emit('newMessage', {
+          ...messageObj,
+          roomId: newMessage.chatRoomId
+        });
       }
 
-      socket.emit('messageSent', newMessage);
+      const confirmationPayload = {
+        ...messageObj,
+        roomId: newMessage.chatRoomId,
+        tempId: tempId || null,
+        isSent: true,
+        status: 'sent'
+      };
+
+      socket.emit('messageSent', confirmationPayload);
+      if (typeof callback === 'function') {
+        callback({ success: true, message: confirmationPayload });
+      }
     } catch (err) {
+      if (typeof callback === 'function') {
+        callback({ success: false, message: err.message });
+      }
       socket.emit('error', { message: err.message });
     }
   });
@@ -244,18 +266,22 @@ io.on('connection', (socket) => {
   });
 
   // Course chat message events
-  socket.on('sendCourseChatMessage', async (data) => {
+  socket.on('sendCourseChatMessage', async (data, callback) => {
     try {
-      const { courseChatRoomId, message: msg, fileUrl, fileName, fileType, fileSize, emoji, replyTo } = data;
+      const { courseChatRoomId, message: msg, fileUrl, fileName, fileType, fileSize, emoji, replyTo, tempId } = data;
       const message = emoji ? (msg ? `${msg} ${emoji}` : emoji) : msg;
 
       if (!courseChatRoomId || (!message && !fileUrl)) {
-        return socket.emit('error', { message: 'Missing required fields: courseChatRoomId and (message or fileUrl)' });
+        const errPayload = { message: 'Missing required fields: courseChatRoomId and (message or fileUrl)' };
+        if (typeof callback === 'function') callback({ success: false, ...errPayload });
+        return socket.emit('error', errPayload);
       }
 
       // Validate courseChatRoomId
       if (!mongoose.Types.ObjectId.isValid(courseChatRoomId)) {
-        return socket.emit('error', { message: 'Invalid course chat room ID' });
+        const errPayload = { message: 'Invalid course chat room ID' };
+        if (typeof callback === 'function') callback({ success: false, ...errPayload });
+        return socket.emit('error', errPayload);
       }
 
       const courseChatRoom = await CourseChatRoom.findOne({
@@ -265,7 +291,9 @@ io.on('connection', (socket) => {
       });
 
       if (!courseChatRoom) {
-        return socket.emit('error', { message: 'Not authorized to send message in this course chat room' });
+        const errPayload = { message: 'Not authorized to send message in this course chat room' };
+        if (typeof callback === 'function') callback({ success: false, ...errPayload });
+        return socket.emit('error', errPayload);
       }
 
       // Check for duplicate message within last 5 seconds to prevent spam
@@ -285,10 +313,20 @@ io.on('connection', (socket) => {
           courseChatRoomId,
           message: message?.substring(0, 50)
         });
-        return socket.emit('courseChatMessageSent', {
+        const dupPayload = {
+          ...(duplicateMessage.toObject ? duplicateMessage.toObject() : duplicateMessage),
           messageId: duplicateMessage._id,
-          duplicate: true
-        });
+          _id: duplicateMessage._id,
+          roomId: courseChatRoomId,
+          courseChatRoomId,
+          tempId: tempId || null,
+          duplicate: true,
+          isSent: true,
+          status: 'sent'
+        };
+        socket.emit('courseChatMessageSent', dupPayload);
+        if (typeof callback === 'function') callback({ success: true, message: dupPayload });
+        return;
       }
 
       // Determine file type automatically if not provided
@@ -336,27 +374,46 @@ io.on('connection', (socket) => {
         hasFile: !!populatedMessage.fileUrl
       });
 
+      const fullCourseMsg = {
+        ...populatedMessage,
+        roomId: courseChatRoomId,
+        courseChatRoomId
+      };
+
       // Send to course room participants only once
-      io.to(`course_${courseChatRoomId.toString()}`).emit('newCourseChatMessage', populatedMessage);
+      io.to(`course_${courseChatRoomId.toString()}`).emit('newCourseChatMessage', fullCourseMsg);
 
       // Send confirmation to sender
-      socket.emit('courseChatMessageSent', {
+      const sentConfirmation = {
+        ...fullCourseMsg,
         messageId: newCourseChatMessage._id,
+        tempId: tempId || null,
         success: true,
+        isSent: true,
+        status: 'sent',
         timestamp: populatedMessage.createdAt
-      });
+      };
+      socket.emit('courseChatMessageSent', sentConfirmation);
+      if (typeof callback === 'function') {
+        callback({ success: true, message: sentConfirmation });
+      }
 
     } catch (err) {
       console.error('Course chat message error:', err);
 
       // Handle duplicate key error from MongoDB
       if (err.code === 11000) {
-        return socket.emit('courseChatMessageSent', {
+        const dupErrPayload = {
           duplicate: true,
-          message: 'Message already exists'
-        });
+          message: 'Message already exists',
+          tempId: data.tempId || null
+        };
+        socket.emit('courseChatMessageSent', dupErrPayload);
+        if (typeof callback === 'function') callback({ success: false, ...dupErrPayload });
+        return;
       }
 
+      if (typeof callback === 'function') callback({ success: false, message: err.message });
       socket.emit('error', { message: err.message });
     }
   });

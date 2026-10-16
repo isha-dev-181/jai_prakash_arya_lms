@@ -106,7 +106,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <Newspaper className={iconClass} strokeWidth={iconStroke} />,
-    name: "News",
+    name: "Blogs",
     path: "/news",
     permKey: "news",
   },

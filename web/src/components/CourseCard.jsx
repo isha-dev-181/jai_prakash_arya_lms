@@ -40,9 +40,16 @@ const CourseCard = ({ item, className = '', variant = 'course' }) => {
         <div className="flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
           {variant === 'course' ? (
             <>
-              <span className="text-base font-extrabold text-slate-900">
-                {item.price}
-              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-base font-extrabold text-slate-900">
+                  {item.price}
+                </span>
+                {item.originalPrice && (
+                  <span className="text-xs text-slate-400 line-through">
+                    {item.originalPrice}
+                  </span>
+                )}
+              </div>
               <div className="w-9 h-9 flex items-center justify-center border border-slate-200 bg-slate-50 group-hover:bg-accent group-hover:border-accent rounded-full transition-all duration-300 shadow-sm">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="transition-all duration-300 stroke-slate-700 group-hover:stroke-white">
                   <path d="M7 17L17 7M17 7H7M17 7V17" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>

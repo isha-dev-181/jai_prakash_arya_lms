@@ -52,10 +52,45 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// Global Fetch Interceptor for Session Expiry across all Redux Thunks
+// Global Fetch Interceptor for Session Expiry & Seamless Token Refresh across all Redux Thunks
 const originalFetch = window.fetch;
-window.fetch = async function (...args) {
-  const response = await originalFetch.apply(this, args);
+let activeRefreshPromise = null;
+
+window.fetch = async function (input, init = {}) {
+  const token = localStorage.getItem('divyam_token');
+  const refreshToken = localStorage.getItem('divyam_refresh');
+
+  const headers = new Headers(init.headers || {});
+
+  // Attach auth headers if not already attached and token is present
+  if (token && !headers.has('Authorization') && !headers.has('authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  if (token && !headers.has('x-access-token')) {
+    headers.set('x-access-token', token);
+  }
+  if (refreshToken && !headers.has('x-refresh-token')) {
+    headers.set('x-refresh-token', refreshToken);
+  }
+
+  const updatedInit = {
+    ...init,
+    headers,
+    credentials: init.credentials || 'include',
+  };
+
+  let response;
+  try {
+    response = await originalFetch(input, updatedInit);
+  } catch (err) {
+    throw err;
+  }
+
+  // Capture rotated tokens from response headers
+  const newAccess = response.headers?.get?.('x-access-token');
+  const newRefresh = response.headers?.get?.('x-refresh-token');
+  if (newAccess) localStorage.setItem('divyam_token', newAccess);
+  if (newRefresh) localStorage.setItem('divyam_refresh', newRefresh);
 
   if (response.status === 401) {
     try {
@@ -69,9 +104,51 @@ window.fetch = async function (...args) {
             },
           })
         );
+        return response;
       }
     } catch (e) {
-      // ignore
+      // not JSON or body reading failed
+    }
+
+    // Try refreshing the token if we have a refresh token and this request wasn't already a refresh call
+    const urlStr = typeof input === 'string' ? input : input?.url || '';
+    if (refreshToken && !urlStr.includes('/refresh-token') && !urlStr.includes('/login')) {
+      if (!activeRefreshPromise) {
+        const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.divyamfin.com';
+        const BASE_URL = rawBase.replace(/\/api\/v1\/?$/, '');
+        activeRefreshPromise = originalFetch(`${BASE_URL}/refresh-token`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-refresh-token': refreshToken,
+          },
+          credentials: 'include',
+          body: JSON.stringify({ refreshToken }),
+        })
+          .then(async (r) => {
+            if (!r.ok) throw new Error('Refresh failed');
+            const resData = await r.json();
+            const freshAccess = resData.data?.accessToken || resData.accessToken || r.headers.get('x-access-token');
+            const freshRefresh = resData.data?.refreshToken || resData.refreshToken || r.headers.get('x-refresh-token');
+            if (freshAccess) localStorage.setItem('divyam_token', freshAccess);
+            if (freshRefresh) localStorage.setItem('divyam_refresh', freshRefresh);
+            return freshAccess;
+          })
+          .finally(() => {
+            activeRefreshPromise = null;
+          });
+      }
+
+      try {
+        const freshToken = await activeRefreshPromise;
+        if (freshToken) {
+          headers.set('Authorization', `Bearer ${freshToken}`);
+          headers.set('x-access-token', freshToken);
+          return await originalFetch(input, { ...updatedInit, headers });
+        }
+      } catch (refreshErr) {
+        console.warn('Session refresh failed:', refreshErr);
+      }
     }
   }
 

@@ -28,10 +28,6 @@ export const fetchMyEnrollments = createAsyncThunk(
       }
 
       if (!res.ok) {
-        if (res.status === 401) {
-          localStorage.removeItem('divyam_token');
-          localStorage.removeItem('divyam_refresh');
-        }
         return rejectWithValue(
           data?.message || data?.error || `Failed to fetch enrollments (${res.status})`
         );

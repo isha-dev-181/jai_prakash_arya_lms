@@ -89,9 +89,13 @@ const Courses = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCourses.map((course) => {
-              const priceDisplay = course.price ? `Rs. ${course.price}` : 'Rs. 2,999'
-              const salePriceDisplay = course.salePrice ? `Rs. ${course.salePrice}` : 'Rs. 99'
-              const courseIdOrSlug = course.slug || course._id
+              const numPrice = typeof course.price === 'number' ? course.price : (parseFloat(course.price) || 0);
+              const numSalePrice = typeof course.salePrice === 'number' ? course.salePrice : (course.salePrice ? parseFloat(course.salePrice) : null);
+              const hasSale = numSalePrice !== null && numSalePrice > 0 && numSalePrice < numPrice;
+
+              const activePriceDisplay = hasSale ? `₹${numSalePrice.toLocaleString('en-IN')}` : (numPrice > 0 ? `₹${numPrice.toLocaleString('en-IN')}` : 'FREE');
+              const originalPriceDisplay = hasSale ? `₹${numPrice.toLocaleString('en-IN')}` : null;
+              const courseIdOrSlug = course.slug || course._id;
 
               return (
                 <div
@@ -131,13 +135,21 @@ const Courses = () => {
                   <div className="pt-6 border-t border-slate-100 mt-6 space-y-3">
                     <div className="flex items-baseline justify-between">
                       <div>
-                        <span className="font-inter text-xl font-black text-slate-900">{priceDisplay}</span>
-                        <span className="font-inter text-[11px] text-slate-400 block">Full Programme</span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-inter text-xl font-black text-slate-900">{activePriceDisplay}</span>
+                          {originalPriceDisplay && (
+                            <span className="font-inter text-xs text-slate-400 line-through">{originalPriceDisplay}</span>
+                          )}
+                        </div>
+                        <span className="font-inter text-[11px] text-slate-400 block">Course Fee</span>
                       </div>
-                      <div className="text-right">
-                        <span className="font-inter text-sm font-bold text-emerald-600">{salePriceDisplay}</span>
-                        <span className="font-inter text-[11px] text-slate-400 block">Trial First Session</span>
-                      </div>
+                      {hasSale && (
+                        <div className="text-right">
+                          <span className="font-inter text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
+                            Save ₹{(numPrice - numSalePrice).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <Link

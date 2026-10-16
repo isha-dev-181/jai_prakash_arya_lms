@@ -33,7 +33,7 @@ const Checkout = () => {
    const [formData, setFormData] = useState(() => {
       let savedUser = null;
       try {
-         const lsUser = localStorage.getItem('user') || localStorage.getItem('userInfo');
+         const lsUser = localStorage.getItem('divyam_user') || localStorage.getItem('user') || localStorage.getItem('userInfo');
          if (lsUser) {
             savedUser = JSON.parse(lsUser);
          }

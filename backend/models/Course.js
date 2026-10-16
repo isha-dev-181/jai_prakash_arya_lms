@@ -351,9 +351,22 @@ courseSchema.virtual('enrollstudent_course_details', {
   match: { isActive: true },
 });
 
-// ➕ Enable virtuals in output
-courseSchema.set('toObject', { virtuals: true });
-courseSchema.set('toJSON', { virtuals: true });
+// ➕ Enable virtuals and normalize Decimal128 to numbers in output
+const decimalTransform = (doc, ret) => {
+  if (ret.price !== undefined && ret.price !== null) {
+    ret.price = typeof ret.price === 'object' && ret.price.$numberDecimal ? parseFloat(ret.price.$numberDecimal) : parseFloat(ret.price.toString());
+  }
+  if (ret.salePrice !== undefined && ret.salePrice !== null) {
+    ret.salePrice = typeof ret.salePrice === 'object' && ret.salePrice.$numberDecimal ? parseFloat(ret.salePrice.$numberDecimal) : parseFloat(ret.salePrice.toString());
+  }
+  if (ret.discountPrice !== undefined && ret.discountPrice !== null) {
+    ret.discountPrice = typeof ret.discountPrice === 'object' && ret.discountPrice.$numberDecimal ? parseFloat(ret.discountPrice.$numberDecimal) : parseFloat(ret.discountPrice.toString());
+  }
+  return ret;
+};
+
+courseSchema.set('toObject', { virtuals: true, transform: decimalTransform });
+courseSchema.set('toJSON', { virtuals: true, transform: decimalTransform });
 
 // Indexes
 courseSchema.index({ slug: 1 });

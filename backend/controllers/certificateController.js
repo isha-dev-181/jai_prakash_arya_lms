@@ -10,6 +10,8 @@ import fs from "fs";
 import path from "path";
 import CourseEnrollment from "../models/CourseEnrollment.js";
 import { hasAdminRole } from "../middlewares/isAdmin.js";
+import { buildDivyamCertificateHtml } from "../utils/divyamCertificateTemplate.js";
+import { renderHtmlToPdf } from "../utils/pdfRenderer.js";
 
 export const createCertificate = async (req, res) => {
   try {
@@ -389,103 +391,76 @@ export const deleteCertificate = async (req, res) => {
   }
 };
 
-// Helper to render template HTML with dynamic data - COMPLETELY BORDER-FREE
-// Updated renderTemplate function with proper spacing
-// FIXED: Helper to render template HTML with dynamic data
 // Helper to render template HTML with dynamic data
 function renderTemplate(template, elements, data) {
-  // Constants matching the frontend editor dimensions
-  const FRONTEND_WIDTH = 800;
-  const FRONTEND_HEIGHT = 600;
+  // If template has a custom uploaded background image, render the legacy draggable layer
+  if (template?.image) {
+    const FRONTEND_WIDTH = 800;
+    const FRONTEND_HEIGHT = 600;
+    const FONT_SCALE_FACTOR = 1.323;
 
-  // A4 Landscape dimensions mapping (approximate pixels for 96 DPI)
-  // Logic: We maintain the relative %. 
-  // Font scaling factor: PDF height (~794px) / Frontend Height (600px) ≈ 1.323
-  const FONT_SCALE_FACTOR = 1.323;
+    let elementsHtml = "";
+    if (elements) {
+      Object.entries(elements).forEach(([key, el]) => {
+        if (!el || !el.enable) return;
+        let value = data[key] !== undefined ? data[key] : el.content || "";
 
-  // Build HTML for each enabled element
-  let elementsHtml = "";
-  if (elements) {
-    Object.entries(elements).forEach(([key, el]) => {
-      // Logic for swapping content if it's dynamic
-      if (!el || !el.enable) return;
-      let value = data[key] !== undefined ? data[key] : el.content || "";
+        if (typeof value === 'string') {
+          value = value
+            .replace("[student_name]", data.student_name || "")
+            .replace("[instructor_name]", data.instructor_name || "")
+            .replace("[platform_name]", data.platform_name || "Divyam Fincap Services")
+            .replace("[course_name]", data.course_name || "")
+            .replace("[date]", data.date ? new Date(data.date).toLocaleDateString() : new Date().toLocaleDateString());
+        }
 
-      // Special handling for specific placeholders if they are still raw
-      if (typeof value === 'string') {
-        value = value
-          .replace("[student_name]", data.student_name || "")
-          .replace("[instructor_name]", data.instructor_name || "")
-          .replace("[platform_name]", "Anshul") // Hardcoded in old logic, keeping consistency
-          .replace("[date]", data.date ? new Date(data.date).toLocaleDateString() : new Date().toLocaleDateString());
-      }
+        const leftPct = ((el.position?.x || el.position_x || 0) / FRONTEND_WIDTH) * 100;
+        const topPct = ((el.position?.y || el.position_y || 0) / FRONTEND_HEIGHT) * 100;
+        const rawFontSize = parseInt(el.font_size) || 16;
+        const scaledFontSize = rawFontSize * FONT_SCALE_FACTOR;
 
-      // Calculate positions as percentages to be resolution independent
-      const leftPct = ((el.position?.x || el.position_x || 0) / FRONTEND_WIDTH) * 100;
-      const topPct = ((el.position?.y || el.position_y || 0) / FRONTEND_HEIGHT) * 100;
+        const style = `
+          position: absolute;
+          left: ${leftPct}%;
+          top: ${topPct}%;
+          color: ${el.font_color || "#003375"};
+          font-size: ${scaledFontSize}px;
+          font-weight: ${el.font_weight_bold ? "bold" : "normal"};
+          text-align: ${el.text_center ? "center" : "left"};
+          transform: ${el.text_center ? "translateX(-50%)" : "none"};
+          font-family: ${el.styles && el.styles.includes('font-family') ? el.styles.split('font-family:')[1].split(';')[0] : "'Playfair Display', Georgia, serif"};
+          white-space: nowrap;
+          z-index: 10;
+          ${el.styles || ""}
+        `;
 
-      // Scale font size
-      const rawFontSize = parseInt(el.font_size) || 16;
-      const scaledFontSize = rawFontSize * FONT_SCALE_FACTOR;
+        if (el.image || key === 'platform_signature' || key === 'stamp' || key === 'qr_code') {
+          let imageSrc = "";
+          let width = el.image_size || 128;
 
-      const style = `
-        position: absolute;
-        left: ${leftPct}%;
-        top: ${topPct}%;
-        color: ${el.font_color || "#000"};
-        font-size: ${scaledFontSize}px;
-        font-weight: ${el.font_weight_bold ? "bold" : "normal"};
-        text-align: ${el.text_center ? "center" : "left"};
-        transform: ${el.text_center ? "translateX(-50%)" : "none"};
-        font-family: ${el.styles && el.styles.includes('font-family') ? el.styles.split('font-family:')[1].split(';')[0] : '"Times New Roman", serif'};
-        white-space: nowrap;
-        z-index: 10;
-        ${el.styles || ""}
-      `;
-
-      // Render image elements
-      if (el.image || key === 'platform_signature' || key === 'stamp' || key === 'qr_code') {
-        // Determine source
-        let imageSrc = "";
-        let width = el.image_size || 128;
-
-        if (data[key] && (key === 'platform_signature' || key === 'stamp')) {
-          // If passed in data (like signature file path)
-          if (data[key] && typeof data[key] === 'string' && data[key].includes('/')) {
-            const imagePath = path.resolve(process.cwd(), data[key].startsWith('/') ? data[key].slice(1) : data[key]);
+          if (data[key] && (key === 'platform_signature' || key === 'stamp')) {
+            if (typeof data[key] === 'string' && data[key].includes('/')) {
+              const imagePath = path.resolve(process.cwd(), data[key].startsWith('/') ? data[key].slice(1) : data[key]);
+              imageSrc = `file://${imagePath}`;
+            }
+          } else if (el.image) {
+            const imagePath = path.resolve(process.cwd(), el.image.replace(/\\/g, "/"));
             imageSrc = `file://${imagePath}`;
           }
-        } else if (el.image) {
-          const imagePath = path.resolve(process.cwd(), el.image.replace(/\\/g, "/"));
-          imageSrc = `file://${imagePath}`;
+
+          if (imageSrc) {
+            elementsHtml += `<img src="${imageSrc}" style="${style} width:${width}px; height:auto;" onerror="this.style.display='none'" />`;
+          }
+        } else {
+          elementsHtml += `<div style="${style}">${value}</div>`;
         }
+      });
+    }
 
-        if (imageSrc) {
-          elementsHtml += `<img src="${imageSrc}" style="${style} width:${width}px; height:auto;" onerror="this.style.display='none'" />`;
-        }
-      } else {
-        elementsHtml += `<div style="${style}">${value}</div>`;
-      }
-    });
-  }
+    const bgPath = path.resolve(process.cwd(), template.image.replace(/\\/g, "/"));
+    const backgroundImgTag = `<img src="file://${bgPath}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;" alt="Certificate Background" />`;
 
-  // Background Image Handling
-  const backgroundImageUrl = template.image
-    ? template.image.replace(/\\/g, "/")
-    : null;
-
-  let backgroundImgTag = "";
-  if (backgroundImageUrl) {
-    const bgPath = path.resolve(process.cwd(), backgroundImageUrl);
-    // Use file protocol to avoid server round-trip/deadlock
-    backgroundImgTag = `<img src="file://${bgPath}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;" alt="Certificate Background" />`;
-  } else {
-    // Fallback gradient if no image
-    backgroundImgTag = `<div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); z-index: 0;"></div>`;
-  }
-
-  const html = `
-    <!DOCTYPE html>
+    return `<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -493,146 +468,150 @@ function renderTemplate(template, elements, data) {
     <title>Certificate</title>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      body {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        -webkit-print-color-adjust: exact;
-      }
-      
-      .certificate-container {
-        position: relative;
-        width: 297mm;
-        height: 210mm;
-        overflow: hidden;
-      }
-
-      /* Print styles */
+      body { width: 100%; height: 100%; margin: 0; padding: 0; -webkit-print-color-adjust: exact; }
+      .certificate-container { position: relative; width: 297mm; height: 210mm; overflow: hidden; }
       @media print {
         @page { size: A4 landscape; margin: 0; }
         body { margin: 0; }
-        .certificate-container {
-             width: 297mm;
-             height: 210mm;
-             page-break-after: always;
-             -webkit-print-color-adjust: exact;
-        }
+        .certificate-container { width: 297mm; height: 210mm; page-break-after: always; -webkit-print-color-adjust: exact; }
       }
     </style>
   </head>
   <body>
     <div class="certificate-container">
       ${backgroundImgTag}
-       ${elementsHtml}
+      ${elementsHtml}
     </div>
   </body>
-</html>
-  `;
+</html>`;
+  }
 
-  return html;
+  // Official Clean, Minimal Divyam Certificate Layout
+  const studentName = data.student_name || 'Distinguished Student';
+  const courseName = data.course_name || 'Corporate Loan Mastery & Credit Analysis';
+  const instructorName = (elements?.instructor_name?.content && elements.instructor_name.content.trim() && elements.instructor_name.content !== '[instructor_name]')
+    ? elements.instructor_name.content
+    : (data.instructor_name || 'CA Arpit Suresh Kabra');
+  const platformName = (elements?.platform_name?.content && elements.platform_name.content.trim() && elements.platform_name.content !== '[platform_name]')
+    ? elements.platform_name.content
+    : (data.platform_name || 'Divyam Fincap Services');
+  const certTitle = (elements?.title?.content && elements.title.content.trim())
+    ? elements.title.content
+    : 'Certificate of Completion';
+  const studentNameColor = elements?.student_name?.font_color || '#003375';
+  const titleColor = elements?.title?.font_color || '#003375';
+  const verificationUrl = elements?.hint?.content
+    ? elements.hint.content.replace(/^Verify at\s*/i, '').trim()
+    : 'learning.divyamfin.com';
+
+  let signatureImageSrc = '';
+  const sigRaw = elements?.platform_signature?.image || data.platform_signature;
+  if (sigRaw && typeof sigRaw === 'string') {
+    if (sigRaw.startsWith('http://') || sigRaw.startsWith('https://') || sigRaw.startsWith('data:')) {
+      signatureImageSrc = sigRaw;
+    } else {
+      const sigClean = sigRaw.replace(/\\/g, '/').replace(/^\/+/, '');
+      const absPath = path.resolve(process.cwd(), sigClean);
+      if (fs.existsSync(absPath)) {
+        const ext = path.extname(absPath).slice(1) || 'png';
+        const b64 = fs.readFileSync(absPath).toString('base64');
+        signatureImageSrc = `data:image/${ext};base64,${b64}`;
+      }
+    }
+  }
+
+  let stampImageSrc = '';
+  const stampRaw = elements?.stamp?.image || data.stamp;
+  if (stampRaw && typeof stampRaw === 'string') {
+    if (stampRaw.startsWith('http://') || stampRaw.startsWith('https://') || stampRaw.startsWith('data:')) {
+      stampImageSrc = stampRaw;
+    } else {
+      const stampClean = stampRaw.replace(/\\/g, '/').replace(/^\/+/, '');
+      const absPath = path.resolve(process.cwd(), stampClean);
+      if (fs.existsSync(absPath)) {
+        const ext = path.extname(absPath).slice(1) || 'png';
+        const b64 = fs.readFileSync(absPath).toString('base64');
+        stampImageSrc = `data:image/${ext};base64,${b64}`;
+      }
+    }
+  }
+
+  return buildDivyamCertificateHtml({
+    studentName,
+    studentNameColor,
+    courseName,
+    completionDate: data.date || new Date(),
+    serialNumber: data.serial_number || 'CERT-DIVYAM',
+    instructorName,
+    instructorTitle: 'Founder & Lead Instructor',
+    platformName,
+    verificationUrl,
+    certTitle,
+    titleColor,
+    signatureImage: signatureImageSrc,
+    stampImage: stampImageSrc,
+  });
 }
 
-// FIXED: Generate PDF buffer from HTML using puppeteer
+// Concurrency-gated HTML to PDF buffer using shared Puppeteer renderer
 async function htmlToPdfBuffer(html) {
-  let browser;
-  try {
-    browser = await puppeteer.launch({
-      headless: "new",
-      // executablePath, // Rely on bundled Chromium
-      args: [
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-accelerated-2d-canvas",
-        "--disable-gpu",
-      ],
-    });
-
-
-
-    const page = await browser.newPage();
-    await page.setViewport({ width: 1122, height: 794, deviceScaleFactor: 1 });
-
-    // Changed to domcontentloaded to avoid timeouts on network resources
-    await page.setContent(html, { waitUntil: "domcontentloaded" });
-
-    // Allow a short time for images to resolve if they are local
-    await page.evaluate(() => {
-      return new Promise((resolve) => {
-        const images = Array.from(document.images);
-        let loaded = 0;
-        if (images.length === 0) return resolve();
-
-        images.forEach((img) => {
-          if (img.complete) {
-            loaded++;
-          } else {
-            img.addEventListener("load", () => {
-              loaded++;
-              if (loaded === images.length) resolve();
-            });
-            img.addEventListener("error", () => {
-              loaded++; // Resolve even on error to prevent hanging
-              if (loaded === images.length) resolve();
-            });
-          }
-        });
-
-        // Forced timeout to ensure PDF generation doesn't hang forever on an image
-        if (loaded === images.length) resolve();
-        setTimeout(resolve, 5000);
-      });
-    });
-
-    const buffer = await page.pdf({
+  return await renderHtmlToPdf(html, {
+    waitUntil: "networkidle0",
+    waitForImages: true,
+    pdfOptions: {
       format: "A4",
       landscape: true,
       printBackground: true,
       margin: { top: 0, bottom: 0, left: 0, right: 0 },
-    });
-
-    return buffer;
-  } catch (err) {
-    console.error("Error generating PDF:", err);
-    // Explicitly include the error message
-    throw new Error(`Failed to generate PDF: ${err.message}`);
-  } finally {
-    if (browser) await browser.close();
-  }
+    },
+  });
 }
 
 // Helper to generate PDF and update certificate record
 export async function generatePdfForCertificate(certificate) {
-  if (!certificate.certification_template) return null;
+  let template = null;
+  if (certificate.certification_template) {
+    template = await CertificateTemplate.findById(certificate.certification_template);
+  }
+  if (!template) {
+    template = await CertificateTemplate.findOne({ type: 'course', status: 'publish' }).sort({ createdAt: -1 });
+  }
 
-  const template = await CertificateTemplate.findById(certificate.certification_template);
-  if (!template) throw new Error("Certificate template not found");
-
-  // Ensure we have user details
+  // Ensure student details
   let studentName = "Student";
-  const userId = certificate.user_id?._id || certificate.user_id; // Handle populated or ID
-
+  const userId = certificate.user_id?._id || certificate.user_id;
   if (userId) {
     const student = await User.findById(userId).select("fullName").lean();
     studentName = student?.fullName || "Student";
   }
 
+  // Ensure course details
+  let courseName = "Corporate Loan Mastery & Credit Analysis";
+  const courseId = certificate.course_id?._id || certificate.course_id;
+  if (courseId) {
+    const course = await courseProgressModel.findById(courseId).select("title").lean();
+    if (course?.title) courseName = course.title;
+  }
+
   // Render HTML
-  const html = renderTemplate(template, template.elements, {
+  const html = renderTemplate(template || {}, template?.elements || {}, {
     ...(typeof certificate.toObject === 'function' ? certificate.toObject() : certificate),
     student_name: studentName,
-    instructor_name: certificate.instructor_name,
-    date: certificate.completion_date,
-    platform_name: "Anshul",
+    course_name: courseName,
+    instructor_name: certificate.instructor_name || "CA Arpit Suresh Kabra",
+    date: certificate.completion_date || new Date(),
+    serial_number: certificate.serial_number || `CERT-${Date.now()}`,
+    platform_name: "Divyam Fincap Services",
     user_certificate_additional: certificate.user_certificate_additional || "",
-    platform_signature: template.elements.platform_signature?.content || "",
-    stamp: template.elements.stamp?.content || "",
+    platform_signature: template?.elements?.platform_signature?.content || "",
+    stamp: template?.elements?.stamp?.content || "",
     qr_code: certificate.qr_code || "",
   });
 
   const pdfBuffer = await htmlToPdfBuffer(html);
   const pdfFilePath = path.join('uploads', `certificate_${certificate._id}.pdf`);
+  const uploadsDir = path.join(process.cwd(), 'uploads');
+  if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
   fs.writeFileSync(pdfFilePath, pdfBuffer);
 
   // Update certificate with PDF URL
@@ -682,37 +661,41 @@ export const downloadCertificatePdf = async (req, res, next) => {
 // View certificate as PDF in browser
 export const viewCertificatePdf = async (req, res) => {
   try {
-    const certificate = await certificateService.getCertificateById(
-      req.params.id
-    );
-
+    const certificate = await certificateService.getCertificateById(req.params.id);
     if (!certificate) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Certificate not found" });
+      return res.status(404).json({ success: false, message: "Certificate not found" });
     }
-    const template = await CertificateTemplate.findById(
-      certificate.certification_template || certificate.templateId
-    );
-    if (!template) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Certificate template not found" });
-    }
-    //console.log("Rendering template with data:", certificate.user_id?.fullName);
 
-    const html = renderTemplate(template, template.elements, {
-      ...certificate,
-      student_name: certificate.user_id?.fullName || certificate.student_name,
-      instructor_name: certificate.instructor_name,
-      date: certificate.completion_date,
-      platform_name: "Your Platform Name",
-      user_certificate_additional:
-        certificate.user_certificate_additional || "",
-      platform_signature: template.elements.platform_signature?.content || "",
-      stamp: template.elements.stamp?.content || "",
+    let template = null;
+    if (certificate.certification_template || certificate.templateId) {
+      template = await CertificateTemplate.findById(certificate.certification_template || certificate.templateId);
+    }
+    if (!template) {
+      template = await CertificateTemplate.findOne({ type: 'course', status: 'publish' }).sort({ createdAt: -1 });
+    }
+
+    let studentName = certificate.user_id?.fullName || certificate.student_name || "Student";
+    let courseName = "Corporate Loan Mastery & Credit Analysis";
+    const courseId = certificate.course_id?._id || certificate.course_id;
+    if (courseId) {
+      const course = await courseProgressModel.findById(courseId).select("title").lean();
+      if (course?.title) courseName = course.title;
+    }
+
+    const html = renderTemplate(template || {}, template?.elements || {}, {
+      ...(typeof certificate.toObject === 'function' ? certificate.toObject() : certificate),
+      student_name: studentName,
+      course_name: courseName,
+      instructor_name: certificate.instructor_name || "CA Arpit Suresh Kabra",
+      date: certificate.completion_date || new Date(),
+      serial_number: certificate.serial_number || `CERT-${Date.now()}`,
+      platform_name: "Divyam Fincap Services",
+      user_certificate_additional: certificate.user_certificate_additional || "",
+      platform_signature: template?.elements?.platform_signature?.content || "",
+      stamp: template?.elements?.stamp?.content || "",
       qr_code: certificate.qr_code || "",
     });
+
     const pdfBuffer = await htmlToPdfBuffer(html);
     res.set({
       "Content-Type": "application/pdf",

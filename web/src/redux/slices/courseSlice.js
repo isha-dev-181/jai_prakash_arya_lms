@@ -52,6 +52,43 @@ export const fetchCourseDetail = createAsyncThunk(
   }
 );
 
+const parsePrice = (val) => {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'object' && val.$numberDecimal !== undefined) {
+    const num = parseFloat(val.$numberDecimal);
+    return isNaN(num) ? null : num;
+  }
+  const num = parseFloat(val);
+  return isNaN(num) ? null : num;
+};
+
+const normalizeCoursePrices = (course) => {
+  let price = parsePrice(course.price);
+  let salePrice = parsePrice(course.salePrice);
+  let discountPrice = parsePrice(course.discountPrice);
+
+  // Fallback to plans if price is missing or <= 0
+  if ((!price || price <= 0) && Array.isArray(course.plans) && course.plans.length > 0) {
+    const validPlanPrices = course.plans
+      .map(p => parsePrice(p.price))
+      .filter(p => p !== null && p > 0);
+    if (validPlanPrices.length > 0) {
+      price = Math.min(...validPlanPrices);
+    }
+  }
+
+  // If salePrice <= 0 or >= price, treat as null (no active discount)
+  if (salePrice !== null && (salePrice <= 0 || (price && salePrice >= price))) {
+    salePrice = null;
+  }
+
+  if (discountPrice !== null && (discountPrice <= 0 || (price && discountPrice >= price))) {
+    discountPrice = null;
+  }
+
+  return { price: price || 0, salePrice, discountPrice };
+};
+
 const courseSlice = createSlice({
   name: 'courses',
   initialState: {
@@ -73,15 +110,7 @@ const courseSlice = createSlice({
         // The API returns { data: { data: [courses], total: ... } }
         const rawCourses = action.payload?.data?.data || action.payload?.data || action.payload?.results || action.payload || [];
         state.courses = rawCourses.map(course => {
-          let salePrice = course.salePrice;
-          let price = course.price;
-          
-          if (salePrice && typeof salePrice === 'object' && salePrice.$numberDecimal) {
-            salePrice = salePrice.$numberDecimal;
-          }
-          if (price && typeof price === 'object' && price.$numberDecimal) {
-            price = price.$numberDecimal;
-          }
+          const { price, salePrice, discountPrice } = normalizeCoursePrices(course);
           
           let description = course.description || '';
           if (typeof description === 'string') {
@@ -96,6 +125,7 @@ const courseSlice = createSlice({
             ...course,
             salePrice,
             price,
+            discountPrice,
             description,
             shortDescription
           };
@@ -116,16 +146,7 @@ const courseSlice = createSlice({
         const course = action.payload?.data?.course || action.payload?.data || action.payload;
         
         if (course) {
-          // Normalize prices
-          let salePrice = course.salePrice;
-          let price = course.price;
-          
-          if (salePrice && typeof salePrice === 'object' && salePrice.$numberDecimal) {
-            salePrice = salePrice.$numberDecimal;
-          }
-          if (price && typeof price === 'object' && price.$numberDecimal) {
-            price = price.$numberDecimal;
-          }
+          const { price, salePrice, discountPrice } = normalizeCoursePrices(course);
           
           // Strip HTML from descriptions if they are strings
           let description = course.description;
@@ -152,6 +173,7 @@ const courseSlice = createSlice({
             ...course,
             salePrice,
             price,
+            discountPrice,
             description,
             shortDescription,
             comparisonText: processEditorJS(course.comparisonSection?.content),

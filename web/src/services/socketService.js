@@ -88,6 +88,9 @@ class SocketService {
         this.socket.on('newMessage', (msg) => this._emitLocal('newMessage', msg));
         this.socket.on('newCourseChatMessage', (msg) => this._emitLocal('newCourseChatMessage', msg));
         this.socket.on('messageSent', (msg) => this._emitLocal('messageSent', msg));
+        this.socket.on('courseChatMessageSent', (msg) => this._emitLocal('courseChatMessageSent', msg));
+        this.socket.on('messageRead', (data) => this._emitLocal('messageRead', data));
+        this.socket.on('courseChatMessagesRead', (data) => this._emitLocal('courseChatMessagesRead', data));
         this.socket.on('user_typing', (data) => this._emitLocal('user_typing', data));
         this.socket.on('user_stopped_typing', (data) => this._emitLocal('user_stopped_typing', data));
         this.socket.on('user_online', (data) => this._emitLocal('user_online', data));

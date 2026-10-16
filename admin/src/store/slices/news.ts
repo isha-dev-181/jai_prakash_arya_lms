@@ -91,7 +91,7 @@ export const createNews = createAsyncThunk(
       return response.data;
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.message || err.message || "Failed to create news"
+        err.response?.data?.message || err.message || "Failed to create blog"
       );
     }
   }
@@ -121,7 +121,7 @@ export const fetchNews = createAsyncThunk(
       return response.data;
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.message || err.message || "Failed to fetch news"
+        err.response?.data?.message || err.message || "Failed to fetch blog"
       );
     }
   }
@@ -136,7 +136,7 @@ export const fetchNewsById = createAsyncThunk(
       return response.data;
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.message || err.message || "Failed to fetch news"
+        err.response?.data?.message || err.message || "Failed to fetch blog"
       );
     }
   }
@@ -158,7 +158,7 @@ export const updateNews = createAsyncThunk(
       return response.data;
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.message || err.message || "Failed to update news"
+        err.response?.data?.message || err.message || "Failed to update blog"
       );
     }
   }
@@ -173,7 +173,7 @@ export const deleteNews = createAsyncThunk(
       return { id, ...response.data };
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.message || err.message || "Failed to delete news"
+        err.response?.data?.message || err.message || "Failed to delete blog"
       );
     }
   }
@@ -222,7 +222,7 @@ export const shareNews = createAsyncThunk(
       return rejectWithValue(
         err.response?.data?.message ||
           err.message ||
-          "Failed to share news"
+          "Failed to share blog"
       );
     }
   }
@@ -239,7 +239,7 @@ export const likeNews = createAsyncThunk(
       return rejectWithValue(
         err.response?.data?.message ||
           err.message ||
-          "Failed to like news"
+          "Failed to like blog"
       );
     }
   }

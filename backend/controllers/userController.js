@@ -2888,6 +2888,53 @@ export const deleteUserByAdmin = async (req, res) => {
   }
 };
 
+// Explicit Refresh Token endpoint for client-initiated refresh / 401 retry
+export const refreshUserToken = async (req, res) => {
+  try {
+    const tokenData = await Token.refreshAccessToken(req, res);
+    if (!tokenData) {
+      return res.status(401).json({
+        success: false,
+        message: 'Failed to refresh token',
+      });
+    }
+
+    const {
+      newAccessToken,
+      newRefreshToken,
+      newAccessTokenExp,
+      newRefreshTokenExp,
+    } = tokenData;
+
+    Token.setTokensCookies(
+      res,
+      newAccessToken,
+      newRefreshToken,
+      newAccessTokenExp,
+      newRefreshTokenExp
+    );
+
+    res.setHeader('x-access-token', newAccessToken);
+    res.setHeader('x-refresh-token', newRefreshToken);
+    res.setHeader('Access-Control-Expose-Headers', 'x-access-token, x-refresh-token');
+
+    return res.status(200).json({
+      success: true,
+      message: 'Token refreshed successfully',
+      data: {
+        accessToken: newAccessToken,
+        refreshToken: newRefreshToken,
+      },
+    });
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: error.message || 'Failed to refresh token',
+    });
+  }
+};
+
+
 
 
 

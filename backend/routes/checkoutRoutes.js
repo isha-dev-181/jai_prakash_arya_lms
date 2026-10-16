@@ -1,5 +1,5 @@
 import express from 'express';
-import { checkout, getMyEnrollments, buyNow, getMyPurchases, checkOrder, importStudents, checkCoupon } from '../controllers/checkoutController.js';
+import { checkout, getMyEnrollments, buyNow, getMyPurchases, checkOrder, importStudents, checkCoupon, requestRefund, getReceiptData, getRefundStatus } from '../controllers/checkoutController.js';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
 import passport from 'passport';
 import isUserBanned from '../middlewares/isUserBanned.js';
@@ -21,6 +21,11 @@ router.post('/buy-now', buyNow);
 router.post('/check-order', checkOrder);
 router.post('/validate-coupon', checkCoupon);
 router.post('/import-students', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isAdmin, upload.single('file'), importStudents);
+
+// Refund & Receipt Routes
+router.post('/refund-request', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isUserBanned, requestRefund);
+router.get('/receipt-data/:enrollmentId', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isUserBanned, getReceiptData);
+router.get('/refund-status/:enrollmentId', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isUserBanned, getRefundStatus);
 
 
 

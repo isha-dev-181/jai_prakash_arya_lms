@@ -26,7 +26,11 @@ const courseEnrollmentSchema = new Schema({
   iscompleted: { type: Boolean, default: false },
   orderId: { type: Schema.Types.ObjectId, ref: 'Order', default: null },
   addToRevenue: { type: Boolean, default: false }, // <-- add this
-  pricePaid: { type: Number, default: 0 } // <-- add this
+  pricePaid: { type: Number, default: 0 }, // <-- add this
+  refundStatus: { type: String, enum: ['none', 'requested', 'approved', 'rejected', 'refunded'], default: 'none' },
+  refundReason: { type: String, default: null },
+  refundRequestedAt: { type: Date, default: null },
+  refundProcessedAt: { type: Date, default: null }
 }, { timestamps: true });
 
 // Validation Logic

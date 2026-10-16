@@ -271,7 +271,7 @@ export const sendMessage = async (req, res) => {
         .json({ message: "Authentication failed: User not authenticated" });
     }
 
-    const { roomId, receiverId, replyTo, mentions } = req.body;
+    const { roomId, receiverId, replyTo, mentions, tempId } = req.body;
     let { message, fileUrl, fileName, fileType, fileSize, emoji } = req.body;
     const senderId = req.user._id;
 
@@ -438,8 +438,18 @@ export const sendMessage = async (req, res) => {
     try {
       const io = req?.app?.locals?.io;
       if (io) {
-        io.to(receiverId.toString()).emit("newMessage", populatedMessage);
-        io.to(senderId.toString()).emit("messageSent", populatedMessage);
+        const fullMsgForClient = {
+          ...populatedMessage,
+          roomId: populatedMessage.chatRoomId || roomId,
+          tempId: tempId || null,
+          isSent: true,
+          status: 'sent'
+        };
+        io.to(receiverId.toString()).emit("newMessage", {
+          ...populatedMessage,
+          roomId: populatedMessage.chatRoomId || roomId
+        });
+        io.to(senderId.toString()).emit("messageSent", fullMsgForClient);
       }
     } catch (emitErr) {
       console.error("Failed to emit newMessage from API:", emitErr);
@@ -578,9 +588,18 @@ export const sendMessage = async (req, res) => {
     }
 
     console.log("✅ Sending success response");
+    const fullMsgForClient = {
+      ...populatedMessage,
+      roomId: populatedMessage.chatRoomId || roomId,
+      tempId: tempId || null,
+      isSent: true,
+      status: 'sent'
+    };
     return res.status(201).json({
       message: "Message sent successfully",
-      newMessage: populatedMessage,
+      newMessage: fullMsgForClient,
+      data: fullMsgForClient,
+      tempId: tempId || null
     });
   } catch (err) {
     console.error("❌ Send Message Error:", err);
@@ -1581,7 +1600,7 @@ export const sendCourseChatMessage = async (req, res) => {
         .json({ message: "Authentication failed: User not authenticated" });
     }
 
-    const { courseChatRoomId, replyTo, mentions } = req.body;
+    const { courseChatRoomId, replyTo, mentions, tempId } = req.body;
     let { message, fileUrl, fileName, fileType, fileSize, emoji } = req.body;
     const senderId = req.user._id;
 
@@ -1710,9 +1729,20 @@ export const sendCourseChatMessage = async (req, res) => {
     try {
       const io = req?.app?.locals?.io;
       if (io && courseChatRoomId) {
+        const fullCourseMsg = {
+          ...populatedMessage,
+          roomId: courseChatRoomId,
+          courseChatRoomId,
+          tempId: tempId || null,
+          status: 'sent'
+        };
         io.to(`course_${courseChatRoomId.toString()}`).emit(
           "newCourseChatMessage",
-          populatedMessage
+          fullCourseMsg
+        );
+        io.to(senderId.toString()).emit(
+          "courseChatMessageSent",
+          { ...fullCourseMsg, isSent: true }
         );
       }
     } catch (emitErr) {
@@ -1847,9 +1877,19 @@ export const sendCourseChatMessage = async (req, res) => {
       // Don't fail the request if notification fails
     }
 
+    const fullCourseMsg = {
+      ...populatedMessage,
+      roomId: courseChatRoomId,
+      courseChatRoomId,
+      tempId: tempId || null,
+      isSent: true,
+      status: 'sent'
+    };
     return res.status(201).json({
       message: "Course chat message sent successfully",
-      newMessage: populatedMessage,
+      newMessage: fullCourseMsg,
+      data: fullCourseMsg,
+      tempId: tempId || null
     });
   } catch (err) {
     console.error("Send Course Chat Message Error:", err);

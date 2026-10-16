@@ -26,7 +26,7 @@ const RecentActivity = () => {
   const news = (dashData?.recentNews || []).map(n => ({
     id: `news-${n._id}`,
     type: 'resource',
-    title: `News: ${n.title}`,
+    title: `Blog: ${n.title}`,
     meta: 'READ UPDATES',
     displayTime: new Date(n.publishedAt).toLocaleDateString(),
     rawTime: new Date(n.publishedAt).getTime()

@@ -3,6 +3,7 @@ import Hero from '../components/Hero'
 import ProfessionalCredentials from '../components/ProfessionalCredentials'
 import WhyUsSection from '../components/WhyUsSection'
 import AboutTrainerSection from '../components/AboutTrainerSection'
+import VideoTestimonialSection from '../components/VideoTestimonialSection'
 import ProgrammeSection from '../components/ProgrammeSection'
 import IntendedParticipantsSection from '../components/IntendedParticipantsSection'
 import IndustryChallengeSection from '../components/IndustryChallengeSection'
@@ -17,6 +18,7 @@ const Home = ({ isLoaded }) => {
       <ProfessionalCredentials />
       <WhyUsSection />
       <AboutTrainerSection />
+      <VideoTestimonialSection />
       <ProgrammeSection />
       <IntendedParticipantsSection />
       <IndustryChallengeSection />

@@ -210,27 +210,37 @@ const DashboardCourses = () => {
           ) : error ? (
             <div className="col-span-full text-center py-20 text-red-600 text-xs font-bold uppercase tracking-wider">{t('failedToLoad') || 'Failed to load courses'}</div>
           ) : filteredCourses && filteredCourses.length > 0 ? (
-            filteredCourses.map((item) => (
-              <CourseCard 
-                key={item._id || item.id} 
-                item={{
-                  id: item._id || item.id,
-                  title: item.title,
-                  category: item.category?.name || item.category || 'COURSE',
-                  description: item.shortDescription || item.description,
-                  price: item.salePrice ? `₹${item.salePrice}` : item.price ? `₹${item.price}` : 'FREE',
-                  image: (() => {
-                      const thumb = item.thumbnail;
-                      if (!thumb) return '/herocard.png';
-                      if (thumb.startsWith('http')) return thumb;
-                      const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.divyamfin.com';
-                      const baseUrl = rawBase.replace(/\/api\/v1\/?$/, '');
-                      return `${baseUrl}${thumb.startsWith('/') ? '' : '/'}${thumb}`;
-                  })(),
-                  isNew: Boolean(item.isNew),
-                }} 
-              />
-            ))
+            filteredCourses.map((item) => {
+              const numPrice = typeof item.price === 'number' ? item.price : (parseFloat(item.price) || 0);
+              const numSalePrice = typeof item.salePrice === 'number' ? item.salePrice : (item.salePrice ? parseFloat(item.salePrice) : null);
+              const hasSale = numSalePrice !== null && numSalePrice > 0 && numSalePrice < numPrice;
+
+              const displayPrice = hasSale ? `₹${numSalePrice.toLocaleString('en-IN')}` : (numPrice > 0 ? `₹${numPrice.toLocaleString('en-IN')}` : 'FREE');
+              const originalPrice = hasSale ? `₹${numPrice.toLocaleString('en-IN')}` : null;
+
+              return (
+                <CourseCard 
+                  key={item._id || item.id} 
+                  item={{
+                    id: item._id || item.id,
+                    title: item.title,
+                    category: item.category?.name || item.category || 'COURSE',
+                    description: item.shortDescription || item.description,
+                    price: displayPrice,
+                    originalPrice: originalPrice,
+                    image: (() => {
+                        const thumb = item.thumbnail;
+                        if (!thumb) return '/herocard.png';
+                        if (thumb.startsWith('http')) return thumb;
+                        const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.divyamfin.com';
+                        const baseUrl = rawBase.replace(/\/api\/v1\/?$/, '');
+                        return `${baseUrl}${thumb.startsWith('/') ? '' : '/'}${thumb}`;
+                    })(),
+                    isNew: Boolean(item.isNew),
+                  }} 
+                />
+              );
+            })
           ) : (
             <div className="col-span-full bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-slate-500 text-xs font-semibold">
               {t('noCoursesAvailable') || 'No courses found matching your criteria.'}

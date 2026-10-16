@@ -195,7 +195,6 @@ export const createThread = createAsyncThunk(
       const formData = new FormData();
       formData.append('title', title);
       formData.append('content', content);
-      formData.append('isApproved', 'true');
       formData.append('Is_openSource', 'true');
       
       if (tags && tags.length > 0) {

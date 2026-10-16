@@ -1,6 +1,7 @@
 import Lead from '../models/Lead.js';
 import LeadForm from '../models/LeadForm.js';
 import LeadStage from '../models/LeadStage.js';
+import { sendAdminWhatsAppNotification } from '../utils/whatsappService.js';
 
 /**
  * Get leads with summary stats and stage filtering
@@ -183,7 +184,7 @@ export const getLeadFormById = async (req, res) => {
  */
 export const createLeadForm = async (req, res) => {
   try {
-    const { title, description, fields, submitButtonText, themeColor, position, badgeText, successMessage, redirectUrl } = req.body;
+    const { title, description, fields, submitButtonText, themeColor, position, badgeText, successMessage, redirectUrl, whatsappNotificationNumber, sendWhatsAppAlert } = req.body;
 
     if (!title) {
       return res.status(400).json({ success: false, message: 'Form title is required.' });
@@ -204,6 +205,8 @@ export const createLeadForm = async (req, res) => {
       badgeText: badgeText || '',
       successMessage: successMessage || 'Form submitted successfully! Thank you for reaching out.',
       redirectUrl: redirectUrl || '',
+      whatsappNotificationNumber: whatsappNotificationNumber || '9173340535',
+      sendWhatsAppAlert: sendWhatsAppAlert !== undefined ? sendWhatsAppAlert : true,
     });
 
     await newForm.save();
@@ -321,10 +324,36 @@ export const submitPublicLeadForm = async (req, res) => {
     form.submissionsCount = (form.submissionsCount || 0) + 1;
     await form.save();
 
+    // Trigger automated WhatsApp notification to Admin (Default: 9173340535)
+    let whatsappResult = null;
+    try {
+      if (form.sendWhatsAppAlert !== false) {
+        whatsappResult = await sendAdminWhatsAppNotification({
+          lead: newLead,
+          form,
+        });
+
+        if (whatsappResult?.whatsappUrl) {
+          newLead.activityLogs.push({
+            action: 'WhatsApp Notification Triggered',
+            details: `Automated WhatsApp alert generated for Admin (${whatsappResult.targetPhone})`,
+            performedBy: 'System',
+            createdAt: new Date(),
+          });
+          await newLead.save();
+        }
+      }
+    } catch (waErr) {
+      console.error('WhatsApp notification dispatch error:', waErr);
+    }
+
     return res.status(200).json({
       success: true,
       message: form.successMessage || 'Form submitted successfully! Thank you for reaching out.',
       redirectUrl: form.redirectUrl || null,
+      whatsappUrl: whatsappResult?.whatsappUrl || null,
+      adminPhone: whatsappResult?.targetPhone || '91373 91288',
+      leadId: newLead._id,
     });
   } catch (error) {
     console.error('Error in submitPublicLeadForm:', error);

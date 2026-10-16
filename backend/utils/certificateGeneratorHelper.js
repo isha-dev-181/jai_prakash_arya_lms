@@ -48,13 +48,37 @@ export const autoGenerateCertificate = async (userId, courseId, customTemplateId
       }
 
       // Fallback to the latest published course template
-      const defaultTemplate = await CertificateTemplate.findOne({
+      let defaultTemplate = await CertificateTemplate.findOne({
         type: 'course',
         status: 'publish'
-      }).sort({ createdAt: -1 }).lean();
+      }).sort({ createdAt: -1 });
+
+      if (!defaultTemplate) {
+        // Auto-seed or create the official Divyam template so certificates are NEVER skipped
+        const adminUser = await User.findOne({ role: 'admin' });
+        defaultTemplate = await CertificateTemplate.create({
+          locale: 'EN',
+          title: 'Divyam Minimalist Executive Certificate',
+          type: 'course',
+          status: 'publish',
+          created_by: adminUser?._id || userId,
+          image: '',
+          elements: {
+            title: { content: 'Certificate of Completion', font_size: 32, font_color: '#003375', font_weight_bold: true, text_center: true, enable: true },
+            subtitle: { content: 'Awarded for Excellence', font_size: 18, font_color: '#C59B27', text_center: true, enable: true },
+            body: { content: 'This is proudly presented to', font_size: 14, font_color: '#64748B', text_center: true, enable: true },
+            student_name: { content: '[student_name]', font_size: 26, font_color: '#003375', font_weight_bold: true, text_center: true, enable: true },
+            instructor_name: { content: 'CA Arpit Suresh Kabra', font_size: 14, font_color: '#003375', enable: true },
+            platform_name: { content: 'Divyam Fincap Services', font_size: 14, font_color: '#003375', enable: true },
+            date: { content: '[date]', display_date: 'textual', font_size: 12, font_color: '#64748B', enable: true },
+            hint: { content: 'Verify at learning.divyamfin.com', font_size: 11, font_color: '#64748B', enable: true },
+          }
+        });
+        console.log(`[autoGenerateCertificate] Auto-created default Divyam template: ${defaultTemplate._id}`);
+      }
       
       templateId = defaultTemplate?._id || null;
-      console.log(`[autoGenerateCertificate] Fallback to latest published course template: ${templateId} (${defaultTemplate?.title || 'None'})`);
+      console.log(`[autoGenerateCertificate] Resolved template: ${templateId} (${defaultTemplate?.title || 'None'})`);
     }
 
     if (!templateId) {
@@ -69,7 +93,7 @@ export const autoGenerateCertificate = async (userId, courseId, customTemplateId
     }
 
     const instructor = await User.findById(course.instructorId).select('fullName').lean();
-    const instructorName = instructor?.fullName || "Instructor";
+    const instructorName = instructor?.fullName || "CA Arpit Suresh Kabra";
 
     // 5. Generate a unique serial number
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');

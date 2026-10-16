@@ -151,10 +151,10 @@ const DashboardNews = () => {
              <span>Market & Financial Updates</span>
            </div>
            <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
-              {t('news') || 'News & Insights'}
+              {t('news') || 'Blogs & Insights'}
            </h1>
            <p className="text-sm md:text-base text-slate-600 max-w-2xl">
-              Stay ahead with curated industry news, financial trends, and educational reports.
+              Stay ahead with curated industry blogs, financial trends, and educational reports.
            </p>
         </div>
 
@@ -188,7 +188,7 @@ const DashboardNews = () => {
             {loading ? (
                 <DashboardLoading />
             ) : currentPage < totalPages ? (
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider animate-pulse">Loading more news...</span>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider animate-pulse">Loading more blogs...</span>
             ) : (
                 <div className="flex items-center gap-4 text-xs font-semibold text-slate-400">
                     <div className="h-[1px] w-12 bg-slate-200" />

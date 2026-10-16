@@ -370,7 +370,7 @@ export default function EditNews() {
     if (!id) {
       setPopup({
         isVisible: true,
-        message: "News ID is missing",
+        message: "Blog ID is missing",
         type: "error",
       });
       return;
@@ -398,7 +398,7 @@ export default function EditNews() {
       
       setPopup({
         isVisible: true,
-        message: result?.message || "News updated successfully!",
+        message: result?.message || "Blog updated successfully!",
         type: "success",
       });
       
@@ -408,7 +408,7 @@ export default function EditNews() {
       }, 1500);
     } catch (err: any) {
       console.error("Update news failed", err);
-      const errorMessage = err?.response?.data?.message || err?.message || err || "Failed to update news";
+      const errorMessage = err?.response?.data?.message || err?.message || err || "Failed to update blog";
       setPopup({
         isVisible: true,
         message: errorMessage,
@@ -426,7 +426,7 @@ export default function EditNews() {
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400 text-lg">Loading news data...</p>
+          <p className="text-gray-600 dark:text-gray-400 text-lg">Loading blog data...</p>
         </div>
       </div>
     );
@@ -444,11 +444,11 @@ export default function EditNews() {
 
   return (
     <>
-      <PageMeta title="Edit News | LMS Admin" description="Edit news article" />
-      <PageBreadcrumb pageTitle="Edit News" />
+      <PageMeta title="Edit Blog | LMS Admin" description="Edit blog article" />
+      <PageBreadcrumb pageTitle="Edit Blog" />
       <div className="p-6 max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Edit News Article</h2>
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Edit Blog Article</h2>
           <button onClick={cancel} className="text-gray-500 hover:text-gray-700 dark:text-gray-400">
             <X className="w-6 h-6" />
           </button>
@@ -497,7 +497,7 @@ export default function EditNews() {
               name="title"
               value={formData.title || (headingColor.trim() + " " + headingRest.trim()).trim()}
               onChange={handleInputChange}
-              placeholder="News title..."
+              placeholder="Blog title..."
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               required
             />
@@ -664,7 +664,7 @@ export default function EditNews() {
 
             <div>
               <label className="flex items-center text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                <Zap className="w-4 h-4 mr-2 text-red-500" /> Breaking News
+                <Zap className="w-4 h-4 mr-2 text-red-500" /> Breaking Blog
               </label>
               <div className="flex items-center h-12">
                 <input
@@ -848,12 +848,12 @@ export default function EditNews() {
               name="summary"
               value={formData.summary}
               onChange={handleInputChange}
-              placeholder="Brief description of the news..."
+              placeholder="Brief description of the blog..."
               rows={3}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors resize-none dark:bg-gray-700 dark:border-gray-600 dark:text-white"
             />
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              A brief summary that will appear in news previews
+              A brief summary that will appear in blog previews
             </p>
           </div>
 
@@ -866,7 +866,7 @@ export default function EditNews() {
                 name="source.name"
                 value={formData.source.name}
                 onChange={handleInputChange}
-                placeholder="News source..."
+                placeholder="Blog source..."
                 className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               />
             </div>
@@ -947,7 +947,7 @@ export default function EditNews() {
                   <Save className="w-5 h-5 mr-2" />
                   {formData.isScheduled
                     ? "📅 Update & Schedule"
-                    : "✅ Update News"}
+                    : "✅ Update Blog"}
                 </>
               )}
             </button>

@@ -112,7 +112,7 @@ export default function NewsList() {
       setNewsToDelete(null);
       setPopup({
         isVisible: true,
-        message: "News deleted successfully",
+        message: "Blog deleted successfully",
         type: "success",
       });
       // Re-fetch news
@@ -127,7 +127,7 @@ export default function NewsList() {
     } catch (err: any) {
       setPopup({
         isVisible: true,
-        message: err || "Failed to delete news",
+        message: err || "Failed to delete blog",
         type: "error",
       });
     }
@@ -153,25 +153,25 @@ export default function NewsList() {
 
   return (
     <>
-      <PageMeta title="All News | LMS Admin" description="Browse and manage all news" />
-      <PageBreadcrumb pageTitle="All News" />
+      <PageMeta title="All Blogs | LMS Admin" description="Browse and manage all blogs" />
+      <PageBreadcrumb pageTitle="All Blogs" />
       <div className="bg-gray-50 min-h-screen dark:bg-gray-900">
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">All News</h1>
-              <p className="text-gray-600 dark:text-gray-400">Browse and manage all news articles</p>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">All Blogs</h1>
+              <p className="text-gray-600 dark:text-gray-400">Browse and manage all blog articles</p>
             </div>
 
-            {/* Add News button */}
+            {/* Add Blog button */}
             <div className="mt-4 sm:mt-0 flex gap-2">
               <button
                 onClick={() => navigate("/news/add")}
                 className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-sm hover:shadow-md transition-all"
-                title="Add News"
+                title="Add Blog"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Add News
+                Add Blog
               </button>
             </div>
           </div>
@@ -181,7 +181,7 @@ export default function NewsList() {
             <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg">
               <div className="flex items-center gap-3">
                 <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Loading news...</span>
+                <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">Loading blogs...</span>
               </div>
             </div>
           )}
@@ -204,7 +204,7 @@ export default function NewsList() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
-                  placeholder="Search news..."
+                  placeholder="Search blogs..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white transition-all"
@@ -262,14 +262,14 @@ export default function NewsList() {
                             <Search className="w-8 h-8 text-gray-400" />
                           </div>
                           <p className="text-gray-500 dark:text-gray-400 text-lg font-medium">
-                            {searchTerm ? "No news found matching your search." : "No news yet."}
+                            {searchTerm ? "No blogs found matching your search." : "No blogs yet."}
                           </p>
                           {!searchTerm && (
                             <button
                               onClick={() => navigate("/news/add")}
                               className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                             >
-                              Create Your First News
+                              Create Your First Blog
                             </button>
                           )}
                         </div>
@@ -476,7 +476,7 @@ export default function NewsList() {
                   <Trash2 className="w-6 h-6 text-red-600" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">Delete News</h2>
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">Delete Blog</h2>
                   <p className="text-sm text-gray-500 dark:text-gray-400">This action cannot be undone</p>
                 </div>
               </div>
@@ -502,7 +502,7 @@ export default function NewsList() {
                   onClick={confirmDelete}
                   className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow-md"
                 >
-                  Delete News
+                  Delete Blog
                 </button>
               </div>
             </div>

@@ -264,6 +264,14 @@ const authSlice = createSlice({
           const newToken = data?.accessToken || data?.token;
 
           if (newUser && typeof newUser === 'object') {
+            // Guard: Never allow an admin role profile to overwrite an existing student session
+            const isAdminUser = newUser.role === 'admin' || (Array.isArray(newUser.roles) && newUser.roles.includes('admin'));
+            const isCurrentStudent = state.user && state.user.role !== 'admin' && !state.user.roles?.includes('admin');
+            if (isAdminUser && isCurrentStudent) {
+              console.warn('Prevented admin profile from overwriting active student user profile');
+              return;
+            }
+
             state.user = newUser;
             localStorage.setItem('divyam_user', JSON.stringify(newUser));
           }

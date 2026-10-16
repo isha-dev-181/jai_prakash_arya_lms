@@ -23,20 +23,23 @@ const accessTokenAutoRefresh = async (req, res, next) => {
       }
     }
 
-    // Verify token signature to get user info (needed for admin bypass in blacklist check)
-    // Use jwt.verify() — NOT jwt.decode() — so forged tokens cannot claim admin role
+    // Verify token signature to get user info
+    // Use jwt.verify() — NOT jwt.decode() — so forged or expired tokens cannot bypass verification
     let decodedUser = null;
+    let isTokenValid = false;
     if (accessToken) {
       try {
         decodedUser = jwt.verify(accessToken, process.env.JWT_ACCESS_TOKEN_SECRET_KEY || process.env.JWT_ACCESS_SECRET);
+        isTokenValid = true;
       } catch (e) {
         // Token is invalid/expired — decodedUser stays null; refresh flow handles it below
+        isTokenValid = false;
       }
     }
 
     // Check if access token is blacklisted before proceeding
     // Pass decoded user so admins can bypass the blacklist check
-    if (accessToken) {
+    if (accessToken && isTokenValid) {
       const isBlacklisted = await Token.isAccessTokenBlacklisted(accessToken, decodedUser);
       if (isBlacklisted) {
         return res.status(401).json({
@@ -47,13 +50,16 @@ const accessTokenAutoRefresh = async (req, res, next) => {
       }
     }
 
-    // If access token exists and is not blacklisted, check device approval and proceed
-    if (accessToken) {
+    // If access token exists, IS VALID, and is not blacklisted, check device approval and proceed
+    if (accessToken && isTokenValid) {
       req.headers["authorization"] = `Bearer ${accessToken}`;
+      if (req.cookies) {
+        req.cookies.accessToken = accessToken;
+      }
 
       // Device approval guard for existing access tokens
       try {
-        const decoded = jwt.decode(accessToken);
+        const decoded = decodedUser || jwt.decode(accessToken);
         const platform = decoded?.platform;
 
         const bypassPaths = [
@@ -118,9 +124,9 @@ const accessTokenAutoRefresh = async (req, res, next) => {
       return next();
     }
 
-    // If access token is missing or blacklisted, try to refresh it
-    // Read refresh token from cookies or custom header `X-Refresh-Token`
-    let refreshToken = req.cookies.refreshToken || req.headers["x-refresh-token"];
+    // If access token is missing, expired, or invalid, try to refresh it
+    // Read refresh token — prioritize headers over cookies
+    let refreshToken = req.headers["x-refresh-token"] || req.cookies?.refreshToken;
 
     // Handle JSON parsing for headers if needed
     if (typeof refreshToken === "string" && refreshToken.startsWith("{")) {
@@ -135,7 +141,7 @@ const accessTokenAutoRefresh = async (req, res, next) => {
       // If refresh token is also missing, return an unauthorized response
       return res.status(401).json({
         error: "Unauthorized",
-        message: "Access and refresh tokens are missing or invalid",
+        message: "Access token is missing or expired, and refresh token was not provided",
       });
     }
 
@@ -177,9 +183,14 @@ const accessTokenAutoRefresh = async (req, res, next) => {
       // Set response headers so the frontend can capture and persist new tokens
       res.setHeader("x-access-token", newAccessToken);
       res.setHeader("x-refresh-token", newRefreshToken);
+      res.setHeader("Access-Control-Expose-Headers", "x-access-token, x-refresh-token");
 
-      // Set the new access token in the Authorization header
+      // Set the new access token in the Authorization header & sync cookies
       req.headers["authorization"] = `Bearer ${newAccessToken}`;
+      if (req.cookies) {
+        req.cookies.accessToken = newAccessToken;
+        req.cookies.refreshToken = newRefreshToken;
+      }
 
       // Device approval guard: prevent token refresh for unapproved devices
       try {

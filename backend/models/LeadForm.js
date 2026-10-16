@@ -62,6 +62,15 @@ const leadFormSchema = new mongoose.Schema({
   isDeleted: {
     type: Boolean,
     default: false,
+  },
+  whatsappNotificationNumber: {
+    type: String,
+    default: '9173340535',
+    trim: true,
+  },
+  sendWhatsAppAlert: {
+    type: Boolean,
+    default: true,
   }
 }, { timestamps: true });
 

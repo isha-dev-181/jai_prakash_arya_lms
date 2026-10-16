@@ -12,6 +12,7 @@ import Assignment from '../models/Assignment.js';
 import axios from 'axios';
 import CourseEnrollment from "../models/CourseEnrollment.js";
 import CoursePlan from "../models/CoursePlan.js";
+import { normalizeCoursePricing } from "../utils/pricingHelper.js";
 
 
 
@@ -646,10 +647,12 @@ export const getCourseById = async (req, res) => {
       }));
     }
 
+    const normalizedCourse = normalizeCoursePricing(clean);
+
     return res.status(200).json({
       success: true,
       message: "✅ Course retrieved successfully with video playback info",
-      data: { course: clean },
+      data: { course: normalizedCourse },
       err: {},
     });
   } catch (err) {
@@ -789,10 +792,12 @@ export const getCourseBySlug = async (req, res) => {
       course.reviews = course.reviews.filter(r => r != null);
     }
 
+    const normalizedCourse = normalizeCoursePricing(course);
+
     return res.status(200).json({
       success: true,
       message: "✅ Course retrieved successfully with video playback info",
-      data: { course },
+      data: { course: normalizedCourse },
       err: {},
     });
   } catch (err) {
@@ -1238,13 +1243,15 @@ export const getAllCourses = async (req, res) => {
         if (!plansByCourse[cid]) plansByCourse[cid] = [];
         plansByCourse[cid].push(plan);
       });
-      // Assign plans directly to the plain object (not Mongoose doc)
+      // Assign plans directly to the plain object (not Mongoose doc) and normalize pricing
       courses.data = courses.data.map(course => {
         // Convert to plain object if not already
         const plain = course.toObject ? course.toObject() : { ...course };
         plain.plans = plansByCourse[plain._id.toString()] || [];
-        return plain;
+        return normalizeCoursePricing(plain);
       });
+    } else if (courses?.data && Array.isArray(courses.data)) {
+      courses.data = courses.data.map(c => normalizeCoursePricing(c));
     }
     // --- end populate plans ---
 
@@ -1266,7 +1273,7 @@ export const getAllCourses = async (req, res) => {
       }));
     }
 
-    // If list=true, only return _id, title, thumbnail, description, isEnrolled, enrolledStudentsCount, duration, plans, level, demoVideo
+    // If list=true, include price and salePrice alongside basic course info
     if (list === "true" && courses?.data && Array.isArray(courses.data)) {
       const userId = req.user?._id?.toString();
       courses.data = courses.data.map(c => ({
@@ -1274,6 +1281,9 @@ export const getAllCourses = async (req, res) => {
         title: c.title,
         thumbnail: c.thumbnail,
         description: c.description,
+        price: c.price,
+        salePrice: c.salePrice,
+        discountPrice: c.discountPrice,
         isEnrolled: userId ? c.enrolledStudents?.some(id => id?.toString() === userId) : false,
         enrolledStudentsCount: c.enrolledStudentsCount,
         duration: c.duration,
@@ -2091,6 +2101,10 @@ export const getMyCourses = async (req, res) => {
     };
 
     const result = await courseService.getMyCourses(userId, userRole, options);
+
+    if (result && Array.isArray(result.courses)) {
+      result.courses = result.courses.map(c => normalizeCoursePricing(c));
+    }
 
     return res.status(200).json({
       success: true,

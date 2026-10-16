@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import UserRefreshToken from "../../models/UserRefreshToken.js";
 import { ServerConfig } from "../../config/server.config.js";
 import { initRedis } from "../../config/redisClient.js";
@@ -110,7 +111,7 @@ const getTokenExp = (token) => {
   }
 };
 
-const generateTokens = async (user, platform = "web", deviceId = null) => {
+const generateTokens = async (user, platform = "web", deviceId = null, isRefresh = false) => {
   try {
     if (!user || !user._id) {
       throw new Error("User object is missing or invalid");
@@ -126,9 +127,10 @@ const generateTokens = async (user, platform = "web", deviceId = null) => {
       throw new Error("JWT secrets are not defined in environment variables");
     }
 
-    // Generate tokens
-    const accessToken = jwt.sign(payload, accessSecret, { expiresIn: '10y' });
-    const refreshToken = jwt.sign(payload, refreshSecret, { expiresIn: '10y' });
+    // Generate tokens with unique jti (JWT ID) to guarantee unique tokens even within the same second
+    const jti = crypto.randomUUID();
+    const accessToken = jwt.sign({ ...payload, jti }, accessSecret, { expiresIn: '10y' });
+    const refreshToken = jwt.sign({ ...payload, jti: crypto.randomUUID() }, refreshSecret, { expiresIn: '10y' });
 
     // Calculate expiration times
     const decodedAccess = jwt.decode(accessToken);
@@ -137,44 +139,49 @@ const generateTokens = async (user, platform = "web", deviceId = null) => {
     const accessTokenExp = decodedAccess?.exp ? decodedAccess.exp * 1000 : Date.now() + 1000 * 60 * 60 * 24 * 365 * 10;
     const refreshTokenExp = decodedRefresh?.exp ? decodedRefresh.exp * 1000 : Date.now() + 1000 * 60 * 60 * 24 * 365 * 10;
 
-    // Invalidate previous refresh tokens for the SAME platform only
-    // This allows web + app to coexist, but only 1 device per platform
-    await UserRefreshToken.deleteMany({ 
-      userId: user._id, 
-      platform: platform === "web" ? "web" : { $in: ["app", "android", "ios"] }
-    });
+    // Save new refresh token safely (upsert prevents duplicate key collisions)
+    await UserRefreshToken.findOneAndUpdate(
+      { token: refreshToken },
+      {
+        userId: user._id,
+        token: refreshToken,
+        expiresAt: new Date(refreshTokenExp),
+        platform: platform,
+        deviceId: deviceId,
+        blacklisted: false,
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
 
-    // Save new refresh token
-    const newRefreshToken = new UserRefreshToken({
-      userId: user._id,
-      token: refreshToken,
-      expiresAt: new Date(refreshTokenExp),
-      platform: platform,
-      deviceId: deviceId
-    });
-    await newRefreshToken.save();
-
-    // Blacklist previous tokens (if not admin) ONLY for the current platform
-    // This allows web + one app device to coexist
+    // Only clean up/invalidate old tokens on fresh login, NOT during seamless background refresh
     const isAdmin = user?.role === "admin" || (Array.isArray(user?.roles) && user?.roles.includes("admin")) || user?.roles === "admin";
-    if (!isAdmin) {
-      await cleanupExpiredAccessTokensForUser(user._id, platform);
-      const previousTokens = await getAllAccessTokensForUser(user._id, platform);
+    if (!isRefresh) {
+      // Invalidate previous refresh tokens for the SAME platform only
+      await UserRefreshToken.deleteMany({ 
+        userId: user._id, 
+        token: { $ne: refreshToken },
+        platform: platform === "web" ? "web" : { $in: ["app", "android", "ios"] }
+      });
 
-      if (previousTokens.length > 0) {
-        const now = Date.now();
-        const blacklistPromise = previousTokens.map((prevToken) => {
-          const exp = getTokenExp(prevToken) || (now + 1000 * 60 * 60);
-          return blacklistAccessToken(prevToken, exp);
-        });
-        await Promise.all(blacklistPromise);
+      if (!isAdmin) {
+        await cleanupExpiredAccessTokensForUser(user._id, platform);
+        const previousTokens = await getAllAccessTokensForUser(user._id, platform);
 
-        // Clear the specific platform's access token list from Redis
-        const redis = await getRedis();
-        if (redis) {
-          const platformKey = platform === "web" ? "web" : "app";
-          const key = `${USER_ACCESS_TOKENS_PREFIX}${platformKey}:${user._id}`;
-          await redis.del(key);
+        if (previousTokens.length > 0) {
+          const now = Date.now();
+          const blacklistPromise = previousTokens.map((prevToken) => {
+            const exp = getTokenExp(prevToken) || (now + 1000 * 60 * 60);
+            return blacklistAccessToken(prevToken, exp);
+          });
+          await Promise.all(blacklistPromise);
+
+          // Clear the specific platform's access token list from Redis
+          const redis = await getRedis();
+          if (redis) {
+            const platformKey = platform === "web" ? "web" : "app";
+            const key = `${USER_ACCESS_TOKENS_PREFIX}${platformKey}:${user._id}`;
+            await redis.del(key);
+          }
         }
       }
     }

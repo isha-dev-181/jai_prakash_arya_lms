@@ -299,7 +299,7 @@ export default function AddNews() {
       await dispatch(createNews(fd)).unwrap();
       setPopup({
         isVisible: true,
-        message: "News created successfully!",
+        message: "Blog created successfully!",
         type: "success",
       });
       setTimeout(() => {
@@ -307,7 +307,7 @@ export default function AddNews() {
       }, 1000);
     } catch (err: any) {
       console.error("Create news failed", err);
-      const msg = err?.response?.data?.message || err?.message || "Failed to create news";
+      const msg = err?.response?.data?.message || err?.message || "Failed to create blog";
       setPopup({
         isVisible: true,
         message: msg,
@@ -324,11 +324,11 @@ export default function AddNews() {
 
   return (
     <>
-      <PageMeta title="Add News | LMS Admin" description="Add new news article" />
-      <PageBreadcrumb pageTitle="Add News" />
+      <PageMeta title="Add Blog | LMS Admin" description="Add new blog article" />
+      <PageBreadcrumb pageTitle="Add Blog" />
       <div className="p-6 max-w-7xl mx-auto relative">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Add New News Article</h2>
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Add New Blog Article</h2>
           <button onClick={cancel} className="text-gray-500 hover:text-gray-700 dark:text-gray-400">
             <X className="w-6 h-6" />
           </button>
@@ -348,7 +348,7 @@ export default function AddNews() {
             <div className="absolute inset-0 z-50 bg-black/30 flex items-center justify-center rounded-xl">
               <div className="flex flex-col items-center">
                 <div className="w-14 h-14 border-4 border-t-blue-500 border-gray-200 rounded-full animate-spin" />
-                <p className="text-white mt-2 font-medium">Creating news...</p>
+                <p className="text-white mt-2 font-medium">Creating blog...</p>
               </div>
             </div>
           )}
@@ -392,7 +392,7 @@ export default function AddNews() {
               name="title"
               value={formData.title || (headingColor.trim() + " " + headingRest.trim()).trim()}
               onChange={handleInputChange}
-              placeholder="News title..."
+              placeholder="Blog title..."
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               required
             />
@@ -548,7 +548,7 @@ export default function AddNews() {
 
             <div>
               <label className="flex items-center text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                <Zap className="w-4 h-4 mr-2 text-red-500" /> Breaking News
+                <Zap className="w-4 h-4 mr-2 text-red-500" /> Breaking Blog
               </label>
               <div className="flex items-center h-12">
                 <input
@@ -682,11 +682,11 @@ export default function AddNews() {
               name="summary"
               value={formData.summary}
               onChange={handleInputChange}
-              placeholder="Brief description of the news..."
+              placeholder="Brief description of the blog..."
               rows={3}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors resize-none dark:bg-gray-700 dark:border-gray-600 dark:text-white"
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">A brief summary that will appear in news previews</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">A brief summary that will appear in blog previews</p>
           </div>
 
           {/* Source and URL */}
@@ -698,7 +698,7 @@ export default function AddNews() {
                 name="source.name"
                 value={formData.source.name}
                 onChange={handleInputChange}
-                placeholder="News source..."
+                placeholder="Blog source..."
                 className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               />
             </div>
@@ -777,7 +777,7 @@ export default function AddNews() {
               ) : (
                 <>
                   <Save className="w-5 h-5 mr-2" />
-                  {formData.isScheduled ? "📅 Schedule News" : "✅ Create News"}
+                  {formData.isScheduled ? "📅 Schedule Blog" : "✅ Create Blog"}
                 </>
               )}
             </button>
