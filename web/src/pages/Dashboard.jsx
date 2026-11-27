@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import { gsap } from 'gsap'
 import DashboardHeader from '../components/dashboard/DashboardHeader'
 import DashboardHero from '../components/dashboard/DashboardHero'
@@ -13,14 +13,20 @@ import DashboardLoading from '../components/dashboard/DashboardLoading'
 
 const Dashboard = () => {
    const dispatch = useDispatch()
-   const { loading } = useSelector(state => state.dashboard)
+   const { loading, error, data } = useSelector(state => state.dashboard)
+
+   const loadDashboard = useCallback(() => {
+      dispatch(fetchDashboardData())
+   }, [dispatch])
 
    useEffect(() => {
       dispatch(fetchUserProfile())
-      dispatch(fetchDashboardData())
+      loadDashboard()
       window.scrollTo(0, 0)
+   }, [dispatch, loadDashboard])
 
-      // Staggered reveal for dashboard modules
+   useEffect(() => {
+      if (loading || error || !data) return
       gsap.from('.dash-reveal', {
          y: 20,
          duration: 1,
@@ -28,8 +34,29 @@ const Dashboard = () => {
          ease: 'power3.out',
          delay: 0.1
       })
-   }, [])
-   if (loading) return <DashboardLoading />
+   }, [loading, error, data])
+
+   if (loading && !data) return <DashboardLoading />
+
+   if (error && !data) {
+      return (
+         <div className="min-h-screen bg-slate-50 text-slate-900">
+            <DashboardHeader />
+            <main className="pt-32 pb-16 px-4 max-w-lg mx-auto text-center space-y-6">
+               <p className="font-montserrat text-slate-700">
+                  We could not load your dashboard. {typeof error === 'string' ? error : 'Please try again.'}
+               </p>
+               <button
+                  type="button"
+                  onClick={loadDashboard}
+                  className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-semibold text-sm uppercase tracking-wide"
+               >
+                  Retry
+               </button>
+            </main>
+         </div>
+      )
+   }
 
    return (
       <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-amber-100 selection:text-amber-900">

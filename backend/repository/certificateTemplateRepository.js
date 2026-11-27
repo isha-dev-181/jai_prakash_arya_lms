@@ -17,7 +17,7 @@ class CertificateTemplateRepository extends CrudRepository {
   async findAll(page = 1, limit = 10) {
     try {
       const skip = (page - 1) * limit;
-      return await this.model.find().skip(skip).limit(limit).lean();
+      return await this.model.find().sort({ createdAt: -1 }).skip(skip).limit(limit).lean();
     } catch (error) {
       throw new Error(`Error fetching certificate templates: ${error.message}`);
     }

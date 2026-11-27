@@ -5,7 +5,6 @@ import User from '../models/user.js';
 import CertificateTemplate from '../models/CertificateTemplate.js';
 import CourseEnrollment from '../models/CourseEnrollment.js';
 import { generatePdfForCertificate } from '../controllers/certificateController.js';
-import { initRedis } from '../config/redisClient.js';
 
 export const autoGenerateCertificate = async (userId, courseId, customTemplateId = null) => {
   try {
@@ -68,10 +67,31 @@ export const autoGenerateCertificate = async (userId, courseId, customTemplateId
             subtitle: { content: 'Awarded for Excellence', font_size: 18, font_color: '#C59B27', text_center: true, enable: true },
             body: { content: 'This is proudly presented to', font_size: 14, font_color: '#64748B', text_center: true, enable: true },
             student_name: { content: '[student_name]', font_size: 26, font_color: '#003375', font_weight_bold: true, text_center: true, enable: true },
+            completion_text: {
+              content: 'for successfully completing the course.',
+              font_size: 16,
+              font_color: '#475569',
+              text_center: true,
+              enable: true,
+            },
             instructor_name: { content: 'CA Arpit Suresh Kabra', font_size: 14, font_color: '#003375', enable: true },
             platform_name: { content: 'Divyam Fincap Services', font_size: 14, font_color: '#003375', enable: true },
             date: { content: '[date]', display_date: 'textual', font_size: 12, font_color: '#64748B', enable: true },
             hint: { content: 'Verify at learning.divyamfin.com', font_size: 11, font_color: '#64748B', enable: true },
+            platform_signature: {
+              content: '[platform_signature]',
+              image_size: '128',
+              enable: false,
+            },
+            stamp: {
+              content: '[stamp]',
+              image_size: '128',
+              enable: false,
+            },
+            user_certificate_additional: {
+              content: '[user_certificate_additional]',
+              enable: false,
+            },
           }
         });
         console.log(`[autoGenerateCertificate] Auto-created default Divyam template: ${defaultTemplate._id}`);
@@ -123,26 +143,24 @@ export const autoGenerateCertificate = async (userId, courseId, customTemplateId
       console.error(`Error rendering PDF for certificate ${certificate._id}:`, pdfErr.message);
     }
 
-    // 8. Update CourseEnrollment record
-    await CourseEnrollment.findOneAndUpdate(
-      { userId, courseId },
+    // 8. Update CourseEnrollment record (covers both direct course & coursePlan enrollments)
+    const CoursePlan = (await import('../models/CoursePlan.js')).default;
+    const planIds = await CoursePlan.find({ courseId }).distinct('_id');
+    const enrollmentFilter = planIds.length
+      ? { userId, $or: [{ courseId }, { coursePlanId: { $in: planIds } }] }
+      : { userId, courseId };
+
+    await CourseEnrollment.updateMany(
+      enrollmentFilter,
       {
-        certificateIssued: true,
-        certificateIssuedAt: new Date(),
-        iscompleted: true,
-        completedAt: new Date()
+        $set: {
+          certificateIssued: true,
+          certificateIssuedAt: new Date(),
+          iscompleted: true,
+          completedAt: new Date(),
+        },
       }
     );
-
-    // 9. Clear cache
-    try {
-      const redis = await initRedis();
-      if (redis) {
-        await redis.del("certificates:all*");
-      }
-    } catch (cacheErr) {
-      // ignore cache errors
-    }
 
     console.log(`Successfully auto-generated certificate for student: ${student.fullName} in course: ${course.title}`);
     return certificate;

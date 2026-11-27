@@ -1,17 +1,10 @@
 import TicketService from '../service/TicketService.js';
-import { initRedis } from '../config/redisClient.js';
 
 const ticketService = new TicketService();
 
 export const createTicket = async (req, res) => {
   try {
-    //console.log('📩 Request Body createTicket:', req.body);
-    //console.log('📎 Uploaded Files:', req.files);
-
-    // const attachments = req.files?.attachments?.map(file => file.path) || [];
     const attachments = req.files?.map(file => file.path) || [];
-
-    
 
     const ticketData = {
       ...req.body,
@@ -26,16 +19,6 @@ export const createTicket = async (req, res) => {
     };
 
     const ticket = await ticketService.create(ticketData);
-
-    // Cache to Redis (same as before)
-    const redis = await initRedis();
-    const ticketId = ticket._id.toString();
-    const ticketCacheData = {
-      ...ticket.toObject()
-    };
-
-    await redis.setEx(`ticket:${ticketId}`, 3600, JSON.stringify(ticketCacheData));
-    //console.log('🗂️ Redis cache updated for ticket:', ticketId);
 
     return res.status(201).json({
       success: true,
@@ -58,8 +41,6 @@ export const createTicket = async (req, res) => {
 
 export const getTicketById = async (req, res) => {
   try {
-    //console.log('📩 Request Params getTicketById:', req.params);
-
     const { id } = req.params;
     const userId = req.user._id;
     const isUserAdmin = req.user.role === 'admin';
@@ -73,48 +54,7 @@ export const getTicketById = async (req, res) => {
       });
     }
 
-    const redis = await initRedis();
-    const cachedTicket = await redis.get(`ticket:${id}`);
-    // if (cachedTicket) {
-    //   //console.log('🚀 Ticket data retrieved from Redis cache');
-    //   const ticketData = JSON.parse(cachedTicket);
-      
-    //   // Check access permissions
-    //   if (!isUserAdmin && ticketData.userId.toString() !== userId.toString()) {
-    //     return res.status(403).json({
-    //       success: false,
-    //       message: 'Access denied. You can only view your own tickets.',
-    //       data: {},
-    //       err: { message: 'Unauthorized access' },
-    //     });
-    //   }
-
-    //   return res.status(200).json({
-    //     success: true,
-    //     message: '✅ Ticket retrieved successfully',
-    //     data: { ticket: ticketData },
-    //     err: {},
-    //   });
-    // }
-
     const ticket = await ticketService.getById(id, userId, isUserAdmin);
-    const ticketCacheData = {
-      _id: ticket._id,
-      userId: ticket.userId,
-      subject: ticket.subject,
-      category: ticket.category,
-      description: ticket.description,
-      status: ticket.status,
-      priority: ticket.priority,
-      messages: ticket.messages,
-      attachments: ticket.attachments,
-      isDeleted: ticket.isDeleted,
-      createdAt: ticket.createdAt,
-      updatedAt: ticket.updatedAt,
-    };
-
-    await redis.setEx(`ticket:${id}`, 3600, JSON.stringify(ticketCacheData));
-    //console.log('🗂️ Ticket data cached in Redis:', id);
 
     return res.status(200).json({
       success: true,
@@ -194,19 +134,9 @@ export const getMyTickets = async (req, res) => {
 
 export const updateTicket = async (req, res) => {
   try {
-    //console.log('📩 Request Body updateTicket:', req.body);
-
     const { id } = req.params;
     const userId = req.user._id;
     const isUserAdmin = req.user.role === 'admin';
-
-   
-    //console.log('📩 Request User updateTicket:', req.user)
-    //console.log('📎 Uploaded Files:', req.files
-    // );
-    //console.log('📩 Request Params updateTicket:', isUserAdmin);
-    
-
 
     if (!id) {
       return res.status(400).json({
@@ -218,26 +148,6 @@ export const updateTicket = async (req, res) => {
     }
 
     const updatedTicket = await ticketService.updateById(id, req.body, userId, isUserAdmin);
-
-    const redis = await initRedis();
-    const ticketId = updatedTicket._id.toString();
-    const ticketCacheData = {
-      _id: updatedTicket._id,
-      userId: updatedTicket.userId,
-      subject: updatedTicket.subject,
-      category: updatedTicket.category,
-      description: updatedTicket.description,
-      status: updatedTicket.status,
-      priority: updatedTicket.priority,
-      messages: updatedTicket.messages,
-      attachments: updatedTicket.attachments,
-      isDeleted: updatedTicket.isDeleted,
-      createdAt: updatedTicket.createdAt,
-      updatedAt: updatedTicket.updatedAt,
-    };
-
-    await redis.setEx(`ticket:${ticketId}`, 3600, JSON.stringify(ticketCacheData));
-    //console.log('🗂️ Redis cache updated for ticket:', ticketId);
 
     return res.status(200).json({
       success: true,
@@ -272,8 +182,6 @@ export const updateTicket = async (req, res) => {
 
 export const updateTicketStatus = async (req, res) => {
   try {
-    //console.log('📩 Request Body updateTicketStatus:', req.body);
-
     const { id } = req.params;
     const { status } = req.body;
 
@@ -296,10 +204,6 @@ export const updateTicketStatus = async (req, res) => {
     }
 
     const updatedTicket = await ticketService.updateStatus(id, status);
-
-    const redis = await initRedis();
-    await redis.del(`ticket:${id}`);
-    //console.log('🗑️ Ticket cache cleared for status update:', id);
 
     return res.status(200).json({
       success: true,
@@ -332,9 +236,6 @@ export const updateTicketStatus = async (req, res) => {
 
 export const addMessage = async (req, res) => {
   try {
-    //console.log('📩 Request Body addMessage:', req.body);
-    //console.log('📎 Uploaded Files:', req.files);
-
     const { id } = req.params;
     const { message } = req.body;
     const attachments = req.files?.map(file => file.path) || [];
@@ -353,22 +254,18 @@ export const addMessage = async (req, res) => {
 
     let messageData = {};
 
-if(message && message != ''){ 
-    messageData = {
-      message,
-      attachments
-    };
-  } else {
-    messageData = {
-      attachments
-    };
-  }
+    if(message && message != ''){ 
+      messageData = {
+        message,
+        attachments
+      };
+    } else {
+      messageData = {
+        attachments
+      };
+    }
 
     const updatedTicket = await ticketService.addMessage(id, messageData, userId, isUserAdmin);
-
-    const redis = await initRedis();
-    await redis.del(`ticket:${id}`);
-    //console.log('🗑️ Ticket cache cleared for message addition:', id);
 
     return res.status(200).json({
       success: true,
@@ -421,9 +318,6 @@ export const deleteMessage = async (req, res) => {
       isUserAdmin
     );
 
-    const redis = await initRedis();
-    await redis.del(`ticket:${id}`);
-
     return res.status(200).json({
       success: true,
       message: '✅ Message deleted successfully',
@@ -455,8 +349,6 @@ export const deleteMessage = async (req, res) => {
 
 export const deleteTicket = async (req, res) => {
   try {
-    //console.log('📩 Request Params deleteTicket:', req.params);
-
     const { id } = req.params;
     if (!id) {
       return res.status(400).json({
@@ -468,10 +360,6 @@ export const deleteTicket = async (req, res) => {
     }
 
     const deletedTicket = await ticketService.softDeleteById(id);
-
-    const redis = await initRedis();
-    await redis.del(`ticket:${id}`);
-    //console.log('🗑️ Ticket cache cleared:', id);
 
     return res.status(200).json({
       success: true,

@@ -5,6 +5,8 @@ import { gsap } from 'gsap'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchMyEnrollments } from '../redux/slices/enrollmentSlice'
 import { useLanguage } from '../context/LanguageContext'
+import { API_BASE } from '../utils/apiBase'
+import authorizedFetch from '../utils/apiClient'
 
 import DashboardLoading from '../components/dashboard/DashboardLoading'
 
@@ -13,7 +15,35 @@ const MyCourses = () => {
   const { t } = useLanguage()
   const { enrollments, loading, error } = useSelector((state) => state.enrollment)
   const [activeFilter, setActiveFilter] = useState('ALL COURSES')
+  const [claimingCourseId, setClaimingCourseId] = useState(null)
+  const [certActionError, setCertActionError] = useState('')
   const navigate = useNavigate()
+
+  const handleClaimCertificate = async (courseId) => {
+    if (!courseId || claimingCourseId) return
+    setClaimingCourseId(courseId)
+    setCertActionError('')
+    try {
+      const res = await authorizedFetch('/certificates', {
+        method: 'POST',
+        body: JSON.stringify({ type: 'course', course_id: courseId }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || !json?.success) {
+        setCertActionError(json?.message || 'Could not generate certificate for this course.')
+        return
+      }
+      const newCertId = json?.data?._id || json?.data?.id
+      await dispatch(fetchMyEnrollments())
+      if (newCertId) {
+        window.open(`${API_BASE}/certificates/${newCertId}/view`, '_blank', 'noopener,noreferrer')
+      }
+    } catch (err) {
+      setCertActionError(err?.message || 'Failed to generate certificate.')
+    } finally {
+      setClaimingCourseId(null)
+    }
+  }
 
   useEffect(() => {
     dispatch(fetchMyEnrollments())
@@ -123,6 +153,12 @@ const MyCourses = () => {
           </div>
 
           {/* ARCHIVAL GRID FLOW */}
+          {certActionError && (
+            <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-xl flex items-center justify-between">
+              <span>{certActionError}</span>
+              <button type="button" onClick={() => setCertActionError('')} className="underline ml-4 cursor-pointer">Dismiss</button>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 min-h-[400px] relative">
              {loading && (
                 <div className="col-span-full">
@@ -149,7 +185,7 @@ const MyCourses = () => {
                             const thumb = item.course?.thumbnail;
                             if (!thumb) return '/news_placeholder.png';
                             if (thumb.startsWith('http')) return thumb;
-                            const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.divyamfin.com';
+                            const rawBase = API_BASE;
                             const baseUrl = rawBase.replace(/\/api\/v1\/?$/, '');
                             return `${baseUrl}${thumb.startsWith('/') ? '' : '/'}${thumb}`;
                         })()} 
@@ -165,7 +201,7 @@ const MyCourses = () => {
                          <div className="flex items-center gap-2 flex-wrap">
                             <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
                                <span className="text-[11px] text-accent font-bold uppercase tracking-wider leading-none">
-                                  {item.iscompleted ? 'Completed' : 'In Progress'}
+                                  {(item.iscompleted || Math.round(Math.max(item.progressPercentage || 0, item.course?.overallProgress || 0)) >= 100) ? 'Completed' : 'In Progress'}
                                </span>
                             </div>
                             {(() => {
@@ -216,25 +252,68 @@ const MyCourses = () => {
                       <div className="space-y-2 pt-2 mt-auto">
                          <div className="flex justify-between items-center text-xs font-semibold uppercase tracking-wider">
                             <span className="text-slate-500">Progress</span>
-                            <span className="text-slate-900 font-bold">{Math.round(item.progressPercentage || 0)}%</span>
+                            <span className="text-slate-900 font-bold">{Math.round(Math.max(item.progressPercentage || 0, item.course?.overallProgress || 0))}%</span>
                          </div>
                          <div className="h-2 bg-slate-100 rounded-full relative overflow-hidden">
                             <div 
                                className="absolute top-0 left-0 h-full bg-accent transition-all duration-700 ease-out rounded-full" 
-                               style={{ width: `${item.progressPercentage || 0}%` }} 
+                               style={{ width: `${Math.round(Math.max(item.progressPercentage || 0, item.course?.overallProgress || 0))}%` }} 
                             />
                          </div>
                       </div>
   
-                      {/* Action Link */}
-                      <div className="pt-2">
-                         <button 
-                            onClick={() => navigate(`/dashboard/course/${item.courseId}`)}
-                            className="w-full py-3 bg-accent hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider transition-all rounded-xl shadow-sm text-center cursor-pointer"
-                         >
-                            Continue Learning
-                         </button>
-                      </div>
+                      {/* Action Links */}
+                      {(() => {
+                         const targetCourseId = item.course?._id || item.courseId;
+                         const progressVal = Math.round(Math.max(item.progressPercentage || 0, item.course?.overallProgress || 0));
+                         const isCourseDone = Boolean(item.iscompleted || progressVal >= 100);
+                         const certId = item.certificate?._id || item.certificate?.id;
+                         const certDisabled = item.course?.certificateTemplate === 'false';
+
+                         return (
+                            <div className="pt-2 space-y-2.5">
+                               {certId && (
+                                 <div className="grid grid-cols-2 gap-2">
+                                   <a
+                                     href={`${API_BASE}/certificates/${certId}/view`}
+                                     target="_blank"
+                                     rel="noreferrer"
+                                     className="py-2.5 px-3 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 hover:border-emerald-600 text-[11px] font-bold uppercase tracking-wider transition-all rounded-xl text-center flex items-center justify-center gap-1.5"
+                                   >
+                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                                     <span>Certificate</span>
+                                   </a>
+                                   <a
+                                     href={`${API_BASE}/certificates/${certId}/pdf`}
+                                     className="py-2.5 px-3 bg-slate-50 hover:bg-slate-800 text-slate-700 hover:text-white border border-slate-200 hover:border-slate-800 text-[11px] font-bold uppercase tracking-wider transition-all rounded-xl text-center flex items-center justify-center gap-1.5"
+                                   >
+                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                     <span>Download</span>
+                                   </a>
+                                 </div>
+                               )}
+
+                               {isCourseDone && !certId && !certDisabled && (
+                                 <button
+                                   type="button"
+                                   onClick={() => handleClaimCertificate(targetCourseId)}
+                                   disabled={claimingCourseId === targetCourseId}
+                                   className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider transition-all rounded-xl shadow-sm text-center cursor-pointer flex items-center justify-center gap-2"
+                                 >
+                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                                   <span>{claimingCourseId === targetCourseId ? 'Generating Certificate...' : 'Get Certificate'}</span>
+                                 </button>
+                               )}
+
+                               <button 
+                                  onClick={() => navigate(`/dashboard/course/${targetCourseId}`)}
+                                  className="w-full py-3 bg-accent hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider transition-all rounded-xl shadow-sm text-center cursor-pointer"
+                               >
+                                  Continue Learning
+                               </button>
+                            </div>
+                         );
+                      })()}
                    </div>
                 </div>
              ))}

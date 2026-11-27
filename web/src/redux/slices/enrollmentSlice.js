@@ -89,6 +89,20 @@ const enrollmentSlice = createSlice({
     error: null,
   },
   reducers: {
+    patchEnrollmentProgress(state, action) {
+      const { courseId, progressPercentage, iscompleted } = action.payload || {};
+      if (!courseId) return;
+      const target = String(courseId);
+      state.enrollments = (state.enrollments || []).map((item) => {
+        const cid = item.courseId?._id ?? item.courseId;
+        if (String(cid) !== target) return item;
+        return {
+          ...item,
+          progressPercentage: progressPercentage ?? item.progressPercentage,
+          iscompleted: iscompleted ?? item.iscompleted,
+        };
+      });
+    },
     clearEnrollmentError(state) {
       state.error = null;
     },
@@ -121,5 +135,5 @@ const enrollmentSlice = createSlice({
   },
 });
 
-export const { clearEnrollmentError } = enrollmentSlice.actions;
+export const { clearEnrollmentError, patchEnrollmentProgress } = enrollmentSlice.actions;
 export default enrollmentSlice.reducer;

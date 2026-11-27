@@ -1,10 +1,7 @@
 import cron from 'node-cron';
 import Enrollment from '../models/CourseEnrollment.js';
 import Course from '../models/Course.js';
-import LessonProgress from '../models/LessonProgress.js';
-import QuizSubmission from '../models/QuizSubmission.js';
-import AssignmentSubmission from '../models/assignmentSubmission.js';
-import { trusted } from 'mongoose';
+import { computeEnrollmentProgressMetrics } from '../utils/courseProgressMetrics.js';
 
 class CourseCompletionService {
 
@@ -37,57 +34,14 @@ class CourseCompletionService {
         return { isCompleted: true, overallProgress: 100 }; // If no content, consider completed
       }
 
-      // Count total content by type
-      let totalVideoLessons = 0;
-      let totalQuizzes = 0;
-      let totalAssignments = 0;
+      const modules = (course.modules || []).filter((m) => m && m.isPublished !== false);
+      const { isCompleted, overallProgress } = await computeEnrollmentProgressMetrics(
+        userId,
+        courseId,
+        modules
+      );
 
-      course.modules.forEach(module => {
-        if (module.lessons) {
-          module.lessons.forEach(lesson => {
-            if (lesson.type === 'video-lesson') totalVideoLessons++;
-            if (lesson.type === 'quiz') totalQuizzes++;
-            if (lesson.type === 'assignment') totalAssignments++;
-          });
-        }
-      });
-
-      // Count completed content
-      const completedLessons = await LessonProgress.countDocuments({
-        userId, courseId, completed: true
-      });
-
-      const completedQuizzes = await QuizSubmission.countDocuments({
-        user: userId, courseId, is_completed: true, passed: true
-      });
-
-      const completedAssignments = await AssignmentSubmission.countDocuments({
-        submittedBy: userId, courseId, is_complete: true, status: 'graded'
-      });
-
-      console.log(`Course ${courseId} - Total: ${totalVideoLessons} lessons, ${totalQuizzes} quizzes, ${totalAssignments} assignments`);
-      console.log(`User ${userId} - Completed: ${completedLessons} lessons, ${completedQuizzes} quizzes, ${completedAssignments} assignments`);
-
-      const totalItems = totalVideoLessons + totalQuizzes + totalAssignments;
-      const completedItems = completedLessons + completedQuizzes + completedAssignments;
-
-      let overallProgress = 0;
-      if (totalItems > 0) {
-        overallProgress = (completedItems / totalItems) * 100;
-      } else {
-        overallProgress = 100;
-      }
-
-      // Cap at 100
-      overallProgress = Math.min(overallProgress, 100);
-      overallProgress = Math.round(overallProgress * 100) / 100; // Round to 2 decimal places
-
-      // Check if all are completed
-      const allCompleted = (completedLessons >= totalVideoLessons) &&
-        (completedQuizzes >= totalQuizzes) &&
-        (completedAssignments >= totalAssignments);
-
-      return { isCompleted: allCompleted, overallProgress };
+      return { isCompleted, overallProgress };
     } catch (error) {
       console.error('Error checking course completion:', error);
       return { isCompleted: false, overallProgress: 0 };

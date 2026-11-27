@@ -1,5 +1,5 @@
 import express from 'express';
-import { checkout, getMyEnrollments, buyNow, getMyPurchases, checkOrder, importStudents, checkCoupon, requestRefund, getReceiptData, getRefundStatus } from '../controllers/checkoutController.js';
+import { checkout, getMyEnrollments, buyNow, getMyPurchases, checkOrder, importStudents, downloadImportStudentsTemplate, checkCoupon, requestRefund, getReceiptData, getRefundStatus } from '../controllers/checkoutController.js';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
 import passport from 'passport';
 import isUserBanned from '../middlewares/isUserBanned.js';
@@ -20,6 +20,13 @@ router.get('/my-purchases', accessTokenAutoRefresh, passport.authenticate('jwt',
 router.post('/buy-now', buyNow);
 router.post('/check-order', checkOrder);
 router.post('/validate-coupon', checkCoupon);
+router.get(
+  '/import-students/template',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  isAdmin,
+  downloadImportStudentsTemplate
+);
 router.post('/import-students', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isAdmin, upload.single('file'), importStudents);
 
 // Refund & Receipt Routes

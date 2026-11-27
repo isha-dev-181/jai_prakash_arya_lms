@@ -1,5 +1,4 @@
 import certificateService from "../service/certificateService.js";
-import { initRedis } from "../config/redisClient.js";
 import courseProgressModel from "../models/Course.js";
 import quizSubmissionModel from "../models/QuizSubmission.js";
 import courseBundleModel from "../models/CourseBundle.js";
@@ -8,10 +7,51 @@ import CertificateTemplate from "../models/CertificateTemplate.js";
 import puppeteer from "puppeteer";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import CourseEnrollment from "../models/CourseEnrollment.js";
 import { hasAdminRole } from "../middlewares/isAdmin.js";
 import { buildDivyamCertificateHtml } from "../utils/divyamCertificateTemplate.js";
 import { renderHtmlToPdf } from "../utils/pdfRenderer.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const BACKEND_ROOT = path.resolve(__dirname, "..");
+
+function resolveImageDataUri(rawImage) {
+  if (!rawImage || typeof rawImage !== "string") return "";
+  const trimmed = rawImage.trim();
+  if (!trimmed) return "";
+  if (
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("data:")
+  ) {
+    return trimmed;
+  }
+
+  const normalized = trimmed.replace(/\\/g, "/").replace(/^\/+/, "");
+  const candidates = [
+    path.resolve(BACKEND_ROOT, normalized),
+    path.resolve(process.cwd(), normalized),
+  ];
+
+  for (const absPath of candidates) {
+    if (fs.existsSync(absPath)) {
+      const ext = path.extname(absPath).slice(1).toLowerCase();
+      const mime =
+        ext === "svg"
+          ? "image/svg+xml"
+          : ext === "jpg" || ext === "jpeg"
+          ? "image/jpeg"
+          : ext === "webp"
+          ? "image/webp"
+          : "image/png";
+      const b64 = fs.readFileSync(absPath).toString("base64");
+      return `data:${mime};base64,${b64}`;
+    }
+  }
+  return "";
+}
 
 export const createCertificate = async (req, res) => {
   try {
@@ -233,9 +273,6 @@ export const createCertificate = async (req, res) => {
       //console.log("No template found for certificate, skipping PDF generation");
     }
 
-    const redis = await initRedis();
-    await redis.del("certificates:all*");
-
     res.status(201).json({
       success: true,
       message: "Certificate created successfully",
@@ -264,22 +301,7 @@ export const getAllCertificates = async (req, res) => {
     if (user_id) filters.user_id = user_id;
 
     const options = { page, limit, search, sortBy, sortOrder, filters };
-
-    const redis = await initRedis();
-    const cacheKey = `certificates:all:${JSON.stringify(options)}`;
-    const cached = await redis.get(cacheKey);
-
-    if (cached) {
-      return res.status(200).json({
-        success: true,
-        message: "Certificates fetched from cache",
-        data: JSON.parse(cached),
-        fromCache: true,
-      });
-    }
-
     const data = await certificateService.getAllCertificates(options);
-    await redis.setEx(cacheKey, 300, JSON.stringify(data));
 
     res.status(200).json({
       success: true,
@@ -293,9 +315,7 @@ export const getAllCertificates = async (req, res) => {
 
 export const getCertificateById = async (req, res) => {
   try {
-    const redis = await initRedis();
     // const cacheKey = `certificate:${req.params.id}`;
-    // const cached = await redis.get(cacheKey);
 
     // if (cached) {
     //   return res.status(200).json({
@@ -315,7 +335,6 @@ export const getCertificateById = async (req, res) => {
         .json({ success: false, message: "Certificate not found" });
     }
 
-    // await redis.setEx(cacheKey, 300, JSON.stringify(certificate));
     res.status(200).json({
       success: true,
       message: "Certificate fetched successfully",
@@ -349,10 +368,6 @@ export const updateCertificate = async (req, res) => {
       updateData
     );
 
-    const redis = await initRedis();
-    await redis.del("certificates:all*");
-    await redis.del(`certificate:${req.params.id}`);
-
     res.status(200).json({
       success: true,
       message: "Certificate updated successfully",
@@ -377,10 +392,6 @@ export const deleteCertificate = async (req, res) => {
 
     await certificateService.deleteCertificate(req.params.id);
 
-    const redis = await initRedis();
-    await redis.del("certificates:all*");
-    await redis.del(`certificate:${req.params.id}`);
-
     res.status(200).json({
       success: true,
       message: "Certificate deleted successfully",
@@ -399,23 +410,37 @@ function renderTemplate(template, elements, data) {
     const FRONTEND_HEIGHT = 600;
     const FONT_SCALE_FACTOR = 1.323;
 
+    const formattedDate = data.date
+      ? new Date(data.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+      : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
     let elementsHtml = "";
     if (elements) {
       Object.entries(elements).forEach(([key, el]) => {
         if (!el || !el.enable) return;
-        let value = data[key] !== undefined ? data[key] : el.content || "";
+
+        // Prefer template element content when it contains a label or placeholder,
+        // otherwise fall back to runtime certificate data.
+        let value = el.content && el.content.trim()
+          ? el.content
+          : (data[key] !== undefined ? String(data[key]) : "");
+
+        if (key === 'user_certificate_additional' && el.content === '[user_certificate_additional]') {
+          value = data[key] || "";
+        }
 
         if (typeof value === 'string') {
           value = value
-            .replace("[student_name]", data.student_name || "")
-            .replace("[instructor_name]", data.instructor_name || "")
-            .replace("[platform_name]", data.platform_name || "Divyam Fincap Services")
-            .replace("[course_name]", data.course_name || "")
-            .replace("[date]", data.date ? new Date(data.date).toLocaleDateString() : new Date().toLocaleDateString());
+            .replace(/\[student_name\]/g, data.student_name || "")
+            .replace(/\[instructor_name\]/g, data.instructor_name || "")
+            .replace(/\[platform_name\]/g, data.platform_name || "Divyam Fincap Services")
+            .replace(/\[course_name\]/g, data.course_name || "")
+            .replace(/\[serial_number\]/g, data.serial_number || "")
+            .replace(/\[date\]/g, formattedDate);
         }
 
-        const leftPct = ((el.position?.x || el.position_x || 0) / FRONTEND_WIDTH) * 100;
-        const topPct = ((el.position?.y || el.position_y || 0) / FRONTEND_HEIGHT) * 100;
+        const leftPct = ((el.position?.x ?? el.position_x ?? 0) / FRONTEND_WIDTH) * 100;
+        const topPct = ((el.position?.y ?? el.position_y ?? 0) / FRONTEND_HEIGHT) * 100;
         const rawFontSize = parseInt(el.font_size) || 16;
         const scaledFontSize = rawFontSize * FONT_SCALE_FACTOR;
 
@@ -429,7 +454,8 @@ function renderTemplate(template, elements, data) {
           text-align: ${el.text_center ? "center" : "left"};
           transform: ${el.text_center ? "translateX(-50%)" : "none"};
           font-family: ${el.styles && el.styles.includes('font-family') ? el.styles.split('font-family:')[1].split(';')[0] : "'Playfair Display', Georgia, serif"};
-          white-space: nowrap;
+          max-width: ${el.text_center ? "88%" : "48%"};
+          line-height: 1.35;
           z-index: 10;
           ${el.styles || ""}
         `;
@@ -439,13 +465,11 @@ function renderTemplate(template, elements, data) {
           let width = el.image_size || 128;
 
           if (data[key] && (key === 'platform_signature' || key === 'stamp')) {
-            if (typeof data[key] === 'string' && data[key].includes('/')) {
-              const imagePath = path.resolve(process.cwd(), data[key].startsWith('/') ? data[key].slice(1) : data[key]);
-              imageSrc = `file://${imagePath}`;
+            if (typeof data[key] === 'string' && (data[key].includes('/') || data[key].startsWith('data:'))) {
+              imageSrc = resolveImageDataUri(data[key]);
             }
           } else if (el.image) {
-            const imagePath = path.resolve(process.cwd(), el.image.replace(/\\/g, "/"));
-            imageSrc = `file://${imagePath}`;
+            imageSrc = resolveImageDataUri(el.image);
           }
 
           if (imageSrc) {
@@ -457,8 +481,10 @@ function renderTemplate(template, elements, data) {
       });
     }
 
-    const bgPath = path.resolve(process.cwd(), template.image.replace(/\\/g, "/"));
-    const backgroundImgTag = `<img src="file://${bgPath}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;" alt="Certificate Background" />`;
+    const bgSrc = resolveImageDataUri(template.image);
+    const backgroundImgTag = bgSrc
+      ? `<img src="${bgSrc}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: fill; z-index: 0;" alt="Certificate Background" />`
+      : "";
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -467,8 +493,9 @@ function renderTemplate(template, elements, data) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Certificate</title>
     <style>
+      @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap');
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      body { width: 100%; height: 100%; margin: 0; padding: 0; -webkit-print-color-adjust: exact; }
+      body { width: 100%; height: 100%; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .certificate-container { position: relative; width: 297mm; height: 210mm; overflow: hidden; }
       @media print {
         @page { size: A4 landscape; margin: 0; }
@@ -603,16 +630,17 @@ export async function generatePdfForCertificate(certificate) {
     serial_number: certificate.serial_number || `CERT-${Date.now()}`,
     platform_name: "Divyam Fincap Services",
     user_certificate_additional: certificate.user_certificate_additional || "",
-    platform_signature: template?.elements?.platform_signature?.content || "",
-    stamp: template?.elements?.stamp?.content || "",
+    platform_signature: template?.elements?.platform_signature?.image || "",
+    stamp: template?.elements?.stamp?.image || "",
     qr_code: certificate.qr_code || "",
   });
 
   const pdfBuffer = await htmlToPdfBuffer(html);
-  const pdfFilePath = path.join('uploads', `certificate_${certificate._id}.pdf`);
-  const uploadsDir = path.join(process.cwd(), 'uploads');
+  const pdfFileName = `certificate_${certificate._id}.pdf`;
+  const pdfFilePath = path.join('uploads', pdfFileName);
+  const uploadsDir = path.join(BACKEND_ROOT, 'uploads');
   if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
-  fs.writeFileSync(pdfFilePath, pdfBuffer);
+  fs.writeFileSync(path.join(uploadsDir, pdfFileName), pdfBuffer);
 
   // Update certificate with PDF URL
   certificate.certificate_url = pdfFilePath.replace(/\\/g, "/");
@@ -621,34 +649,20 @@ export async function generatePdfForCertificate(certificate) {
   return certificate.certificate_url;
 }
 // Download certificate as PDF
-// Download certificate as PDF
 export const downloadCertificatePdf = async (req, res, next) => {
   try {
-    let filePath, fileName;
-    try {
-      const result = await certificateService.downloadCertificatePdf(req.params.id);
-      filePath = result.filePath;
-      fileName = result.fileName;
-    } catch (error) {
-      // If PDF not available or file not found, try to regenerate
-      if (error.statusCode === 400 || error.message.includes("not available") || error.message.includes("file not found")) {
-        console.log("Certificate PDF missing, attempting to regenerate...");
-        const certificate = await certificateService.getCertificateById(req.params.id);
-        if (!certificate) throw new Error("Certificate not found");
-
-        const newUrl = await generatePdfForCertificate(certificate);
-        if (!newUrl) throw new Error("Failed to regenerate certificate PDF");
-
-        filePath = path.join(process.cwd(), newUrl);
-        fileName = `certificate_${certificate.serial_number || certificate._id}.pdf`;
-      } else {
-        throw error;
-      }
+    const certificate = await certificateService.getCertificateById(req.params.id);
+    if (!certificate) {
+      return res.status(404).json({ success: false, message: "Certificate not found" });
     }
+
+    // Regenerate fresh PDF so downloads always match the latest template and preview
+    const newUrl = await generatePdfForCertificate(certificate);
+    const filePath = path.resolve(BACKEND_ROOT, newUrl.replace(/^\/+/, ""));
+    const fileName = `certificate_${certificate.serial_number || certificate._id}.pdf`;
 
     res.download(filePath, fileName, (err) => {
       if (err) {
-        // If headers not sent, we can still try to send error, but usually response is committed
         if (!res.headersSent) next(err);
         else console.error("Error sending download:", err);
       }
@@ -691,8 +705,8 @@ export const viewCertificatePdf = async (req, res) => {
       serial_number: certificate.serial_number || `CERT-${Date.now()}`,
       platform_name: "Divyam Fincap Services",
       user_certificate_additional: certificate.user_certificate_additional || "",
-      platform_signature: template?.elements?.platform_signature?.content || "",
-      stamp: template?.elements?.stamp?.content || "",
+      platform_signature: template?.elements?.platform_signature?.image || "",
+      stamp: template?.elements?.stamp?.image || "",
       qr_code: certificate.qr_code || "",
     });
 

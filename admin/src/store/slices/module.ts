@@ -122,6 +122,22 @@ export const updateModule = createAsyncThunk(
 );
 
 
+export const deleteModule = createAsyncThunk(
+    'module/deleteModule',
+    async ({ moduleId }: { moduleId: string }, { rejectWithValue }) => {
+        try {
+            const response = await axiosInstance.delete(`/modules/${moduleId}`);
+            return response.data;
+        } catch (error: any) {
+            const message =
+                error.response?.data?.message ||
+                error.message ||
+                'Failed to delete module';
+            return rejectWithValue(message);
+        }
+    }
+);
+
 export const getModuleById = createAsyncThunk(
     'module/getModuleById',
     async (

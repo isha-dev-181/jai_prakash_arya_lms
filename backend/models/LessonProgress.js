@@ -48,6 +48,11 @@ const lessonProgressSchema = new mongoose.Schema({
     default: 0,
     min: 0
   },
+  furthestPosition: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
 
   // Completion tracking
   completed: {

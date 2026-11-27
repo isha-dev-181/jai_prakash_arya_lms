@@ -27,7 +27,13 @@ export const createCourse = createAsyncThunk(
       });
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || error.message);
+      const payload = error.response?.data;
+      const message =
+        (typeof payload === "string" && payload) ||
+        payload?.message ||
+        error.message ||
+        "Failed to create course";
+      return rejectWithValue(message);
     }
   }
 );

@@ -64,6 +64,7 @@ const certificateTemplateSchema = new Schema({
     qr_code: { type: qrCodeElementSchema, default: () => ({ content: '[qr_code]', image_size: '192' }) },
     hint: { type: textElementSchema, default: () => ({}) },
     student_name: { type: textElementSchema, default: () => ({ content: '[student_name]' }) },
+    completion_text: { type: textElementSchema, default: () => ({ content: 'for successfully completing the course.' }) },
     instructor_name: { type: textElementSchema, default: () => ({ content: '' }) },
     // instructor_name: { type: textElementSchema, default: () => ({ content: '[instructor_name]' }) },
     platform_name: { type: textElementSchema, default: () => ({ content: '' }) },

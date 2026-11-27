@@ -373,3 +373,105 @@ button{
 .news-content-html blockquote {
   @apply border-l-2 border-accent/30 bg-accent/5 p-8 italic text-lg text-accent/80 my-10;
 }
+
+.playlist-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(203 213 225) transparent;
+}
+
+.playlist-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.playlist-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.playlist-scroll::-webkit-scrollbar-thumb {
+  background-color: rgb(203 213 225);
+  border-radius: 9999px;
+}
+
+.playlist-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(148 163 184);
+}
+
+.playlist-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(100 116 139);
+  line-height: 1.25;
+}
+
+.playlist-lesson-title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+/* Crop YouTube embed chrome (title / watch on YouTube strip) */
+.yt-embed-crop iframe,
+.yt-embed-crop__iframe {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 114%;
+  top: -7%;
+  border: 0;
+  z-index: 0;
+}
+
+@media (max-width: 640px) {
+  .yt-embed-crop iframe,
+  .yt-embed-crop__iframe {
+    height: 112%;
+    top: -6%;
+  }
+}
+
+.course-player-shell:fullscreen {
+  background: #000;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+  border: none;
+}
+
+.course-player-shell:fullscreen .relative.aspect-video {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.course-player-controls {
+  transition: opacity 0.2s ease;
+}
+
+.course-player-volume-slider input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 1rem;
+}
+
+.course-player-volume-slider input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+}
+
+.course-player-volume-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #fff;
+}
+
+.course-player-speed-menu {
+  backdrop-filter: blur(8px);
+}

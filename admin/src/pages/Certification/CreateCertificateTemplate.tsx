@@ -770,10 +770,12 @@ const CreateCertificateTemplate = () => {
     }
 
     const content = element.content
-      .replace("[student_name]", "John Doe")
-      .replace("[instructor_name]", "Jane Smith")
-      .replace("[platform_name]", "LMS Platform")
-      .replace("[date]", new Date().toLocaleDateString());
+      .replace(/\[student_name\]/g, "[Student Name]")
+      .replace(/\[course_name\]/g, "[Course Name]")
+      .replace(/\[instructor_name\]/g, "CA Arpit Suresh Kabra")
+      .replace(/\[platform_name\]/g, "Divyam Fincap Services")
+      .replace(/\[serial_number\]/g, "[Credential ID]")
+      .replace(/\[date\]/g, "[Completion Date]");
 
     const isDragging = draggedElement === elementKey;
     const isTitle = elementKey === "title";

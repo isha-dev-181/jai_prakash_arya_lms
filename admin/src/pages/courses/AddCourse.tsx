@@ -355,9 +355,22 @@ const YouTubeUrlInput = ({ label, value, onChange, error }: { label: string; val
   );
 };
 
+const formatCourseError = (value: unknown): string => {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && value !== null) {
+    const err = value as { message?: string; err?: string | { message?: string } };
+    if (err.message) return err.message;
+    if (typeof err.err === "string") return err.err;
+    if (err.err && typeof err.err === "object" && err.err.message) return err.err.message;
+  }
+  return "Something went wrong";
+};
+
 const AddCourse = () => {
   const dispatch = useDispatch();
   const { loading, error, data } = useSelector((state: any) => state.course);
+  const courseErrorText = formatCourseError(error);
   const navigate = useNavigate();
 
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -395,7 +408,7 @@ const AddCourse = () => {
     enrollmentType: "open",
     maxStudents: "",
     enrolledStudentsCount: 0,
-    certificateTemplate: false,
+    certificateTemplate: true,
     isDownloadable: false,
     courseForum: false,
     isSubscription: false,
@@ -426,7 +439,7 @@ const AddCourse = () => {
     certificateRecipientName: "Student Name",
     certificateIssuerName: "",
     certificateIssuerTitle: "",
-    certificateOrganization: "Lapaas LMS",
+    certificateOrganization: "Divyam Fincap Services",
     certificateDescription: "",
     // Enhanced Landing Page Sections
     landingPageSections: [
@@ -709,7 +722,7 @@ const AddCourse = () => {
         enrollmentType: "open",
         maxStudents: "",
         enrolledStudentsCount: 0,
-        certificateTemplate: false,
+        certificateTemplate: true,
         isDownloadable: false,
         courseForum: false,
         isSubscription: false,
@@ -740,7 +753,7 @@ const AddCourse = () => {
         certificateRecipientName: "Student Name",
         certificateIssuerName: "",
         certificateIssuerTitle: "",
-        certificateOrganization: "Lapaas LMS",
+        certificateOrganization: "Divyam Fincap Services",
         certificateDescription: "",
         // Enhanced Landing Page Sections
         overviewSection: { show: false, title: "", subtitle: "", description: null, images: [] },
@@ -778,15 +791,7 @@ const AddCourse = () => {
       ) {
         errorMessage = "Maximum 5 tags allowed";
       } else if (error) {
-        if (typeof error === 'string') {
-          errorMessage = error;
-        } else if (error.message) {
-          errorMessage = error.message;
-        } else if (error.err) {
-          errorMessage = error.err;
-        } else if (error.data && error.data.message) {
-          errorMessage = error.data.message;
-        }
+        errorMessage = formatCourseError(error) || errorMessage;
       }
 
       setPopup({
@@ -911,10 +916,10 @@ const AddCourse = () => {
             Build an engaging course by filling in the details below
           </p>
         </div>
-        {error && (
+        {courseErrorText && (
           <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4 mb-6 flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-red-500" />
-            <span className="text-red-700 dark:text-red-300 text-sm">{error}</span>
+            <span className="text-red-700 dark:text-red-300 text-sm">{courseErrorText}</span>
           </div>
         )}
         <form onSubmit={(e) => handleSubmit(e, false)}>

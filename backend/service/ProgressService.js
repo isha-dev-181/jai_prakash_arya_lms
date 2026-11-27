@@ -1,5 +1,9 @@
 import progressRepository from '../repository/ProgressRepository.js';
 import CourseEnrollment from '../models/CourseEnrollment.js';
+import {
+  buildCourseProgressSummary,
+  syncEnrollmentProgress,
+} from '../utils/courseProgressMetrics.js';
 
 class ProgressService {
   async getLessonProgress(userId, lessonId) {
@@ -38,19 +42,22 @@ class ProgressService {
       const validatedData = this.validateProgressData(updateData);
       //console.log(`Validated progress data for user ${userId}, lesson ${lessonId}:`, validatedData);
 
-      const progress = await progressRepository.updateProgress(userId, lessonId, courseId, { ...updateData, ...validatedData });
+      const progress = await progressRepository.updateProgress(
+        userId,
+        lessonId,
+        courseId,
+        { ...updateData, ...validatedData }
+      );
 
-      // Log significant milestones
-      if (progress.progressPercentage >= 25 && progress.progressPercentage < 50) {
-        // console.log(`User ${userId} reached 25% progress in lesson ${lessonId}`);
-      } else if (progress.progressPercentage >= 50 && progress.progressPercentage < 75) {
-        // console.log(`User ${userId} reached 50% progress in lesson ${lessonId}`);
-      } else if (progress.progressPercentage >= 75 && progress.progressPercentage < 90) {
-        // console.log(`User ${userId} reached 75% progress in lesson ${lessonId}`);
+      if (courseId) {
+        await syncEnrollmentProgress(userId, courseId);
       }
 
-      // console.log(`Lesson progress updated for user ${userId}, lesson ${lessonId}:`, progress);
-      return progress;
+      const courseSummary = courseId
+        ? await buildCourseProgressSummary(userId, courseId)
+        : null;
+
+      return { progress, courseSummary };
     } catch (error) {
       console.error(`Failed to update lesson progress: ${error.message}`);
       throw error;
@@ -63,16 +70,16 @@ class ProgressService {
 
       const progress = await progressRepository.markCompleted(userId, lessonId, {
         ...completionData,
-        completionPercentage: completionData.completionPercentage || 100
+        completionPercentage: completionData.completionPercentage || 100,
       });
 
-      //console.log(`Lesson ${lessonId} completed by user ${userId}`);
-
-      // You might want to trigger additional events here like:
-      // - Award certificates
-      // - Send notifications
-      // - Update course progress
-      // - Analytics tracking
+      const courseId =
+        completionData.courseId ||
+        progress?.courseId?._id ||
+        progress?.courseId;
+      if (courseId) {
+        await syncEnrollmentProgress(userId, courseId);
+      }
 
       return progress;
     } catch (error) {
@@ -83,16 +90,15 @@ class ProgressService {
 
   async getCourseProgress(userId, courseId) {
     try {
-      //console.log(`Getting course progress for user ${userId}, course ${courseId}`);
+      const summary = await buildCourseProgressSummary(userId, courseId);
+      const legacy = await progressRepository.getCourseProgress(userId, courseId);
 
-      const progress = await progressRepository.getCourseProgress(userId, courseId);
-
-      // Add additional computed metrics
       const enhancedProgress = {
-        ...progress,
-        isCompleted: progress.courseCompletionPercentage >= 100,
-        estimatedTimeRemaining: this.calculateEstimatedTimeRemaining(progress),
-        progressTrend: await this.calculateProgressTrend(userId, courseId)
+        ...legacy,
+        ...summary,
+        isCompleted: summary.isCourseCompleted,
+        estimatedTimeRemaining: this.calculateEstimatedTimeRemaining(legacy),
+        progressTrend: await this.calculateProgressTrend(userId, courseId),
       };
 
       return enhancedProgress;
@@ -181,7 +187,12 @@ class ProgressService {
         lastUpdatedAt: new Date()
       };
 
-      return await progressRepository.updateProgress(userId, lessonId, resetData);
+      const existing = await progressRepository.findByUserAndLesson(userId, lessonId);
+      const courseId = existing?.courseId?._id ?? existing?.courseId;
+      if (!courseId) {
+        throw new Error('Cannot reset progress without course context');
+      }
+      return await progressRepository.updateProgress(userId, lessonId, courseId, resetData);
     } catch (error) {
       console.error(`Failed to reset lesson progress: ${error.message}`);
       throw error;
@@ -208,6 +219,10 @@ class ProgressService {
       validated.lastPosition = Math.max(0, data.lastPosition);
     }
 
+    if (data.furthestPosition !== undefined) {
+      validated.furthestPosition = Math.max(0, data.furthestPosition);
+    }
+
     if (data.coveredSegments !== undefined) {
       validated.coveredSegments = data.coveredSegments.filter(segment =>
         segment.start >= 0 && segment.end > segment.start
@@ -218,7 +233,23 @@ class ProgressService {
       validated.sessionId = data.sessionId;
     }
 
+    if (data.watchedDelta !== undefined) {
+      validated.watchedDelta = Math.max(0, Number(data.watchedDelta) || 0);
+    }
+
+    if (data.videoDuration !== undefined) {
+      validated.videoDuration = Math.max(0, Number(data.videoDuration) || 0);
+    }
+
+    if (data.videoType !== undefined) {
+      validated.videoType = String(data.videoType).toLowerCase();
+    }
+
     return validated;
+  }
+
+  async getCourseProgressSummary(userId, courseId) {
+    return buildCourseProgressSummary(userId, courseId);
   }
 
   calculateEstimatedTimeRemaining(progress) {

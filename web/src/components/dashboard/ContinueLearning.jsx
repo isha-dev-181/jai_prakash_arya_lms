@@ -13,7 +13,10 @@ const ContinueLearning = () => {
   if (!lastSession) return null;
 
   // Find thumbnail from activeCourses
-  const activeCourse = dashData?.activeCourses?.find(c => c.courseId === lastSession.courseId)
+  const sessionCourseId = lastSession.courseId != null ? String(lastSession.courseId) : ''
+  const activeCourse = dashData?.activeCourses?.find(
+    (c) => c.courseId != null && String(c.courseId) === sessionCourseId
+  )
   const thumbnail = activeCourse?.thumbnail 
     ? `${import.meta.env.VITE_IMAGE_URL || 'https://api.divyamfin.com'}/${activeCourse.thumbnail}` 
     : bannerImg

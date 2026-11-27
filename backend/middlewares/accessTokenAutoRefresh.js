@@ -2,6 +2,7 @@ import { Token } from "../utils/index.js";
 import jwt from "jsonwebtoken";
 import DeviceApproval from "../models/DeviceApproval.js";
 import UserRefreshToken from "../models/UserRefreshToken.js";
+import User from "../models/user.js";
 
 const accessTokenAutoRefresh = async (req, res, next) => {
   try {
@@ -47,6 +48,29 @@ const accessTokenAutoRefresh = async (req, res, next) => {
           isNewDeviceLogin: true,
           message: "Session expired. Please log in again.",
         });
+      }
+
+      // Align with passport JWT strategy (prevents plain-text "Unauthorized" from passport)
+      try {
+        const user = await User.findById(decodedUser._id)
+          .select("isBanned status isActive passwordChangedAt")
+          .lean();
+        if (!user) {
+          isTokenValid = false;
+        } else if (user.isBanned === true || user.status === "inactive" || user.isActive === false) {
+          return res.status(403).json({
+            success: false,
+            message: "Your account is inactive or banned.",
+          });
+        } else if (user.passwordChangedAt && decodedUser.iat) {
+          const changedAtSec = Math.floor(new Date(user.passwordChangedAt).getTime() / 1000);
+          if (decodedUser.iat < changedAtSec) {
+            isTokenValid = false;
+          }
+        }
+      } catch (sessionErr) {
+        console.error("Session validation failed:", sessionErr);
+        isTokenValid = false;
       }
     }
 

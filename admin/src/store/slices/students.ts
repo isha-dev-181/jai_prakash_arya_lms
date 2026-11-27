@@ -1,10 +1,19 @@
 import axios from "axios";
 // Remove duplicate import of createAsyncThunk
 
+export interface BulkImportRowResult {
+  row?: number;
+  success?: boolean;
+  errors?: string[];
+  isNewUser?: boolean;
+  skipped?: boolean;
+  renewed?: boolean;
+  note?: string;
+}
+
 export interface BulkEnrollResponse {
-  success: boolean;
   message?: string;
-  students?: Student[];
+  results?: BulkImportRowResult[];
 }
 
 export const bulkEnrollStudents = createAsyncThunk<
@@ -13,7 +22,7 @@ export const bulkEnrollStudents = createAsyncThunk<
   { rejectValue: string }
 >("students/bulkEnrollStudents", async (formData, { rejectWithValue }) => {
   try {
-    const response = await axiosInstance.post("/bulk-import", formData, {
+    const response = await axiosInstance.post("/checkout/import-students", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
     return response.data as BulkEnrollResponse;

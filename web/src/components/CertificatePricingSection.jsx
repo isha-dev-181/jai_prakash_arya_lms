@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/all'
-import certificateImg from '../assets/images/certi-new-two.png'
+import DivyamCertificatePreview from './DivyamCertificatePreview'
 import { useLanguage } from '../context/LanguageContext'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -20,14 +20,16 @@ const CertificatePricingSection = ({ course }) => {
    const { user: profileUser } = useSelector(state => state.profile)
    
    const user = authUser || profileUser
-   const displayName = user?.fullName || user?.name || "John Doe"
+   const displayName = user?.fullName || user?.name || "[Student Name]"
    
-   const formattedDate = new Date().toLocaleDateString('en-US', { 
-      month: 'long', 
-      day: 'numeric', 
-      year: 'numeric' 
-   });
-   const courseTitle = course?.title || "Masterclass";
+   const formattedDate = user
+      ? new Date().toLocaleDateString('en-US', {
+         month: 'long',
+         day: 'numeric',
+         year: 'numeric'
+      })
+      : '[Completion Date]'
+   const courseTitle = course?.title || "[Course Name]"
 
    const [selectedPlanId, setSelectedPlanId] = useState(null)
    const containerRef = useRef(null)
@@ -85,42 +87,35 @@ const CertificatePricingSection = ({ course }) => {
 
          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-start">
 
-             {/* 2. Certificate Showcase (Left - 5 cols) */}
+             {/* 2. Certificate Showcase (Left - 6 cols) */}
              <div className="lg:col-span-6 reveal-item lg:mb-32 md:mb-0 relative group lg:sticky lg:top-32">
-                <div className="absolute -inset-4 bg-amber-400/10 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-                <div className="relative border-8 border-slate-200 bg-white p-2 shadow-2xl overflow-hidden rounded-xl">
-                   <img
-                      src={course?.certificateImage ? `https://api.divyamfin.com/${course.certificateImage}` : certificateImg}
-                      alt="Vanguard Architect Certificate"
-                      className="w-full h-auto transition-all duration-1000"
-                   />
-
-                   {/* USER NAME OVERLAY - Positioned above the line */}
-                   <div className="absolute top-[52%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none">
-                      <span className="font-montserrat font-medium italic text-dark/80 text-[clamp(1rem,2.2vw,1.8rem)] leading-none">
-                         {displayName}
-                      </span>
-                   </div>
-
-                   {/* COURSE INFO OVERLAY - Positioned just below the physical line */}
-                   <div className="absolute top-[58%] left-1/2 -translate-x-1/2 w-full text-center pointer-events-none px-12">
-                      <p className="font-newsreader !font-medium italic text-dark/80 text-[clamp(0.3rem,0.9vw,0.6rem)] leading-tight">
-                         has successfully completed the cohort <span className="text-dark font-semibold">{courseTitle}</span>
-                         <br />
-                         Masterclass on <span className="text-dark font-semibold">{formattedDate}</span>
-                      </p>
-                   </div>
-
-                   {/* FIXED RIBBON BADGE */}
-                   <div className="absolute top-4 right-8 w-14 h-20 bg-accent flex items-center justify-center p-3 clip-path-ribbon shadow-xl z-10">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" className="text-slate-950">
-                         <path d="M12 15L15 21L12 19L9 21L12 15Z" fill="currentColor" />
-                         <circle cx="12" cy="10" r="7" stroke="currentColor" strokeWidth="2.5" />
-                      </svg>
-                   </div>
+                <div className="relative border border-slate-200 bg-white p-2 sm:p-3 shadow-lg overflow-hidden rounded-2xl">
+                   {course?.certificateImage ? (
+                      <img
+                         src={`https://api.divyamfin.com/${course.certificateImage}`}
+                         alt={course?.certificateTitle || "Divyam Fincap Services Certificate"}
+                         className="w-full h-auto rounded-xl transition-all duration-700"
+                      />
+                   ) : (
+                      <DivyamCertificatePreview
+                         studentName={displayName}
+                         courseName={courseTitle}
+                         completionDate={formattedDate}
+                         serialNumber={user ? 'CERT-DIVYAM-PREVIEW' : '[Credential ID]'}
+                         certTitle={course?.certificateTitle || 'Certificate of Completion'}
+                         instructorName={course?.certificateIssuerName || 'CA Arpit Suresh Kabra'}
+                         instructorTitle={course?.certificateIssuerTitle || 'Founder & Lead Instructor'}
+                         className="rounded-xl"
+                      />
+                   )}
                 </div>
-                <div className="mt-8 space-y-4">
-                   <p className="font-jetbrains text-[9px] text-amber-700 tracking-[0.5em] uppercase text-center md:text-left font-bold">{course?.certificateTitle || "Certification Protocol Available Upon Completion"}</p>
+                <div className="mt-5 flex items-center justify-between gap-4">
+                   <p className="font-inter text-xs text-slate-500 tracking-wide uppercase font-semibold">
+                      {course?.certificateTitle || "Verifiable Certificate of Completion"}
+                   </p>
+                   <span className="text-[11px] font-mono text-accent font-semibold">
+                      Divyam Fincap Services
+                   </span>
                 </div>
              </div>
 
@@ -132,13 +127,8 @@ const CertificatePricingSection = ({ course }) => {
                          key={plan.id}
                          onClick={() => setSelectedPlanId(plan.id)}
                          className={`relative cursor-pointer p-8 md:p-10 border rounded-2xl transition-all duration-500 overflow-hidden group
-                       ${selectedPlanId === plan.id ? 'border-amber-400 bg-amber-50/70 ring-2 ring-amber-400/40 shadow-lg' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+                       ${selectedPlanId === plan.id ? 'border-accent bg-blue-50/70 ring-2 ring-accent/25 shadow-lg' : 'border-slate-200 bg-white hover:border-slate-300'}`}
                       >
-                         {/* Selection Glow */}
-                         {selectedPlanId === plan.id && (
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/20 blur-[60px]" />
-                         )}
-
                          <div className="flex justify-between items-center">
                             <div className="space-y-1">
                                <h3 className="font-newsreader italic text-3xl md:text-4xl text-slate-900 leading-none font-extralight tracking-tight">
@@ -151,15 +141,15 @@ const CertificatePricingSection = ({ course }) => {
 
                             <div className="flex items-center gap-8">
                                <div className="flex flex-col items-end">
-                                  <span className="font-newsreader italic text-3xl md:text-5xl text-amber-700 font-normal">₹{plan.price}</span>
+                                  <span className="font-newsreader italic text-3xl md:text-5xl text-accent font-normal">₹{plan.price}</span>
                                   <span className="font-jetbrains text-[7px] text-slate-400 uppercase tracking-widest">Single Access</span>
                                </div>
 
                                {/* Custom Selection Circle */}
                                <div className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all duration-500
-                              ${selectedPlanId === plan.id ? 'border-amber-400 bg-accent' : 'border-slate-300 group-hover:border-amber-400'}`}>
+                              ${selectedPlanId === plan.id ? 'border-accent bg-accent' : 'border-slate-300 group-hover:border-accent'}`}>
                                   {selectedPlanId === plan.id && (
-                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-slate-950">
+                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-white">
                                         <path d="M20 6L9 17L4 12" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
                                      </svg>
                                   )}
@@ -175,10 +165,10 @@ const CertificatePricingSection = ({ course }) => {
               ${selectedPlanId ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'}`}>
                    <button
                       onClick={handleContinue}
-                       className="w-full relative group bg-accent px-6 md:px-12 py-6 md:py-7 flex items-center justify-center gap-4 md:gap-6 hover:scale-[1.02] active:scale-95 transition-all duration-500 rounded-full shadow-accent-soft"
+                       className="w-full relative group bg-accent hover:bg-[#00285c] px-6 md:px-12 py-6 md:py-7 flex items-center justify-center gap-4 md:gap-6 hover:scale-[1.01] active:scale-95 transition-all duration-300 rounded-full shadow-accent-soft"
                     >
-                       <span className="relative z-10 font-jetbrains text-slate-950 text-[10px] md:text-xs font-black tracking-[0.3em] md:tracking-[0.6em] uppercase whitespace-nowrap">Continue to Buy</span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="relative z-10 stroke-slate-950 group-hover:translate-x-2 transition-transform duration-500">
+                       <span className="relative z-10 font-jetbrains text-white text-[10px] md:text-xs font-black tracking-[0.3em] md:tracking-[0.6em] uppercase whitespace-nowrap">Continue to Buy</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="relative z-10 stroke-white group-hover:translate-x-2 transition-transform duration-500">
                          <path d="M5 12h14M12 5l7 7-7 7" strokeWidth="3" />
                       </svg>
                    </button>

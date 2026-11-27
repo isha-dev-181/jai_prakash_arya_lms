@@ -11,7 +11,6 @@ import Certificate from "../models/Certificate.js";
 import UserService from "../service/userService.js";
 import User from "../models/user.js";
 import { Token } from "../utils/index.js"; // contains generateToken, setTokensCookies, etc.
-import { initRedis } from "../config/redisClient.js";
 import emailService from '../utils/emailService.js';
 import notificationService from '../utils/notificationService.js';
 import jwt from 'jsonwebtoken';
@@ -1196,7 +1195,16 @@ export const getMyEnrollments = async (req, res) => {
       progressCourseIds.length
         ? Course.find({ _id: { $in: progressCourseIds } })
           .select('modules')
-          .populate({ path: 'modules', select: 'lessons', populate: { path: 'lessons', select: 'type' } })
+          .populate({
+            path: 'modules',
+            match: { isPublished: { $ne: false } },
+            select: 'lessons isPublished',
+            populate: {
+              path: 'lessons',
+              match: { isDeleted: { $ne: true } },
+              select: 'type isDeleted',
+            },
+          })
           .lean()
         : [],
       // Completed counts — one aggregation per collection, grouped by courseId
@@ -1238,7 +1246,7 @@ export const getMyEnrollments = async (req, res) => {
       for (const module of c.modules) {
         if (!module || !module.lessons) continue;
         for (const lesson of module.lessons) {
-          if (lesson.type === 'video-lesson') totalItems++;
+          if (lesson.type === 'video' || lesson.type === 'video-lesson') totalItems++;
           if (lesson.type === 'quiz') totalItems++;
           if (lesson.type === 'assignment') totalItems++;
         }
@@ -1338,7 +1346,7 @@ export const getMyEnrollments = async (req, res) => {
           let iscompleted = enrollment.iscompleted;
 
           // If the course is completed on-the-fly, but not in DB or no certificate is generated
-          if (progress === 100 && (!iscompleted || !certificate)) {
+          if ((progress === 100 || iscompleted) && (!iscompleted || !certificate)) {
             try {
               const { autoGenerateCertificate } = await import('../utils/certificateGeneratorHelper.js');
               const newCert = await autoGenerateCertificate(userId, courseDoc._id);
@@ -1358,6 +1366,7 @@ export const getMyEnrollments = async (req, res) => {
 
           populatedEnrollments.push({
             ...enrollment,
+            progressPercentage: Math.max(enrollment.progressPercentage || 0, progress),
             iscompleted,
             course,
             certificate,
@@ -1418,7 +1427,7 @@ export const getMyEnrollments = async (req, res) => {
             certificate = certificateMap.get(courseIdStr) || null;
 
             // If the course plan is completed on-the-fly, but not in DB or no certificate is generated
-            if (progress === 100 && (!iscompleted || !certificate)) {
+            if ((progress === 100 || iscompleted) && (!iscompleted || !certificate)) {
               try {
                 const { autoGenerateCertificate } = await import('../utils/certificateGeneratorHelper.js');
                 const newCert = await autoGenerateCertificate(userId, courseDoc._id);
@@ -1438,6 +1447,7 @@ export const getMyEnrollments = async (req, res) => {
           }
           populatedEnrollments.push({
             ...enrollment,
+            progressPercentage: course ? Math.max(enrollment.progressPercentage || 0, course.overallProgress || 0) : enrollment.progressPercentage,
             iscompleted,
             course,
             coursePlan: plan,
@@ -2047,7 +2057,74 @@ export const checkOrder = async (req, res) => {
 //   }
 // };
 
+function getImportStudentsSheetData(workbook) {
+  const names = workbook.SheetNames || [];
+  const namedSheet = names.find((n) => /^students?$/i.test(String(n).trim()));
 
+  const readSheet = (sheetName) => {
+    if (!sheetName) return { sheetName: null, rows: [] };
+    const sheet = workbook.Sheets[sheetName];
+    return { sheetName, rows: xlsx.utils.sheet_to_json(sheet) };
+  };
+
+  let { sheetName, rows } = readSheet(namedSheet || names[0]);
+
+  if (!rows.length && names[1] && names[1] !== sheetName) {
+    ({ sheetName, rows } = readSheet(names[1]));
+  }
+
+  return { sheetName, rows };
+}
+
+export const downloadImportStudentsTemplate = async (req, res) => {
+  try {
+    const headers = [
+      "Name",
+      "Email",
+      "Phone No",
+      "Password",
+      "Purchase Date",
+      "Expiring On",
+    ];
+    const ws = xlsx.utils.aoa_to_sheet([
+      headers,
+      [
+        "Jane Doe",
+        "jane.doe@example.com",
+        "9876543210",
+        "",
+        "2025-01-15",
+        "2026-09-10",
+      ],
+      [
+        "John Smith",
+        "john.smith@example.com",
+        "+919876543210",
+        "",
+        "",
+        "",
+      ],
+    ]);
+    const wb = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(wb, ws, "Students");
+    const buffer = xlsx.write(wb, { type: "buffer", bookType: "xlsx" });
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="student-bulk-import-template.xlsx"'
+    );
+    return res.send(buffer);
+  } catch (err) {
+    console.error("Download import template error:", err);
+    return res
+      .status(500)
+      .json({ message: "Failed to generate template", error: err.message });
+  }
+};
 
 export const importStudents = async (req, res) => {
   try {
@@ -2056,20 +2133,17 @@ export const importStudents = async (req, res) => {
 
     const filePath = req.file.path;
     const workbook = xlsx.readFile(filePath);
-    const sheetName = workbook.SheetNames[1];
+    const { sheetName, rows } = getImportStudentsSheetData(workbook);
     if (!sheetName)
       return res.status(400).json({ message: "Sheet not found in Excel file" });
-
-    const sheet = workbook.Sheets[sheetName];
-    const rows = xlsx.utils.sheet_to_json(sheet);
     const courseId = req.body.courseId;
     const courseBundleId = req.body.courseBundleId;
 
     if (rows.length === 0) return res.status(400).json({ message: "Excel file is empty" });
 
     // Log column names for debugging
-    const columnNames = Object.keys(rows[1]);
-    console.log("📋 Excel Column Names:", columnNames);
+    const columnNames = Object.keys(rows[0] || {});
+    console.log("📋 Excel Column Names:", columnNames, "Sheet:", sheetName);
 
     const results = [];
     let CoursePlan = null;
@@ -2968,18 +3042,8 @@ export const buyNow = async (req, res) => {
     //   oldAccessTokenExp = decoded?.exp ? decoded.exp * 1000 : null;
     // }
 
-    const { accessToken, refreshToken, accessTokenExp, refreshTokenExp } =
+    const { accessToken, refreshToken } =
       await Token.generateTokens(guestUser);
-
-    const redis = await initRedis();
-
-    if (redis) {
-      const accessTTL = Math.max(1, Math.floor((accessTokenExp - Date.now()) / 1000));
-      const refreshTTL = Math.max(1, Math.floor((refreshTokenExp - Date.now()) / 1000));
-
-      await redis.set(`accessToken:${accessToken}`, "valid", { EX: accessTTL });
-      await redis.set(`refreshToken:${refreshToken}`, userId.toString(), { EX: refreshTTL });
-    }
 
     Token.setTokensCookies(res, accessToken, refreshToken);
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { X, Save, Loader2, Trash2 } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { getModuleById, updateModule } from "../../store/slices/module";
+import { getModuleById, updateModule, deleteModule } from "../../store/slices/module";
 
 const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_URL || "";
 
@@ -11,7 +11,6 @@ const EditModulePopup = ({ module, courseId, onClose, onModuleUpdated }) => {
 
     // ─── Fetch state ───────────────────────────────────────────────
     const [fetching, setFetching] = useState(true);
-    const [fetchError, setFetchError] = useState("");
 
     // ─── Form state (populated after fetch) ────────────────────────
     const [form, setForm] = useState({
@@ -34,19 +33,16 @@ const EditModulePopup = ({ module, courseId, onClose, onModuleUpdated }) => {
     // ─── Fetch fresh module data on open ───────────────────────────
     useEffect(() => {
         if (!moduleId) {
-            setFetchError("Invalid module ID");
             setFetching(false);
             return;
         }
 
         setFetching(true);
-        setFetchError("");
 
         const token = localStorage.getItem("token") || "";
         dispatch(getModuleById({ moduleId, token }))
             .unwrap()
             .then((data) => {
-                // data is the module object returned from the API
                 const m = data?.module || data || {};
                 setForm({
                     title: m.title || module.title || "",
@@ -58,8 +54,7 @@ const EditModulePopup = ({ module, courseId, onClose, onModuleUpdated }) => {
                 setExistingImage(m.image || module.image || null);
             })
             .catch(() => {
-                // On fetch failure fall back to props — still allow editing
-                setFetchError("Could not load latest data. Showing cached data.");
+                // Keep list data from props; no banner (edit/delete still works)
             })
             .finally(() => {
                 setFetching(false);
@@ -108,17 +103,8 @@ const EditModulePopup = ({ module, courseId, onClose, onModuleUpdated }) => {
         setSaving(true);
         setError("");
         try {
-            await dispatch(updateModule({
-                moduleId,
-                courseId,
-                title: form.title,
-                description: form.description,
-                order: form.order || 1,
-                estimatedDuration: form.estimatedDuration,
-                isPublished: false,
-            })).unwrap();
-            if (onModuleUpdated) onModuleUpdated();
-            window?.location.reload();
+            await dispatch(deleteModule({ moduleId })).unwrap();
+            if (onModuleUpdated) onModuleUpdated({ deletedModuleId: moduleId });
             onClose();
         } catch {
             setError("Failed to delete module.");
@@ -192,13 +178,6 @@ const EditModulePopup = ({ module, courseId, onClose, onModuleUpdated }) => {
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        {/* Fetch warning */}
-                        {fetchError && (
-                            <div className="text-amber-700 text-sm bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
-                                {fetchError}
-                            </div>
-                        )}
-
                         {/* Title */}
                         <div>
                             <label className="block text-sm font-medium mb-1">Title *</label>

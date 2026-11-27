@@ -434,174 +434,186 @@ const EditCreateCertificateTemplate = () => {
   const getData = async () => {
     try {
       const response = await dispatch(fetchCertificateById(certificateId));
+      if (response.meta.requestStatus === "rejected" || !response.payload?.data) {
+        const message =
+          (typeof response.payload === "string"
+            ? response.payload
+            : response.payload?.message) ||
+          "Failed to load certificate template";
+        setPopup({ isVisible: true, message, type: "error" });
+        return;
+      }
+
       const data = response.payload.data;
       const elements = data.elements || {};
-      console.log("Fetched certificate data:", data);
 
       setTemplateInfo({
         locale: data.locale || "EN",
         title: data.title || "Course Completion Certificate",
         type: data.type || "course",
         status: data.status || "publish",
-        backgroundImage: `${imageUrl}/${data.image}` || null,
+        backgroundImage: data.image
+          ? `${imageUrl}/${data.image}`
+          : null,
       });
 
       setElements({
         title: {
-          content: elements.title.content || "Certificate of Completion",
-          font_size: elements.title.font_size || "32",
-          font_color: elements.title.font_color || "#8B0000",
-          styles: elements.title.styles || "font-family: Arial;",
-          font_weight_bold: elements.title.font_weight_bold || true,
-          text_center: elements.title.text_center || true,
-          enable: elements.title.enable || true,
+          content:
+            elements?.title?.content || "Certificate of Completion",
+          font_size: elements?.title?.font_size || "32",
+          font_color: elements?.title?.font_color || "#8B0000",
+          styles: elements?.title?.styles || "font-family: Arial;",
+          font_weight_bold: elements?.title?.font_weight_bold ?? true,
+          text_center: elements?.title?.text_center ?? true,
+          enable: elements?.title?.enable ?? true,
           position: {
-            x: elements.title.position_x || 400,
-            y: elements.title.position_y || 80,
-          }, // Fixed position for title
-          draggable: elements.title.draggable || false,
+            x: elements?.title?.position_x || 400,
+            y: elements?.title?.position_y || 80,
+          },
+          draggable: elements?.title?.draggable ?? false,
         },
         subtitle: {
-          content: "Awarded for Excellence",
-          font_size: elements.subtitle.font_size || "20",
-          font_color: elements.subtitle.font_color || "#8B0000",
-          text_center: elements.subtitle.text_center || true,
-          enable: elements.subtitle.enable || true,
+          content: elements?.subtitle?.content || "Awarded for Excellence",
+          font_size: elements?.subtitle?.font_size || "20",
+          font_color: elements?.subtitle?.font_color || "#C59B27",
+          text_center: elements?.subtitle?.text_center ?? true,
+          enable: elements?.subtitle?.enable ?? true,
           position: {
-            x: elements.subtitle.position_x || 400,
-            y: elements.subtitle.position_y || 130,
+            x: elements?.subtitle?.position_x || 400,
+            y: elements?.subtitle?.position_y || 130,
           },
-          draggable: elements.subtitle.draggable || true,
+          draggable: elements?.subtitle?.draggable ?? true,
         },
         body: {
-          content: elements.body.content || "This certificate is awarded to",
-          font_size: elements.body.font_size || "16",
-          font_color: elements.body.font_color || "#000",
-          text_center: elements.body.text_center || true,
-          enable: elements.body.enable || true,
+          content:
+            elements?.body?.content || "This certificate is proudly presented to",
+          font_size: elements?.body?.font_size || "16",
+          font_color: elements?.body?.font_color || "#64748B",
+          text_center: elements?.body?.text_center ?? true,
+          enable: elements?.body?.enable ?? true,
           position: {
-            x: elements.body.position_x || 400,
-            y: elements.body.position_y || 200,
+            x: elements?.body?.position_x || 400,
+            y: elements?.body?.position_y || 200,
           },
-          draggable: elements.body.draggable || true,
+          draggable: elements?.body?.draggable ?? true,
         },
         student_name: {
-          content: elements.student_name.content || "[student_name]",
-          font_size: elements.student_name.font_size || "28",
-          font_color: elements.student_name.font_color || "#000",
-          font_weight_bold: elements.student_name.font_weight_bold || true,
-          text_center: elements.student_name.text_center || true,
-          enable: elements.student_name.enable || true,
+          content: elements?.student_name?.content || "[student_name]",
+          font_size: elements?.student_name?.font_size || "28",
+          font_color: elements?.student_name?.font_color || "#003375",
+          font_weight_bold: elements?.student_name?.font_weight_bold ?? true,
+          text_center: elements?.student_name?.text_center ?? true,
+          enable: elements?.student_name?.enable ?? true,
           position: {
-            x: elements.student_name.position_x || 400,
-            y: elements.student_name.position_y || 250,
+            x: elements?.student_name?.position_x || 400,
+            y: elements?.student_name?.position_y || 250,
           },
-          draggable: elements.student_name.draggable || true,
+          draggable: elements?.student_name?.draggable ?? true,
         },
         completion_text: {
           content:
             elements?.completion_text?.content ||
-            "for successfully completing the course.",
+            "for successfully completing the Corporate Loan & Credit Analysis program.",
           font_size: elements?.completion_text?.font_size || "16",
-          font_color: elements?.completion_text?.font_color || "#000",
-          text_center: elements?.completion_text?.text_center || true,
-          enable: elements?.completion_text?.enable || true,
+          font_color: elements?.completion_text?.font_color || "#475569",
+          text_center: elements?.completion_text?.text_center ?? true,
+          enable: elements?.completion_text?.enable ?? true,
           position: {
             x: elements?.completion_text?.position_x || 400,
             y: elements?.completion_text?.position_y || 300,
           },
-          draggable: elements?.completion_text?.draggable || true,
+          draggable: elements?.completion_text?.draggable ?? true,
         },
         date: {
-          content: elements.date.content || "[date]",
-          font_size: elements.date.font_size || "14",
-          font_color: elements.date.font_color || "#000",
-          display_date: elements.date.display_date || "textual",
-          text_center: elements.date.text_center || true,
-          enable: elements.date.enable || true,
+          content: elements?.date?.content || "Issued on [date]",
+          font_size: elements?.date?.font_size || "14",
+          font_color: elements?.date?.font_color || "#64748B",
+          display_date: elements?.date?.display_date || "textual",
+          text_center: elements?.date?.text_center ?? true,
+          enable: elements?.date?.enable ?? true,
           position: {
-            x: elements.date.position_x || 400,
-            y: elements.date.position_y || 400,
+            x: elements?.date?.position_x || 400,
+            y: elements?.date?.position_y || 400,
           },
-          draggable: elements.date.draggable || true,
+          draggable: elements?.date?.draggable ?? true,
         },
         instructor_name: {
-          content: elements.instructor_name.content || "[instructor_name]",
-          font_size: elements.instructor_name.font_size || "14",
-          font_color: elements.instructor_name.font_color || "#000",
-          text_center: elements.instructor_name.text_center || false,
-          enable: elements.instructor_name.enable || true,
+          content:
+            elements?.instructor_name?.content || "CA Arpit Suresh Kabra",
+          font_size: elements?.instructor_name?.font_size || "14",
+          font_color: elements?.instructor_name?.font_color || "#003375",
+          text_center: elements?.instructor_name?.text_center ?? false,
+          enable: elements?.instructor_name?.enable ?? true,
           position: {
-            x: elements.instructor_name.position_x || 100,
-            y: elements.instructor_name.position_y || 500,
+            x: elements?.instructor_name?.position_x || 100,
+            y: elements?.instructor_name?.position_y || 500,
           },
-          draggable: elements.instructor_name.draggable || true,
+          draggable: elements?.instructor_name?.draggable ?? true,
         },
         platform_name: {
-          content: elements.platform_name.content || "[platform_name]",
-          font_size: elements.platform_name.font_size || "14",
-          font_color: elements.platform_name.font_color || "#000",
-          text_center: elements.platform_name.text_center || false,
-          enable: elements.platform_name.enable || true,
+          content:
+            elements?.platform_name?.content || "Divyam Fincap Services",
+          font_size: elements?.platform_name?.font_size || "14",
+          font_color: elements?.platform_name?.font_color || "#003375",
+          text_center: elements?.platform_name?.text_center ?? false,
+          enable: elements?.platform_name?.enable ?? true,
           position: {
-            x: elements.platform_name.position_x || 100,
-            y: elements.platform_name.position_y || 520,
+            x: elements?.platform_name?.position_x || 100,
+            y: elements?.platform_name?.position_y || 520,
           },
-          draggable: elements.platform_name.draggable || true,
+          draggable: elements?.platform_name?.draggable ?? true,
         },
-        // qr_code: {
-        //   content: "[qr_code]",
-        //   image_size: "80",
-        //   image: null,
-        //   enable: true,
-        //   position: { x: 400, y: 450 },
-        //   draggable: true,
-        // },
         hint: {
-          content: elements.hint.content || "Verify at lms.rocket-soft.org",
-          font_size: elements.hint.font_size || "12",
-          font_color: elements.hint.font_color || "#666",
-          text_center: elements.hint.text_center || true,
-          enable: elements.hint.enable || true,
+          content:
+            elements?.hint?.content || "Verify at learning.divyamfin.com",
+          font_size: elements?.hint?.font_size || "12",
+          font_color: elements?.hint?.font_color || "#64748B",
+          text_center: elements?.hint?.text_center ?? true,
+          enable: elements?.hint?.enable ?? true,
           position: {
-            x: elements.hint.position_x || 400,
-            y: elements.hint.position_y || 550,
+            x: elements?.hint?.position_x || 400,
+            y: elements?.hint?.position_y || 550,
           },
-          draggable: elements.hint.draggable || true,
+          draggable: elements?.hint?.draggable ?? true,
         },
         platform_signature: {
           content:
-            elements.platform_signature.content || "[platform_signature]",
-          image: `${imageUrl}/${elements.platform_signature.image}` || null,
-          image_size: elements.platform_signature.image_size || "120",
-          enable: elements.platform_signature.enable || true,
+            elements?.platform_signature?.content || "[platform_signature]",
+          image: elements?.platform_signature?.image
+            ? `${imageUrl}/${elements.platform_signature.image}`
+            : null,
+          image_size: elements?.platform_signature?.image_size || "120",
+          enable: elements?.platform_signature?.enable ?? true,
           position: {
-            x: elements.platform_signature.position_x || 400,
-            y: elements.platform_signature.position_y || 480,
+            x: elements?.platform_signature?.position_x || 400,
+            y: elements?.platform_signature?.position_y || 480,
           },
-          draggable: elements.platform_signature.draggable || true,
+          draggable: elements?.platform_signature?.draggable ?? true,
         },
         stamp: {
-          content: elements.stamp.content || "[stamp]",
-          image: `${imageUrl}/${elements.stamp.image}` || null,
-          image_size: elements.stamp.image_size || "120",
-          enable: elements.stamp.enable || true,
+          content: elements?.stamp?.content || "[stamp]",
+          image: elements?.stamp?.image
+            ? `${imageUrl}/${elements.stamp.image}`
+            : null,
+          image_size: elements?.stamp?.image_size || "120",
+          enable: elements?.stamp?.enable ?? true,
           position: {
-            x: elements.stamp.position_x || 500,
-            y: elements.stamp.position_y || 450,
+            x: elements?.stamp?.position_x || 500,
+            y: elements?.stamp?.position_y || 450,
           },
-          draggable: elements.stamp.draggable || true,
+          draggable: elements?.stamp?.draggable ?? true,
         },
         user_certificate_additional: {
           content:
-            elements.user_certificate_additional.content ||
+            elements?.user_certificate_additional?.content ||
             "[user_certificate_additional]",
-          enable: elements.user_certificate_additional.enable || false,
+          enable: elements?.user_certificate_additional?.enable ?? false,
           position: {
-            x: elements.user_certificate_additional.position_x || 400,
-            y: elements.user_certificate_additional.position_y || 400,
+            x: elements?.user_certificate_additional?.position_x || 400,
+            y: elements?.user_certificate_additional?.position_y || 400,
           },
-          draggable: elements.user_certificate_additional.draggable || true,
+          draggable: elements?.user_certificate_additional?.draggable ?? true,
         },
       });
     } catch (error) {
@@ -636,13 +648,25 @@ const EditCreateCertificateTemplate = () => {
     }
 
     const content = element.content
-      .replace("[student_name]", "John Doe")
-      .replace("[instructor_name]", "Jane Smith")
-      .replace("[platform_name]", "LMS Platform")
-      .replace("[date]", new Date().toLocaleDateString());
+      .replace(/\[student_name\]/g, "[Student Name]")
+      .replace(/\[course_name\]/g, "[Course Name]")
+      .replace(/\[instructor_name\]/g, "CA Arpit Suresh Kabra")
+      .replace(/\[platform_name\]/g, "Divyam Fincap Services")
+      .replace(/\[serial_number\]/g, "[Credential ID]")
+      .replace(/\[date\]/g, "[Completion Date]");
 
     const isDragging = draggedElement === elementKey;
     const isTitle = elementKey === "title";
+
+    const parsedStyles: React.CSSProperties = {};
+    if (element.styles) {
+      element.styles.split(";").forEach((rule) => {
+        const [prop, val] = rule.split(":").map((s) => s?.trim());
+        if (!prop || !val) return;
+        const camel = prop.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+        (parsedStyles as Record<string, string>)[camel] = val;
+      });
+    }
 
     return (
       <div
@@ -657,7 +681,7 @@ const EditCreateCertificateTemplate = () => {
           color: element.font_color,
           fontWeight: element.font_weight_bold ? "bold" : "normal",
           textAlign: element.text_center ? "center" : "left",
-          maxWidth: element.text_center ? "500px" : "400px",
+          maxWidth: element.text_center ? "620px" : "420px",
           wordWrap: "break-word",
           cursor: element.draggable ? "move" : "default",
           userSelect: "none",
@@ -669,6 +693,7 @@ const EditCreateCertificateTemplate = () => {
             ? "rgba(59, 130, 246, 0.1)"
             : "transparent",
           borderRadius: "4px",
+          ...parsedStyles,
         }}
         className={`${
           element.draggable

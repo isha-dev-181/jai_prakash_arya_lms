@@ -7,6 +7,7 @@ import { fetchMyEnrollments } from '../redux/slices/enrollmentSlice'
 import { useLanguage } from '../context/LanguageContext'
 import ReceiptModal from '../components/dashboard/ReceiptModal'
 import RefundModal from '../components/dashboard/RefundModal'
+import { API_BASE } from '../utils/apiBase'
 
 const Purchases = () => {
   const dispatch = useDispatch()
@@ -198,13 +199,14 @@ const Purchases = () => {
                            {/* Certificate Link if available */}
                            {item.certificate && (
                              <a 
-                               href={`https://api.divyamfin.com/${item.certificate.certificate_url}`} 
+                               href={`${API_BASE}/certificates/${item.certificate._id || item.certificate.id}/view`} 
                                target="_blank" 
                                rel="noreferrer"
                                className="text-xs font-semibold text-accent hover:text-white transition-colors bg-blue-50 hover:bg-accent px-2.5 py-1.5 rounded-lg border border-blue-200 flex items-center gap-1 shadow-2xs"
                                title="View Verifiable Certificate"
                              >
                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                               <span>Certificate</span>
                              </a>
                            )}
                         </div>

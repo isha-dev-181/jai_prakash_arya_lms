@@ -136,7 +136,7 @@ const DashboardSidebar = () => {
                <path d="M22 4L12 14.01l-3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <p className="font-newsreader italic text-3xl md:text-4xl text-slate-900 font-bold leading-none">
-               {stats.completedCourses || '0'}
+               {stats.completedModules ?? stats.completedCourses ?? '0'}
             </p>
             <p className="font-jetbrains text-[10px] text-slate-500 uppercase tracking-wider font-bold">{t('completedModules')}</p>
          </div>

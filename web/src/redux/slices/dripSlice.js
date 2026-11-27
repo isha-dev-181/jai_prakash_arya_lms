@@ -1,8 +1,13 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import authorizedFetch from '../../utils/apiClient';
+import {
+  mergeLessonStatus,
+  mergeStatusMap,
+  normalizeLessonId,
+} from '../../utils/lessonStatusMerge';
 
 const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
 
-// Helper: simple concurrency limiter
 const runWithConcurrency = async (items, worker, concurrency = 5) => {
   const results = [];
   let i = 0;
@@ -21,7 +26,7 @@ const runWithConcurrency = async (items, worker, concurrency = 5) => {
   return results;
 };
 
-// Thunk: fetch unlock status + progress for an array of lessons
+/** Unlock/drip only — progress comes from progress-summary + live player hook */
 export const fetchLessonsStatus = createAsyncThunk(
   'drip/fetchLessonsStatus',
   async ({ userId, lessons }, thunkAPI) => {
@@ -30,10 +35,9 @@ export const fetchLessonsStatus = createAsyncThunk(
     const token = state?.auth?.token || null;
 
     const worker = async (lesson) => {
-      const targetId = lesson._id || lesson.id || lesson;
+      const targetId = normalizeLessonId(lesson._id || lesson.id || lesson);
       const targetType = 'lesson';
 
-      // POST check-unlock-conditions (include auth if available)
       const postHeaders = { 'Content-Type': 'application/json' };
       if (token) postHeaders['Authorization'] = `Bearer ${token}`;
       let checkResp = {};
@@ -47,53 +51,24 @@ export const fetchLessonsStatus = createAsyncThunk(
         checkResp = {};
       }
 
-      // GET progress
-      const progressUrl = `${BASE_URL}/courses/${lesson.courseId || lesson.course || ''}/lessons/${targetId}/progress`;
-      let progressResp = null;
-      try {
-        const getHeaders = {};
-        if (token) getHeaders['Authorization'] = `Bearer ${token}`;
-        const p = await fetch(progressUrl, { method: 'GET', headers: getHeaders });
-        if (p.ok) progressResp = await p.json();
-      } catch (e) {
-        progressResp = null;
-      }
+      const unlocked =
+        checkResp?.canUnlock === true ||
+        checkResp?.unlocked === true ||
+        checkResp?.allowed === true ||
+        false;
 
-      // Progress endpoint may return different shapes. Normalize common patterns:
-      // - { progress: 10 }
-      // - { percentage: 10 }
-      // - { success: true, data: { progressPercentage: 9.35, watchTime, sessionId, ... } }
-      let progress = 0;
-      if (progressResp) {
-        if (typeof progressResp.progress === 'number') progress = progressResp.progress;
-        else if (typeof progressResp.percentage === 'number') progress = progressResp.percentage;
-        else if (progressResp.success && progressResp.data && typeof progressResp.data.progressPercentage === 'number') {
-          progress = progressResp.data.progressPercentage;
-        } else if (typeof progressResp.progressPercentage === 'number') {
-          progress = progressResp.progressPercentage;
-        }
-      }
-      // API may return `canUnlock`, `unlocked` or `allowed`.
-      const unlocked = (checkResp?.canUnlock === true) || (checkResp?.unlocked === true) || (checkResp?.allowed === true) || false;
-
-      // Debug log to help trace mismatches between lesson IDs and responses
-      try {
-        // eslint-disable-next-line no-console
-        console.debug('[drip] lesson', targetId, { progress, unlocked, rawCheck: checkResp, rawProgress: progressResp });
-      } catch (e) {}
-
-      // Return normalized status
-      return { lessonId: targetId, progress, unlocked, rawCheck: checkResp, rawProgress: progressResp };
+      return {
+        lessonId: targetId,
+        unlocked,
+      };
     };
 
-    // Run with limited concurrency to avoid freezing the UI
     const results = await runWithConcurrency(lessons, worker, 6);
 
-    // Normalize into map
     const map = {};
     results.forEach((r) => {
       if (r && r.status === 'fulfilled' && r.value) {
-        map[r.value.lessonId] = { progress: r.value.progress, unlocked: r.value.unlocked };
+        map[r.value.lessonId] = { unlocked: r.value.unlocked };
       }
     });
 
@@ -101,20 +76,56 @@ export const fetchLessonsStatus = createAsyncThunk(
   }
 );
 
+export const fetchCourseProgressSummary = createAsyncThunk(
+  'drip/fetchCourseProgressSummary',
+  async (courseId, { rejectWithValue }) => {
+    try {
+      const res = await authorizedFetch(`/courses/${courseId}/progress-summary`);
+      const json = await res.json();
+      if (!res.ok) {
+        return rejectWithValue(json?.message || 'Failed to load course progress');
+      }
+      return json.data;
+    } catch (e) {
+      return rejectWithValue(e.message || 'Network error');
+    }
+  }
+);
+
 const dripSlice = createSlice({
   name: 'drip',
   initialState: {
     statuses: {},
+    courseSummary: null,
     loading: false,
     error: null,
   },
   reducers: {
     setLessonStatus(state, action) {
-      const { lessonId, status } = action.payload;
-      state.statuses[lessonId] = { ...(state.statuses[lessonId] || {}), ...status };
+      const lessonId = normalizeLessonId(action.payload.lessonId);
+      const status = action.payload.status || {};
+      if (!lessonId) return;
+      state.statuses[lessonId] = mergeLessonStatus(state.statuses[lessonId] || {}, status);
+    },
+    applyCourseSummaryToStatuses(state, action) {
+      const summary = action.payload;
+      if (!summary) return;
+      state.courseSummary = summary;
+      const lessons = summary.lessons || {};
+      const incoming = {};
+      Object.entries(lessons).forEach(([lessonId, row]) => {
+        const id = normalizeLessonId(lessonId);
+        if (!id) return;
+        incoming[id] = {
+          progress: row.progressPercentage ?? 0,
+          completed: Boolean(row.completed),
+        };
+      });
+      state.statuses = mergeStatusMap(state.statuses, incoming);
     },
     clearDrip(state) {
       state.statuses = {};
+      state.courseSummary = null;
       state.loading = false;
       state.error = null;
     },
@@ -127,14 +138,29 @@ const dripSlice = createSlice({
       })
       .addCase(fetchLessonsStatus.fulfilled, (state, action) => {
         state.loading = false;
-        state.statuses = { ...(state.statuses || {}), ...(action.payload || {}) };
+        state.statuses = mergeStatusMap(state.statuses, action.payload);
       })
       .addCase(fetchLessonsStatus.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error?.message || 'Failed to fetch drip statuses';
+      })
+      .addCase(fetchCourseProgressSummary.fulfilled, (state, action) => {
+        const summary = action.payload;
+        state.courseSummary = summary;
+        const lessons = summary?.lessons || {};
+        const incoming = {};
+        Object.entries(lessons).forEach(([lessonId, row]) => {
+          const id = normalizeLessonId(lessonId);
+          if (!id) return;
+          incoming[id] = {
+            progress: row.progressPercentage ?? 0,
+            completed: Boolean(row.completed),
+          };
+        });
+        state.statuses = mergeStatusMap(state.statuses, incoming);
       });
   },
 });
 
-export const { setLessonStatus, clearDrip } = dripSlice.actions;
+export const { setLessonStatus, applyCourseSummaryToStatuses, clearDrip } = dripSlice.actions;
 export default dripSlice.reducer;

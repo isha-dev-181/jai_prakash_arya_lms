@@ -15,7 +15,10 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { useNavigate } from "react-router";
-import { fetchCertificates } from "../../store/slices/certificate";
+import {
+  deleteCertificateTemplate,
+  fetchCertificates,
+} from "../../store/slices/certificate";
 
 interface Course {
   _id: string;
@@ -81,7 +84,8 @@ const DeleteModal: React.FC<{
 }> = ({ isOpen, onClose, onConfirm, assignment, isDeleting }) => {
   if (!isOpen || !assignment) return null;
 
-  const courseName = assignment.courseId?.title || "No Course";
+  const templateTitle =
+    assignment.assignmentId?.title || assignment.title || "this template";
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -97,7 +101,7 @@ const DeleteModal: React.FC<{
                 <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Delete Assignment
+                Delete Certificate Template
               </h3>
             </div>
             <button
@@ -109,19 +113,10 @@ const DeleteModal: React.FC<{
           </div>
           <div className="p-6">
             <p className="text-gray-600 dark:text-gray-300 mb-4">
-              Are you sure you want to delete the assignment{" "}
+              Are you sure you want to delete the certificate template{" "}
               <strong className="text-gray-900 dark:text-white">
-                "{assignment.assignmentId?.title || assignment.title}"
+                "{templateTitle}"
               </strong>
-              {courseName !== "No Course" && (
-                <>
-                  {" "}
-                  for course{" "}
-                  <strong className="text-gray-900 dark:text-white">
-                    "{courseName}"
-                  </strong>
-                </>
-              )}
               ?
             </p>
             <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -228,10 +223,14 @@ const CertificationList = () => {
 
       // Assuming the API returns data in this format
       if (response && response.templates) {
+        const total = response.totalCount ?? response.templates.length;
+        const limit = response.limit || pagination.limit;
         setAssignments(response.templates || []);
         setPagination({
-          page: pagination.page,
-          limit: pagination.limit,
+          total,
+          page: response.page || pagination.page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
         });
       } else {
         // Fallback if response structure is different
@@ -282,15 +281,19 @@ const CertificationList = () => {
     if (assignmentToDelete) {
       setIsDeleting(true);
       try {
-        console.log("🗑️ Deleting assignment");
-        // TODO: Implement deleteAssignment action
-        // await dispatch(deleteAssignment(assignmentToDelete._id)).unwrap();
-        toast.success("Assignment deleted successfully");
-        fetchData(); // Refresh data after deletion
+        await dispatch(
+          deleteCertificateTemplate(assignmentToDelete._id)
+        ).unwrap();
+        toast.success("Certificate template deleted successfully");
+        fetchData();
         closeDeleteModal();
-      } catch (error) {
+      } catch (error: any) {
         console.error("🗑️ Delete error:", error);
-        toast.error("Failed to delete assignment");
+        toast.error(
+          typeof error === "string"
+            ? error
+            : error?.message || "Failed to delete certificate template"
+        );
         setIsDeleting(false);
       }
     }
@@ -464,17 +467,17 @@ const CertificationList = () => {
                       <button
                         onClick={() => handleEditClick(assignment._id)}
                         className="text-blue-500 hover:text-blue-700 transition-colors"
-                        title="View Submission"
+                        title="Edit template"
                       >
                         <Pencil className="h-5 w-5" />
                       </button>
-                      {/* <button
-                      onClick={() => openDeleteModal(assignment)}
-                      className="text-red-500 hover:text-red-700 transition-colors"
-                      title="Delete Submission"
-                    >
-                      <Trash2 className="h-5 w-5" />
-                    </button> */}
+                      <button
+                        onClick={() => openDeleteModal(assignment)}
+                        className="text-red-500 hover:text-red-700 transition-colors"
+                        title="Delete template"
+                      >
+                        <Trash2 className="h-5 w-5" />
+                      </button>
                     </td>
                   </tr>
                 ))}

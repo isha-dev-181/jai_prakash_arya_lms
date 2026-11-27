@@ -1,6 +1,5 @@
 
 import AssignmentSubmissionService from "../service/assignmentSubmissionService.js";
-import { initRedis } from "../config/redisClient.js";
 
 const service = new AssignmentSubmissionService();
 
@@ -14,10 +13,6 @@ export const submitAssignment = async (req, res) => {
     };
 
     const submission = await service.submit(payload); // Fixed: Call submit on service instance
-
-    const redis = await initRedis();
-    await redis.del(`submissions:user:${req.user._id}`);
-    await redis.del(`submissions:assignment:${payload.assignmentId}`);
 
     res.status(201).json({
       success: true,
@@ -47,8 +42,6 @@ export const getMySubmissionByAssignment = async (req, res) => {
   try {
     const { assignmentId } = req.params;
     // const cacheKey = `submission:${req.user._id}:${assignmentId}`;
-    // const redis = await initRedis();
-    // const cached = await redis.get(cacheKey);
 
     // if (cached) {
     //   return res.status(200).json({
@@ -67,7 +60,6 @@ export const getMySubmissionByAssignment = async (req, res) => {
       });
     }
 
-    // await redis.setEx(cacheKey, 300, JSON.stringify(submission));
 
     res.status(200).json({
       success: true,
@@ -82,21 +74,7 @@ export const getMySubmissionByAssignment = async (req, res) => {
 export const getAllSubmissionsForAssignment = async (req, res) => {
   try {
     const { assignmentId } = req.params;
-    const cacheKey = `submissions:assignment:${assignmentId}`;
-    const redis = await initRedis();
-    const cached = await redis.get(cacheKey);
-
-    if (cached) {
-      return res.status(200).json({
-        success: true,
-        message: "Submissions fetched from cache",
-        data: JSON.parse(cached),
-        fromCache: true,
-      });
-    }
-
     const submissions = await service.getAllByAssignment(assignmentId);
-    await redis.setEx(cacheKey, 300, JSON.stringify(submissions));
 
     res.status(200).json({
       success: true,
@@ -119,9 +97,6 @@ export const gradeSubmission = async (req, res) => {
       });
     }
 
-    const redis = await initRedis();
-    await redis.del("submissions:*");
-
     res.status(200).json({
       success: true,
       message: "Submission graded successfully",
@@ -142,9 +117,6 @@ export const deleteSubmission = async (req, res) => {
         message: "Submission not found",
       });
     }
-
-    const redis = await initRedis();
-    await redis.del("submissions:*");
 
     res.status(200).json({
       success: true,
@@ -197,19 +169,6 @@ export const getAllSubmissions = async (req, res) => {
 export const getSubmissionById = async (req, res) => {
   try {
     const { id } = req.params;
-    const cacheKey = `submission:${id}`;
-    const redis = await initRedis();
-    const cached = await redis.get(cacheKey);
-
-    if (cached) {
-      return res.status(200).json({
-        success: true,
-        message: "Submission fetched from cache",
-        data: JSON.parse(cached),
-        fromCache: true,
-      });
-    }
-
     const submission = await service.findById(id);
 
     if (!submission) {
@@ -218,8 +177,6 @@ export const getSubmissionById = async (req, res) => {
         message: "Submission not found",
       });
     }
-
-    await redis.setEx(cacheKey, 300, JSON.stringify(submission));
     res.status(200).json({
       success: true,
       message: "Submission fetched successfully",

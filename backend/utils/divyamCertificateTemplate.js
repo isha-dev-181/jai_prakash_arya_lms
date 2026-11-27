@@ -1,11 +1,34 @@
+import fs from 'fs';
+import path from 'path';
+
+let cachedLogoDataUri = null;
+function getDivyamLogoDataUri() {
+  if (cachedLogoDataUri !== null) return cachedLogoDataUri;
+  const candidates = [
+    path.resolve(process.cwd(), 'assets', 'divvyam_light.jpeg'),
+    path.resolve(process.cwd(), '..', 'web', 'public', 'divvyam_light.jpeg'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      const b64 = fs.readFileSync(p).toString('base64');
+      cachedLogoDataUri = `data:image/jpeg;base64,${b64}`;
+      return cachedLogoDataUri;
+    }
+  }
+  cachedLogoDataUri = '';
+  return '';
+}
+
 /**
  * Clean, Minimalist, Executive Divyam Certificate Template Generator
- * Designed to reflect the Divyam Fincap Services brand identity, navy/gold palette, and sun insignia.
+ * Matches the official Divyam Fincap Services brand identity (#003375 navy,
+ * #C59B27 subtle warm gold hairline accents, #FAFBFC pearl background)
+ * and uses the official raster logo (divvyam_light.jpeg).
  */
 export const buildDivyamCertificateHtml = ({
-  studentName = 'Student Name',
+  studentName = '[Student Name]',
   studentNameColor = '#003375',
-  courseName = 'Corporate Loan Mastery & Credit Analysis',
+  courseName = '[Course Name]',
   completionDate = new Date(),
   serialNumber = 'CERT-20261016-D81A-9321',
   instructorName = 'CA Arpit Suresh Kabra',
@@ -21,68 +44,30 @@ export const buildDivyamCertificateHtml = ({
 }) => {
   const dateStr = completionDate instanceof Date
     ? completionDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-    : String(completionDate || new Date().toLocaleDateString());
+    : String(completionDate || new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
 
-  const sunRays = [
-    [-170, 28.33, 50.18, 15.53, 47.92],
-    [-156.7, 29.79, 45.29, 17.85, 40.14],
-    [-143.3, 32.36, 40.85, 21.93, 33.09],
-    [-130, 35.86, 37.15, 27.50, 27.20],
-    [-116.7, 40.12, 34.35, 34.28, 22.74],
-    [-103.3, 44.94, 32.59, 41.95, 19.93],
-    [-90, 50.00, 32.00, 50.00, 19.00],
-    [-76.7, 55.06, 32.59, 58.05, 19.93],
-    [-63.3, 59.88, 34.35, 65.72, 22.74],
-    [-50, 64.14, 37.15, 72.50, 27.20],
-    [-36.7, 67.64, 40.85, 78.07, 33.09],
-    [-23.3, 70.21, 45.29, 82.15, 40.14],
-    [-10, 71.67, 50.18, 84.47, 47.92],
-  ];
+  const logoDataUri = getDivyamLogoDataUri();
 
-  const raysSvg = sunRays
-    .map(([a, x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#C59B27" stroke-width="3.2" stroke-linecap="round" />`)
-    .join('');
-
-  const sunEmblemSvg = `
-    <svg viewBox="0 0 100 100" class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="50" cy="54" r="14" fill="#003375" />
-      ${raysSvg}
-    </svg>
-  `;
-
-  const sealSvg = `
-    <svg viewBox="0 0 100 100" class="seal-svg" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="50" cy="50" r="46" fill="none" stroke="#C59B27" stroke-width="1.2" />
-      <circle cx="50" cy="50" r="43" fill="none" stroke="#003375" stroke-width="0.8" stroke-dasharray="2.5 1.5" />
-      <circle cx="50" cy="50" r="34" fill="#FAFBFD" stroke="#C59B27" stroke-width="0.8" />
-      
-      <!-- Mini Divyam Sun Inside Seal -->
-      <circle cx="50" cy="40" r="6" fill="#003375" />
-      <line x1="50" y1="31" x2="50" y2="28" stroke="#C59B27" stroke-width="1.2" stroke-linecap="round" />
-      <line x1="43" y1="34" x2="40" y2="31" stroke="#C59B27" stroke-width="1.2" stroke-linecap="round" />
-      <line x1="57" y1="34" x2="60" y2="31" stroke="#C59B27" stroke-width="1.2" stroke-linecap="round" />
-      <line x1="38" y1="40" x2="34" y2="40" stroke="#C59B27" stroke-width="1.2" stroke-linecap="round" />
-      <line x1="62" y1="40" x2="66" y2="40" stroke="#C59B27" stroke-width="1.2" stroke-linecap="round" />
-      
-      <text x="50" y="56" font-size="5" font-family="'Cinzel', serif" font-weight="700" fill="#003375" text-anchor="middle" letter-spacing="1">DIVYAM</text>
-      <text x="50" y="64" font-size="4" font-family="'Inter', sans-serif" font-weight="600" fill="#C59B27" text-anchor="middle" letter-spacing="1.2">VERIFIED</text>
-      
-      <circle cx="28" cy="50" r="1.2" fill="#C59B27" />
-      <circle cx="72" cy="50" r="1.2" fill="#C59B27" />
-    </svg>
+  const sealMarkup = `
+    <div class="seal-circle">
+      <div class="seal-inner">
+        <div class="seal-brand">DIVYAM</div>
+        <div class="seal-sub">VERIFIED</div>
+      </div>
+    </div>
   `;
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Certificate of Completion - Divyam Fincap Services</title>
+  <title>${certTitle} - ${platformName}</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap');
-    
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&display=swap');
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
     @page { size: A4 landscape; margin: 0; }
-    
+
     html, body {
       width: 297mm;
       height: 210mm;
@@ -90,6 +75,7 @@ export const buildDivyamCertificateHtml = ({
       padding: 0;
       background: #FAFBFC;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0F172A;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -106,40 +92,37 @@ export const buildDivyamCertificateHtml = ({
       background: #FAFBFC;
     }
 
-    /* Minimalist Double Framing */
     .outer-border {
       position: absolute;
-      top: 10mm;
-      left: 10mm;
-      right: 10mm;
-      bottom: 10mm;
+      top: 9.5mm;
+      left: 9.5mm;
+      right: 9.5mm;
+      bottom: 9.5mm;
       border: 2px solid #003375;
       pointer-events: none;
     }
 
     .inner-border {
       position: absolute;
-      top: 13mm;
-      left: 13mm;
-      right: 13mm;
-      bottom: 13mm;
-      border: 0.8px solid #C59B27;
+      top: 12.5mm;
+      left: 12.5mm;
+      right: 12.5mm;
+      bottom: 12.5mm;
+      border: 0.8px solid rgba(197, 155, 39, 0.85);
       pointer-events: none;
     }
 
-    /* Minimal Corner Accents */
     .corner {
       position: absolute;
-      width: 14mm;
-      height: 14mm;
+      width: 13mm;
+      height: 13mm;
       pointer-events: none;
     }
-    .corner-tl { top: 11.5mm; left: 11.5mm; border-top: 2px solid #C59B27; border-left: 2px solid #C59B27; }
-    .corner-tr { top: 11.5mm; right: 11.5mm; border-top: 2px solid #C59B27; border-right: 2px solid #C59B27; }
-    .corner-bl { bottom: 11.5mm; left: 11.5mm; border-bottom: 2px solid #C59B27; border-left: 2px solid #C59B27; }
-    .corner-br { bottom: 11.5mm; right: 11.5mm; border-bottom: 2px solid #C59B27; border-right: 2px solid #C59B27; }
+    .corner-tl { top: 11mm; left: 11mm; border-top: 2px solid #C59B27; border-left: 2px solid #C59B27; }
+    .corner-tr { top: 11mm; right: 11mm; border-top: 2px solid #C59B27; border-right: 2px solid #C59B27; }
+    .corner-bl { bottom: 11mm; left: 11mm; border-bottom: 2px solid #C59B27; border-left: 2px solid #C59B27; }
+    .corner-br { bottom: 11mm; right: 11mm; border-bottom: 2px solid #C59B27; border-right: 2px solid #C59B27; }
 
-    /* Central Content Area */
     .cert-content {
       position: relative;
       z-index: 10;
@@ -149,7 +132,27 @@ export const buildDivyamCertificateHtml = ({
       justify-content: space-between;
       align-items: center;
       text-align: center;
-      padding: 6mm 16mm 4mm;
+      padding: 4mm 16mm 4mm;
+    }
+
+    .brand-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .brand-logo-img {
+      width: 48mm;
+      height: auto;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .brand-fallback {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 14pt;
+      font-weight: 700;
+      color: #003375;
+      letter-spacing: 3px;
+      text-transform: uppercase;
     }
 
     .cert-body-center {
@@ -159,49 +162,21 @@ export const buildDivyamCertificateHtml = ({
       margin: auto 0;
     }
 
-    .brand-section {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-    .brand-logo-svg {
-      width: 40px;
-      height: 40px;
-    }
-    .brand-name {
-      font-family: 'Cinzel', serif;
-      font-size: 13pt;
-      font-weight: 700;
-      color: #003375;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      margin-top: 1px;
-    }
-    .brand-tagline {
-      font-size: 6.5pt;
-      font-weight: 600;
-      color: #9A7B2C;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    /* Title & Divider */
     .cert-main-title {
-      font-family: 'Cinzel', serif;
-      font-size: 20pt;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 24pt;
       font-weight: 700;
       color: #003375;
-      letter-spacing: 3px;
+      letter-spacing: 3.5px;
       text-transform: uppercase;
-      margin-top: 3.5mm;
+      line-height: 1.1;
     }
     .gold-divider {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      margin: 3px auto 0;
+      margin: 7px auto 0;
       width: 220px;
     }
     .gold-divider-line {
@@ -210,74 +185,76 @@ export const buildDivyamCertificateHtml = ({
       background: #C59B27;
     }
     .gold-divider-diamond {
-      width: 4.5px;
-      height: 4.5px;
+      width: 5px;
+      height: 5px;
       background: #C59B27;
       transform: rotate(45deg);
     }
 
-    /* Presentation */
     .presented-to {
-      font-size: 9pt;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 11pt;
       font-style: italic;
       color: #64748B;
-      letter-spacing: 0.5px;
-      margin-top: 3mm;
+      margin-top: 5mm;
     }
 
-    /* Student Name - Prominent, Centered, Clean */
     .student-name-wrap {
-      margin: 1.5mm 0;
+      margin: 2mm 0 1mm;
       width: 100%;
-      max-width: 650px;
+      max-width: 680px;
     }
     .student-name {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 26pt;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 29pt;
       font-weight: 700;
       color: #003375;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       line-height: 1.2;
     }
     .name-underline {
-      width: 160px;
-      height: 1.5px;
+      width: 195px;
+      height: 1.3px;
       background: #C59B27;
-      margin: 3px auto 0;
+      margin: 4px auto 0;
     }
 
-    /* Description & Course Title */
     .completion-desc {
-      font-size: 8.5pt;
+      font-size: 9.5pt;
       color: #475569;
       max-width: 540px;
-      line-height: 1.5;
-      margin-top: 2mm;
+      line-height: 1.45;
+      margin-top: 3mm;
     }
     .course-title {
       font-family: 'Inter', sans-serif;
-      font-size: 13.5pt;
+      font-size: 15pt;
       font-weight: 700;
       color: #003375;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
+      margin-top: 2.5mm;
+    }
+    .custom-note {
+      font-size: 8.5pt;
+      color: #64748B;
       margin-top: 2mm;
     }
 
-    /* Footer: 3 Columns */
     .footer-section {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 0 4mm 1mm;
+      padding: 0 5mm 1mm;
       margin-top: auto;
     }
 
     .footer-left {
       text-align: left;
-      font-size: 7.5pt;
+      font-size: 8.5pt;
       color: #64748B;
-      line-height: 1.6;
+      line-height: 1.65;
+      min-width: 65mm;
     }
     .footer-left strong {
       color: #1E293B;
@@ -285,13 +262,45 @@ export const buildDivyamCertificateHtml = ({
 
     .footer-center {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .seal-circle {
+      width: 22mm;
+      height: 22mm;
+      border-radius: 50%;
+      border: 1px solid #C59B27;
+      background: #FAFBFC;
+      padding: 1.2mm;
+      display: flex;
       align-items: center;
       justify-content: center;
     }
-    .seal-svg {
-      width: 62px;
-      height: 62px;
+    .seal-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 0.8px dashed rgba(0, 51, 117, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .seal-brand {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 700;
+      font-size: 7.5pt;
+      color: #003375;
+      letter-spacing: 0.8px;
+    }
+    .seal-sub {
+      font-size: 5.5pt;
+      font-weight: 700;
+      color: #9A7B2C;
+      letter-spacing: 1.3px;
+      margin-top: 2px;
     }
 
     .footer-right {
@@ -299,23 +308,32 @@ export const buildDivyamCertificateHtml = ({
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      min-width: 65mm;
+    }
+    .signature-script {
+      font-family: 'Mrs Saint Delafield', cursive;
+      font-size: 24pt;
+      color: #003375;
+      line-height: 1;
+      margin-bottom: 1px;
+      padding-right: 4px;
     }
     .signature-line {
-      width: 140px;
-      height: 1px;
+      width: 48mm;
+      height: 0.9px;
       background: #003375;
       margin-bottom: 4px;
     }
     .signatory-name {
-      font-size: 8.5pt;
+      font-size: 9pt;
       font-weight: 700;
       color: #003375;
       line-height: 1.2;
     }
     .signatory-title {
-      font-size: 7pt;
+      font-size: 7.5pt;
       color: #64748B;
-      line-height: 1.2;
+      line-height: 1.3;
     }
   </style>
 </head>
@@ -327,12 +345,12 @@ export const buildDivyamCertificateHtml = ({
     <div class="corner corner-tr"></div>
     <div class="corner corner-bl"></div>
     <div class="corner corner-br"></div>
-    
+
     <div class="cert-content">
       <div class="brand-section">
-        ${sunEmblemSvg}
-        <div class="brand-name">${platformName}</div>
-        <div class="brand-tagline">Academy of Financial &amp; Corporate Excellence</div>
+        ${logoDataUri
+          ? `<img src="${logoDataUri}" class="brand-logo-img" alt="${platformName}" />`
+          : `<div class="brand-fallback">${platformName}</div>`}
       </div>
 
       <div class="cert-body-center">
@@ -351,25 +369,29 @@ export const buildDivyamCertificateHtml = ({
         </div>
 
         <div class="completion-desc">
-          for successfully completing all professional curriculum and practical assessment requirements for the program in
+          for successfully completing all professional curriculum and practical assessment requirements for the programme in
         </div>
 
         <div class="course-title">${courseName}</div>
+        ${customNote ? `<div class="custom-note">${customNote}</div>` : ''}
       </div>
 
       <div class="footer-section">
         <div class="footer-left">
           <div><strong>Date of Issue:</strong> ${dateStr}</div>
-          <div><strong>Credential ID:</strong> #${serialNumber}</div>
+          <div><strong>Credential ID:</strong> ${serialNumber}</div>
           <div><strong>Verify at:</strong> ${verificationUrl}</div>
         </div>
 
         <div class="footer-center">
-          ${stampImage ? `<img src="${stampImage}" style="max-width: 62px; max-height: 62px; object-fit: contain;" alt="Seal" />` : sealSvg}
+          ${stampImage ? `<img src="${stampImage}" style="max-width: 22mm; max-height: 22mm; object-fit: contain;" alt="Seal" />` : sealMarkup}
+          ${qrCode ? `<img src="${qrCode}" style="max-width: 18mm; max-height: 18mm; object-fit: contain;" alt="QR Code" />` : ''}
         </div>
 
         <div class="footer-right">
-          ${signatureImage ? `<img src="${signatureImage}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" alt="Signature" />` : ''}
+          ${signatureImage
+            ? `<img src="${signatureImage}" style="max-height: 11mm; width: auto; object-fit: contain; margin-bottom: 2px;" alt="Signature" />`
+            : `<div class="signature-script">Arpit Kabra</div>`}
           <div class="signature-line"></div>
           <div class="signatory-name">${instructorName}</div>
           <div class="signatory-title">${instructorTitle}</div>

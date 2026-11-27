@@ -70,12 +70,18 @@ export const updateLessonProgress = async (req, res) => {
 
     //console.log(`Updating progress for user ${userId}, lesson ${lessonId}`, updateData);
 
-    const progress = await progressService.updateLessonProgress(userId, lessonId, updateData);
+    const result = await progressService.updateLessonProgress(
+      userId,
+      lessonId,
+      courseId,
+      updateData
+    );
 
     res.status(200).json({
       success: true,
       message: 'Progress updated successfully',
-      data: progress
+      data: result.progress,
+      courseSummary: result.courseSummary,
     });
   } catch (error) {
     console.error(`Update lesson progress error: ${error.message}`);
@@ -121,6 +127,24 @@ export const completeLessonProgress = async (req, res) => {
       success: false,
       message: 'Failed to complete lesson',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+export const getCourseProgressSummary = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const userId = req.user.id;
+
+    const summary = await progressService.getCourseProgressSummary(userId, courseId);
+
+    res.status(200).json({ success: true, data: summary });
+  } catch (error) {
+    console.error(`Get course progress summary error: ${error.message}`);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to get course progress summary',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }
 };

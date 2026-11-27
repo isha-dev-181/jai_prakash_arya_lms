@@ -7,7 +7,17 @@ const videoSocketHandler = (socket) => {
   socket.on('video-progress', async (data) => {
     //console.log('Received video progress data:', data);
     
-    const { videoId, userId, currentTime, duration, courseId, lessonId } = data;
+    const {
+      videoId,
+      userId,
+      currentTime,
+      duration,
+      courseId,
+      lessonId,
+      coveredSegments,
+      watchedDelta,
+      videoType,
+    } = data;
     
     // Throttle updates per user - only allow updates every 30 seconds
     const cacheKey = `${userId}-${lessonId || videoId}`;
@@ -28,35 +38,35 @@ const videoSocketHandler = (socket) => {
     }
 
     try {
-      // Calculate progress percentage
-      const progressPercentage = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-      
-      // Use the lessonId if provided, otherwise fall back to videoId
       const targetLessonId = lessonId || videoId;
-      
-      // Call the direct service function with proper data structure
+
       const updateData = {
-        watchTime: currentTime,
+        furthestPosition: Math.max(currentTime, data.furthestPosition || 0),
         currentPosition: currentTime,
         lastPosition: currentTime,
-        progressPercentage: progressPercentage,
         sessionId: socket.id,
         videoDuration: duration,
-        ...(progressPercentage > 80 && { completed: true })
+        videoType: videoType || 'direct',
       };
 
+      if (Array.isArray(coveredSegments) && coveredSegments.length > 0) {
+        updateData.coveredSegments = coveredSegments;
+      }
+      if (watchedDelta !== undefined) {
+        updateData.watchedDelta = watchedDelta;
+      }
+
       const update = await updateLessonProgressDirect(
-        userId, 
-        targetLessonId, 
-        courseId, 
+        userId,
+        targetLessonId,
+        courseId,
         updateData
       );
 
-      //console.log(`Updated progress for video ${videoId}, user ${userId}`);
-
       socket.emit('progress-updated', {
         success: true,
-        data: update,
+        data: update?.progress ?? update,
+        courseSummary: update?.courseSummary,
       });
     } catch (err) {
       console.error('Socket DB update error:', err?.message);

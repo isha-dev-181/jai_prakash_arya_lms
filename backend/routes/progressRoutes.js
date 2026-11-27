@@ -7,6 +7,7 @@ import {
   updateLessonProgress,
   completeLessonProgress,
   getCourseProgress,
+  getCourseProgressSummary,
   getUserProgressOverview,
   initializeLessonProgress,
   resetLessonProgress,
@@ -20,6 +21,12 @@ router.get('/overview',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
   getUserProgressOverview
+);
+
+router.get('/courses/:courseId/progress-summary',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  getCourseProgressSummary
 );
 
 router.get('/courses/:courseId/lessons/:lessonId/progress',

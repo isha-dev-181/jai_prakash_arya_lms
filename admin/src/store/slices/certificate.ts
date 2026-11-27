@@ -97,6 +97,21 @@ export const deleteCertificate = createAsyncThunk(
   }
 );
 
+// Delete certificate template (admin list)
+export const deleteCertificateTemplate = createAsyncThunk(
+  "certificate/deleteCertificateTemplate",
+  async (id: string, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.delete(
+        `/certificate-templates/${id}`
+      );
+      return response.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response?.data?.message || err.message);
+    }
+  }
+);
+
 // Download certificate as PDF
 export const fetchCertificatePdf = createAsyncThunk(
   "certificate/fetchCertificatePdf",
@@ -195,6 +210,19 @@ const certificateSlice = createSlice({
         state.data = action.payload;
       })
       .addCase(deleteCertificate.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+
+      .addCase(deleteCertificateTemplate.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(deleteCertificateTemplate.fulfilled, (state, action) => {
+        state.loading = false;
+        state.data = action.payload;
+      })
+      .addCase(deleteCertificateTemplate.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })

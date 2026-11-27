@@ -154,6 +154,43 @@ export const resetPassword = createAsyncThunk(
   }
 )
 
+export const changePassword = createAsyncThunk(
+  'auth/changePassword',
+  async ({ oldPassword, newPassword, confirmPassword }, { getState, rejectWithValue }) => {
+    try {
+      const token = localStorage.getItem('divyam_token') || getState().auth?.token;
+
+      if (!token) {
+        return rejectWithValue('No authentication token found');
+      }
+
+      const res = await fetch(`${BASE_URL}/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        credentials: 'include',
+        body: JSON.stringify({ oldPassword, newPassword, confirmPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) return rejectWithValue(data?.message || 'Failed to change password');
+      const tokens = data?.data || data;
+      const accessToken = tokens?.accessToken || tokens?.token;
+      const refreshToken = tokens?.refreshToken;
+      if (accessToken) {
+        localStorage.setItem('divyam_token', accessToken);
+      }
+      if (refreshToken) {
+        localStorage.setItem('divyam_refresh', refreshToken);
+      }
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.message || 'Network error');
+    }
+  }
+);
+
 export const registerUser = createAsyncThunk(
   'auth/registerUser',
   async ({ name, email, password, fullName, role, is_verify }, { rejectWithValue }) => {
@@ -244,6 +281,17 @@ const authSlice = createSlice({
         state.error = null
       })
       .addCase(resetPassword.rejected, rejected)
+      .addCase(changePassword.pending, pending)
+      .addCase(changePassword.fulfilled, (state, { payload }) => {
+        state.loading = false
+        state.error = null
+        const tokens = payload?.data || payload
+        const accessToken = tokens?.accessToken || tokens?.token
+        const refreshToken = tokens?.refreshToken
+        if (accessToken) state.token = accessToken
+        if (refreshToken) localStorage.setItem('divyam_refresh', refreshToken)
+      })
+      .addCase(changePassword.rejected, rejected)
       .addCase(verifyOtp.pending, pending)
       .addCase(verifyOtp.fulfilled, (state, { meta }) => {
         state.loading = false

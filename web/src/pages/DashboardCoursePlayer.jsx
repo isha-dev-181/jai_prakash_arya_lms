@@ -1,13 +1,23 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useRef, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { gsap } from 'gsap';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import sanitizeDisplay from '../utils/textSanitize'
-import LessonTrackItem from '../components/dashboard/LessonTrackItem';
+import CoursePlaylistPanel from '../components/dashboard/CoursePlaylistPanel';
 import MobileExclusiveModal from '../components/dashboard/MobileExclusiveModal';
 import LockedModal from '../components/dashboard/LockedModal';
 import authorizedFetch from '../utils/apiClient';
 import { useTracker } from '../components/ActivityTracker';
+import CourseYouTubePlayer from '../components/dashboard/CourseYouTubePlayer';
+import { API_BASE } from '../utils/apiBase';
+import {
+    buildYouTubeEmbedUrl,
+    extractYouTubeVideoId,
+    isYouTubeEmbedUrl,
+    normalizeYouTubeEmbedUrl,
+    resolveYouTubeEmbedSrc,
+} from '../utils/youtubeEmbed';
+import { getAdjacentPlayerLessons, getVideoPlatform } from '../utils/courseLessonOrder';
 
 const courseCurriculum = [
     {
@@ -31,7 +41,8 @@ const courseCurriculum = [
 
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCourseDetail } from '../redux/slices/courseSlice';
-import { fetchLessonsStatus } from '../redux/slices/dripSlice';
+import { fetchLessonsStatus, fetchCourseProgressSummary } from '../redux/slices/dripSlice';
+import { normalizeLessonId } from '../utils/lessonStatusMerge';
 
 const DashboardCoursePlayer = () => {
     const { id } = useParams();
@@ -40,6 +51,7 @@ const DashboardCoursePlayer = () => {
     const { currentCourse, detailLoading, error } = useSelector((state) => state.courses);
     const { user } = useSelector((state) => state.auth);
     const dripStatuses = useSelector((state) => state.drip?.statuses || {});
+    const courseSummary = useSelector((state) => state.drip?.courseSummary);
     const dripLoading = useSelector((state) => state.drip?.loading);
     const dripError = useSelector((state) => state.drip?.error);
     const [activeAccordion, setActiveAccordion] = useState(null);
@@ -49,7 +61,11 @@ const DashboardCoursePlayer = () => {
     const [lockedModalMessage, setLockedModalMessage] = useState('');
     const [isObscured, setIsObscured] = useState(false);
     const [securityWarning, setSecurityWarning] = useState('');
+    const [courseCertificate, setCourseCertificate] = useState(null);
+    const [certLoading, setCertLoading] = useState(false);
     const containerRef = useRef(null);
+    const videoColumnRef = useRef(null);
+    const [playlistMaxHeight, setPlaylistMaxHeight] = useState(undefined);
     const { trackEvent } = useTracker();
 
     console.log('Current Course Data:', currentCourse);
@@ -61,6 +77,72 @@ const DashboardCoursePlayer = () => {
             dispatch(fetchCourseDetail(id));
         }
     }, [id, dispatch]);
+
+    const resolvedCourseId = currentCourse?._id || id;
+    const isCourseCompleted = Boolean(
+        courseSummary?.isCourseCompleted ||
+        Math.round(courseSummary?.courseCompletionPercentage || 0) >= 100
+    );
+
+    useEffect(() => {
+        let cancelled = false;
+        const syncCourseCertificate = async () => {
+            if (!isCourseCompleted || !resolvedCourseId || !user?._id) return;
+            if (currentCourse?.certificateTemplate === 'false') return;
+            setCertLoading(true);
+            try {
+                const listRes = await authorizedFetch(`/certificates?user_id=${user._id}&limit=100`);
+                const listJson = await listRes.json().catch(() => ({}));
+                const list = Array.isArray(listJson?.data)
+                    ? listJson.data
+                    : (listJson?.data?.certificates || listJson?.data?.data || []);
+                const match = list.find(
+                    (c) => String(c.course_id?._id || c.course_id) === String(resolvedCourseId)
+                );
+                if (match) {
+                    if (!cancelled) setCourseCertificate(match);
+                    return;
+                }
+                const createRes = await authorizedFetch('/certificates', {
+                    method: 'POST',
+                    body: JSON.stringify({ type: 'course', course_id: resolvedCourseId }),
+                });
+                const createJson = await createRes.json().catch(() => ({}));
+                if (!cancelled && createRes.ok && createJson?.data) {
+                    setCourseCertificate(createJson.data);
+                }
+            } catch {
+                // Silent fallback; user can still view/claim on My Courses
+            } finally {
+                if (!cancelled) setCertLoading(false);
+            }
+        };
+        syncCourseCertificate();
+        return () => { cancelled = true; };
+    }, [isCourseCompleted, resolvedCourseId, user?._id, currentCourse?.certificateTemplate]);
+
+    useLayoutEffect(() => {
+        const el = videoColumnRef.current;
+        if (!el) return;
+
+        const updateHeight = () => {
+            if (window.matchMedia('(min-width: 1024px)').matches) {
+                setPlaylistMaxHeight(el.offsetHeight);
+            } else {
+                setPlaylistMaxHeight(undefined);
+            }
+        };
+
+        updateHeight();
+        const ro = new ResizeObserver(updateHeight);
+        ro.observe(el);
+        window.addEventListener('resize', updateHeight);
+
+        return () => {
+            ro.disconnect();
+            window.removeEventListener('resize', updateHeight);
+        };
+    }, [currentCourse, detailLoading, selectedLesson]);
 
     const reportIncidentRef = useRef(null);
     // Updated on every render so the latest selectedLesson and currentCourse are always available
@@ -190,11 +272,36 @@ const DashboardCoursePlayer = () => {
                 setActiveAccordion(firstModule._id || 0);
             }
         }
-    }, [currentCourse, detailLoading]);
+    }, [currentCourse, detailLoading, selectedLesson]);
 
-    // Fetch unlock/progress statuses for lessons in currentCourse with bounded concurrency
+    // Keep the active lesson's module expanded in the playlist sidebar
     useEffect(() => {
-        if (!currentCourse || !user) return;
+        if (!selectedLesson || !currentCourse?.modules) return;
+        const selId = selectedLesson._id || selectedLesson.id;
+        const moduleIndex = currentCourse.modules.findIndex((m) =>
+            (m.lessons || []).some((l) => (l._id || l.id) === selId)
+        );
+        if (moduleIndex < 0) return;
+        const mod = currentCourse.modules[moduleIndex];
+        setActiveAccordion(mod._id ?? moduleIndex);
+    }, [selectedLesson?._id, selectedLesson?.id, currentCourse?.modules]);
+
+    useEffect(() => {
+        if (id && user) {
+            dispatch(fetchCourseProgressSummary(id));
+        }
+    }, [id, user, dispatch]);
+
+    const lessonUnlockKey = useMemo(() => {
+        if (!currentCourse?.modules?.length) return '';
+        return currentCourse.modules
+            .flatMap((m) => (m.lessons || []).map((l) => normalizeLessonId(l._id || l.id)))
+            .filter(Boolean)
+            .join(',');
+    }, [currentCourse?.modules]);
+
+    useEffect(() => {
+        if (!lessonUnlockKey || !currentCourse || !user) return;
 
         const lessons = [];
         (currentCourse.modules || []).forEach((m) => {
@@ -204,9 +311,14 @@ const DashboardCoursePlayer = () => {
         });
 
         if (lessons.length > 0) {
-            dispatch(fetchLessonsStatus({ userId: user._id || user.id || user?.userId, lessons }));
+            dispatch(
+                fetchLessonsStatus({
+                    userId: user._id || user.id || user?.userId,
+                    lessons,
+                })
+            );
         }
-    }, [currentCourse, user, id, dispatch]);
+    }, [lessonUnlockKey, currentCourse, user, id, dispatch]);
 
 
     const refreshStatuses = () => {
@@ -220,7 +332,7 @@ const DashboardCoursePlayer = () => {
 
     const handleLessonPlay = async (lesson) => {
         // If lesson is a quiz, navigate to the quiz flow instead of video player
-        const lid = lesson._id || lesson.id;
+        const lid = normalizeLessonId(lesson._id || lesson.id);
         const lessonStatus = dripStatuses[lid];
         if (lessonStatus && lessonStatus.unlocked === false) {
             setLockedModalMessage('This lesson is currently locked. Complete prerequisites to unlock it.');
@@ -288,34 +400,10 @@ const DashboardCoursePlayer = () => {
         }
 
         setSelectedLesson(lesson);
+        if (window.matchMedia('(max-width: 1023px)').matches) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
-        // }
-    };
-
-    const getYouTubeEmbedUrl = (value) => {
-        if (!value) return '';
-
-        try {
-            const url = new URL(value);
-            let videoId = '';
-
-            if (url.hostname === 'youtu.be') {
-                videoId = url.pathname.slice(1);
-            } else if (url.hostname.endsWith('youtube.com')) {
-                if (url.pathname === '/watch') {
-                    videoId = url.searchParams.get('v') || '';
-                } else if (url.pathname.startsWith('/embed/')) {
-                    videoId = url.pathname.split('/')[2] || '';
-                } else if (url.pathname.startsWith('/shorts/')) {
-                    videoId = url.pathname.split('/')[2] || '';
-                }
-            }
-
-            if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return '';
-            return `https://www.youtube-nocookie.com/embed/${videoId}`;
-        } catch {
-            return '';
         }
+        // }
     };
 
     const getVideoSrc = (lesson) => {
@@ -328,13 +416,17 @@ const DashboardCoursePlayer = () => {
                 return `https://player.vdocipher.com/v2/?otp=${video.vdoCipherPlayback.otp}&playbackInfo=${video.vdoCipherPlayback.playbackInfo}`;
             }
             const youtubeUrl = [video.embedUrl, video.originalUrl, video.youtubeUrl, video.videoUrl, video.secureUrl]
-                .map((value) => getYouTubeEmbedUrl(value))
+                .map((value) => resolveYouTubeEmbedSrc(value))
                 .find(Boolean);
             if (youtubeUrl) return youtubeUrl;
-            if (video.sourcePlatform === 'youtube' && /^[A-Za-z0-9_-]{11}$/.test(video.videoId || '')) {
-                return `https://www.youtube-nocookie.com/embed/${video.videoId}`;
+            if (video.sourcePlatform === 'youtube' && video.videoId) {
+                const built = buildYouTubeEmbedUrl(video.videoId);
+                if (built) return built;
             }
-            if (video.embedUrl) return video.embedUrl;
+            if (video.embedUrl) {
+                if (isYouTubeEmbedUrl(video.embedUrl)) return normalizeYouTubeEmbedUrl(video.embedUrl);
+                return video.embedUrl;
+            }
             if (video.sourcePlatform !== 'youtube') {
                 return video.videoUrl || video.secureUrl || '';
             }
@@ -342,17 +434,40 @@ const DashboardCoursePlayer = () => {
         
         // Handle legacy schema
         if (lesson.video && lesson.video.url) {
-            const youtubeEmbedUrl = getYouTubeEmbedUrl(
+            const youtubeEmbedUrl = resolveYouTubeEmbedSrc(
                 lesson.video.embedUrl || lesson.video.originalUrl || lesson.video.url
             );
             if (youtubeEmbedUrl) return youtubeEmbedUrl;
-            return lesson.video.url;
+            const legacyUrl = lesson.video.url;
+            if (isYouTubeEmbedUrl(legacyUrl)) return normalizeYouTubeEmbedUrl(legacyUrl);
+            return legacyUrl;
         }
         
         return '';
     };
 
     const videoSrc = getVideoSrc(selectedLesson);
+    const videoPlatform = getVideoPlatform(selectedLesson, videoSrc);
+    const youtubeVideoId =
+        videoPlatform === 'youtube'
+            ? extractYouTubeVideoId(
+                  selectedLesson?.videoLessons?.[0]?.videoId ||
+                      selectedLesson?.videoLessons?.[0]?.youtubeUrl ||
+                      selectedLesson?.videoLessons?.[0]?.embedUrl ||
+                      videoSrc
+              )
+            : '';
+    const { prev: prevPlayerLesson, next: nextPlayerLesson } = getAdjacentPlayerLessons(
+        currentCourse?.modules,
+        selectedLesson
+    );
+
+    const videoDurationFallback = Number(
+        selectedLesson?.videoLessons?.[0]?.duration ??
+            selectedLesson?.videoLessons?.[0]?.videoDuration ??
+            selectedLesson?.duration ??
+            0
+    ) || 0;
 
     if (detailLoading) {
         return (
@@ -385,10 +500,10 @@ const DashboardCoursePlayer = () => {
         <div ref={containerRef} className="min-h-screen bg-slate-50 text-slate-900 selection:bg-accent/40 relative pb-20">
             <DashboardHeader />
             
-            <main className="pt-28 pb-12 px-4 md:px-8 max-w-7xl mx-auto">
-                <div className="space-y-8">
+            <main className="pt-28 pb-12 px-3 sm:px-5 lg:px-8 xl:px-10 max-w-[1920px] mx-auto w-full">
+                <div className="space-y-6 lg:space-y-8">
                     {/* Header Section */}
-                    <div className="space-y-3 player-reveal opacity-0">
+                    <div className="space-y-3 player-reveal opacity-0 max-w-screen-2xl">
                         <Link to="/dashboard/my-courses" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-accent transition-colors">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m15 18-6-6 6-6"/></svg>
                             Back to My Courses
@@ -399,8 +514,8 @@ const DashboardCoursePlayer = () => {
                                     {sanitizeDisplay(currentCourse.title)}
                                 </h1>
                                 <div className="flex items-center gap-3 pt-1">
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-accent text-xs font-semibold">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-slate-500 animate-pulse" />
                                         {selectedLesson ? `Playing: ${selectedLesson.title}` : 'Select a lesson to begin'}
                                     </span>
                                     <span className="text-xs text-slate-500 font-medium">
@@ -408,67 +523,116 @@ const DashboardCoursePlayer = () => {
                                     </span>
                                 </div>
                             </div>
+
+                            {isCourseCompleted && currentCourse?.certificateTemplate !== 'false' && (
+                                <div className="flex flex-wrap items-center gap-2.5 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5">
+                                    <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                                        <span>100% Completed</span>
+                                    </span>
+                                    {courseCertificate?._id ? (
+                                        <>
+                                            <a
+                                                href={`${API_BASE}/certificates/${courseCertificate._id}/view`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+                                            >
+                                                View Certificate
+                                            </a>
+                                            <a
+                                                href={`${API_BASE}/certificates/${courseCertificate._id}/pdf`}
+                                                className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold transition-colors"
+                                            >
+                                                Download PDF
+                                            </a>
+                                        </>
+                                    ) : certLoading ? (
+                                        <span className="text-xs text-emerald-700 font-medium">Preparing certificate...</span>
+                                    ) : null}
+                                </div>
+                            )}
                         </div>
                     </div>
 
+                    <div className="player-reveal opacity-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(400px,34vw,520px)] gap-4 lg:gap-5 xl:gap-6 items-start w-full">
                     {/* Video Player Area */}
-                    <div className="player-reveal opacity-0 w-full aspect-video bg-slate-950 rounded-2xl border border-slate-200 relative overflow-hidden flex items-center justify-center group shadow-xl">
+                    <div className="w-full min-w-0 relative group">
                         {selectedLesson ? (
-                            <div className="w-full h-full bg-black relative flex items-center justify-center overflow-hidden">
+                            <div className="w-full relative flex items-center justify-center overflow-hidden">
                                 {selectedLesson.type === 'video' || selectedLesson.type === 'video-lesson' || (selectedLesson.videoLessons?.length > 0) ? (
                                     videoSrc ? (
-                                        <iframe 
-                                            src={videoSrc} 
-                                            className={`w-full h-full border-0 absolute inset-0 z-0 transition-all duration-300 ${isObscured ? 'opacity-0 pointer-events-none filter blur-xl' : 'opacity-100'}`}
-                                            allowFullScreen
-                                            allow="autoplay; encrypted-media"
-                                            title={selectedLesson.title}
-                                            onError={() => {
-                                                if (reportIncidentRef.current) {
-                                                    reportIncidentRef.current('VDOCIPHER_PLAYER_ERROR', { error: 'Failed to initialize VdoPlayer' });
+                                        <div className="relative w-full">
+                                            <CourseYouTubePlayer
+                                                ref={videoColumnRef}
+                                                src={videoSrc}
+                                                platform={videoPlatform}
+                                                youtubeVideoId={youtubeVideoId}
+                                                title={sanitizeDisplay(selectedLesson.title)}
+                                                courseId={currentCourse._id || id}
+                                                lessonId={selectedLesson._id || selectedLesson.id}
+                                                progressVideoType={
+                                                    videoPlatform === 'youtube' ? 'youtube' : 'vdocipher'
                                                 }
-                                            }}
-                                        />
+                                                durationFallback={videoDurationFallback}
+                                                isObscured={isObscured}
+                                                hasPrev={!!prevPlayerLesson}
+                                                hasNext={!!nextPlayerLesson}
+                                                onPrevLesson={() =>
+                                                    prevPlayerLesson && handleLessonPlay(prevPlayerLesson)
+                                                }
+                                                onNextLesson={() =>
+                                                    nextPlayerLesson && handleLessonPlay(nextPlayerLesson)
+                                                }
+                                                onIframeError={() => {
+                                                    if (reportIncidentRef.current) {
+                                                        reportIncidentRef.current('VDOCIPHER_PLAYER_ERROR', {
+                                                            error: 'Failed to initialize video player',
+                                                        });
+                                                    }
+                                                }}
+                                            />
+                                            {isObscured && (
+                                                <div className="absolute inset-0 bg-black z-[100] flex flex-col items-center justify-center pointer-events-none rounded-2xl">
+                                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-white/20 mb-4">
+                                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8 11h8"/><path d="M12 15V7"/>
+                                                    </svg>
+                                                    <p className="text-xs font-semibold text-white/50 tracking-wider">Content Protected</p>
+                                                </div>
+                                            )}
+                                            {user?.email && (
+                                                <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-50 rounded-2xl">
+                                                    <div className="absolute animate-float-slow opacity-[0.03] md:opacity-[0.05] whitespace-nowrap">
+                                                        <p className="font-mono text-[10px] md:text-xs text-white uppercase font-bold">
+                                                            {user.email} • {user.email} • {user.email}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
                                     ) : (
+                                        <div ref={videoColumnRef} className="aspect-video w-full rounded-2xl border border-slate-200 bg-slate-950 flex items-center justify-center">
                                         <div className="text-center space-y-3 z-10 relative p-6">
                                             <div className="w-14 h-14 bg-red-500/10 text-red-500 border border-red-500/20 rounded-full flex items-center justify-center mx-auto">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                                             </div>
                                             <p className="text-sm font-semibold text-red-400">Media Source Not Found</p>
                                         </div>
+                                        </div>
                                     )
                                 ) : (
+                                    <div ref={videoColumnRef} className="aspect-video w-full rounded-2xl border border-slate-200 bg-slate-950 flex items-center justify-center">
                                     <div className="text-center space-y-3 z-10 relative p-6">
                                         <div className="w-14 h-14 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full flex items-center justify-center mx-auto">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zM12 6v6l4 2"/></svg>
                                         </div>
                                         <p className="text-sm font-semibold text-slate-300">Interactive Content Active</p>
                                     </div>
-                                )}
-                                
-                                {/* Obscured Overlay for Screen Sharing Prevention */}
-                                {isObscured && (
-                                    <div className="absolute inset-0 bg-black z-[100] flex flex-col items-center justify-center pointer-events-none">
-                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-white/20 mb-4">
-                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8 11h8"/><path d="M12 15V7"/>
-                                        </svg>
-                                        <p className="text-xs font-semibold text-white/50 tracking-wider">Content Protected</p>
-                                    </div>
-                                )}
-
-                                {/* Security Watermark */}
-                                {user?.email && (
-                                    <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-50">
-                                        <div className="absolute animate-float-slow opacity-[0.03] md:opacity-[0.05] whitespace-nowrap">
-                                            <p className="font-mono text-[10px] md:text-xs text-white uppercase font-bold">
-                                                {user.email} • {user.email} • {user.email}
-                                            </p>
-                                        </div>
                                     </div>
                                 )}
                             </div>
                         ) : (
-                            <>
+                            <div ref={videoColumnRef} className="relative w-full aspect-video bg-slate-950 rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center group shadow-xl">
                                 <img 
                                     src={(() => {
                                         const thumb = currentCourse.thumbnail;
@@ -498,74 +662,21 @@ const DashboardCoursePlayer = () => {
                                         </>
                                     )}
                                 </div>
-                            </>
+                            </div>
                         )}
                     </div>
 
-                    {/* Curated Curriculum Accordion */}
-                    <div className="player-reveal opacity-0 space-y-4 pt-2">
-                        <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                            <div>
-                                <h2 className="text-xl font-bold text-slate-900">Course Curriculum</h2>
-                                <p className="text-xs text-slate-500">Access modules and complete integrated lessons.</p>
-                            </div>
-                            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                                {currentCourse.modules?.length || 0} Modules
-                            </span>
-                        </div>
-
-                        <div className="flex flex-col gap-4">
-                            {currentCourse.modules?.map((module, i) => (
-                                <div 
-                                    key={module._id || i}
-                                    className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:border-slate-300 transition-all"
-                                >
-                                    <button 
-                                        onClick={() => setActiveAccordion(activeAccordion === (module._id || i) ? null : (module._id || i))}
-                                        className="w-full flex items-center justify-between p-5 md:p-6 text-left hover:bg-slate-50/50 transition-colors"
-                                    >
-                                        <div className="flex items-center gap-4">
-                                            <div className="w-9 h-9 rounded-xl bg-blue-50 text-accent font-bold text-xs flex items-center justify-center border border-blue-200/80 shrink-0">
-                                                {String(i + 1).padStart(2, '0')}
-                                            </div>
-                                            <div className="space-y-0.5">
-                                                <h3 className="font-bold text-slate-900 text-base md:text-lg leading-snug">
-                                                    {sanitizeDisplay(module.title)}
-                                                </h3>
-                                                <p className="text-xs text-slate-500 font-medium">
-                                                    {module.lessons?.length || 0} Lessons Integrated
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className={`p-2 rounded-lg text-slate-400 hover:text-slate-600 transition-transform duration-300 ${activeAccordion === (module._id || i) ? 'rotate-180 text-accent' : ''}`}>
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m18 15-6-6-6 6"/></svg>
-                                        </div>
-                                    </button>
-                                    
-                                    <div className={`transition-all duration-500 ease-in-out ${activeAccordion === (module._id || i) ? 'max-h-[1400px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
-                                        <div className="border-t border-slate-100 divide-y divide-slate-100">
-                                            {module.lessons?.map((lesson, li) => {
-                                                const lid = lesson._id || lesson.id || li;
-                                                const status = dripStatuses[lid] || {};
-                                                const progress = status.progress ?? lesson.progress ?? 0;
-                                                const unlocked = typeof status.unlocked === 'boolean' ? status.unlocked : true;
-                                                return (
-                                                    <LessonTrackItem 
-                                                        key={lesson._id || li}
-                                                        title={lesson.title}
-                                                        type={lesson.type}
-                                                        progress={progress}
-                                                        unlocked={unlocked}
-                                                        isActive={selectedLesson?._id === lesson._id}
-                                                        onPlay={() => handleLessonPlay(lesson)}
-                                                    />
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                    <CoursePlaylistPanel
+                        modules={currentCourse.modules}
+                        activeAccordion={activeAccordion}
+                        setActiveAccordion={setActiveAccordion}
+                        selectedLesson={selectedLesson}
+                        dripStatuses={dripStatuses}
+                        courseSummary={courseSummary}
+                        onLessonSelect={handleLessonPlay}
+                        sanitizeDisplay={sanitizeDisplay}
+                        maxHeight={playlistMaxHeight}
+                    />
                     </div>
                 </div>
             </main>

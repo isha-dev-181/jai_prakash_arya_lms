@@ -11,7 +11,8 @@ import CourseEnrollment from "../models/CourseEnrollment.js";
 import UserService from "../service/userService.js";
 import { getUserLeaderboard } from "../service/leaderboardService.js"; // <-- Add this import
 import { Token } from "../utils/index.js"; // contains generateToken, setTokensCookies, etc.
-import { initRedis } from "../config/redisClient.js";
+import { saveLoginOtp, getLoginOtp, deleteLoginOtp } from "../utils/tokens/loginOtpStore.js";
+import { clearAccessTokensForUser } from "../utils/tokens/accessTokenStore.js";
 import bcrypt from "bcryptjs";
 import emailService from "../utils/emailService.js";
 import crypto from "crypto";
@@ -96,38 +97,6 @@ export const signup = async (req, res) => {
 
     // Generate tokens
     const { accessToken, refreshToken, accessTokenExp, refreshTokenExp } = await Token.generateTokens(newUser, req.body.platform || "web", req.body.deviceId);
-
-    // Connect to Redis
-    const redis = await initRedis();
-
-    // Store tokens in Redis with TTL
-    if (redis) {
-      const accessTTL = Math.max(1, Math.floor((accessTokenExp - Date.now()) / 1000));
-      const refreshTTL = Math.max(1, Math.floor((refreshTokenExp - Date.now()) / 1000));
-
-      await redis.set(`accessToken:${accessToken}`, "valid", { EX: accessTTL });
-      await redis.set(`refreshToken:${refreshToken}`, userId, { EX: refreshTTL });
-    }
-
-    // Cache user data in Redis (expires in 1 hour)
-    await redis.setEx(
-      `user:${userId}`,
-      3600,
-      JSON.stringify({
-        _id: newUser._id,
-        email: newUser.email,
-        fullName: newUser.fullName,
-        roles: newUser.roles,
-        profilePicture: newUser.profilePicture,
-        bio: newUser.bio,
-        phone: newUser.phone,
-        address: newUser.address,
-        company: newUser.company,
-        createdAt: newUser.createdAt,
-        updatedAt: newUser.updatedAt,
-        is_verify: newUser.is_verify, // Include is_verify in cache
-      })
-    );
 
     // Set tokens as HTTP-only cookies (no maxAge)
     Token.setTokensCookies(res, accessToken, refreshToken);
@@ -525,31 +494,8 @@ export const getMyProfile = async (req, res) => {
 //       } catch {}
 //     }
 
-//     // 🔄 Update Redis cache
-//     const redis = await initRedis();
-//     const userCacheData = {
-//       _id: updatedUser._id,
-//       email: updatedUser.email,
-//       fullName: updatedUser.fullName,
-//       roles: updatedUser.roles,
-//       profilePicture: updatedUser.profilePicture,
-//       bio: updatedUser.bio,
-//       phone: updatedUser.phone,
-//       address: updatedUser.address,
-//       education: updatedUser.education,
-//       skills: updatedUser.skills,
-//       enrolledCourses: updatedUser.enrolledCourses,
-//       teachingCourses: updatedUser.teachingCourses,
-//       qualifications: updatedUser.qualifications,
-//       documentation: updatedUser.documentation,
-//       createdAt: updatedUser.createdAt,
-//       updatedAt: updatedUser.updatedAt,
 //     };
 
-//     await redis.setEx(`user:${userId}`, 3600, JSON.stringify(userCacheData));
-//     const userSessionKey = `user_session:${userId}`;
-//     if (await redis.exists(userSessionKey)) {
-//       await redis.setEx(userSessionKey, 3600, JSON.stringify(userCacheData));
 //     }
 
 //     return res.status(200).json({
@@ -695,6 +641,19 @@ export const updateProfile = async (req, res) => {
       }
     }
 
+    if (updateData.education && typeof updateData.education === "string") {
+      try {
+        updateData.education = JSON.parse(updateData.education);
+      } catch (e) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid education format",
+          data: {},
+          err: e.message,
+        });
+      }
+    }
+
     if (req.body.role === "instructor" && req.body.qualifications) {
       try {
         updateData.qualifications = Array.isArray(req.body.qualifications)
@@ -731,34 +690,6 @@ export const updateProfile = async (req, res) => {
       try {
         await fs.unlink(oldImagePath);
       } catch { }
-    }
-
-    // Update Redis cache
-    const redis = await initRedis();
-    const userCacheData = {
-      _id: updatedUser._id,
-      email: updatedUser.email,
-      fullName: updatedUser.fullName,
-      roles: updatedUser.roles,
-      profilePicture: updatedUser.profilePicture,
-      bio: updatedUser.bio,
-      phone: updatedUser.phone,
-      address: updatedUser.address,
-      company: updatedUser.company, // <-- add company object
-      education: updatedUser.education,
-      skills: updatedUser.skills,
-      enrolledCourses: updatedUser.enrolledCourses,
-      teachingCourses: updatedUser.teachingCourses,
-      qualifications: updatedUser.qualifications,
-      documentation: updatedUser.documentation,
-      createdAt: updatedUser.createdAt,
-      updatedAt: updatedUser.updatedAt,
-    };
-
-    await redis.setEx(`user:${userId}`, 3600, JSON.stringify(userCacheData));
-    const sessionKey = `user_session:${userId}`;
-    if (await redis.exists(sessionKey)) {
-      await redis.setEx(sessionKey, 3600, JSON.stringify(userCacheData));
     }
 
     return res.status(200).json({
@@ -967,37 +898,6 @@ export const login = async (req, res) => {
     // Only generate tokens if everything is successful
     const { accessToken, refreshToken, accessTokenExp, refreshTokenExp } = await Token.generateTokens(user, platform || "web", deviceId);
 
-    // Connect to Redis
-    const redis = await initRedis();
-
-    // Store tokens in Redis with TTL
-    if (redis) {
-      const accessTTL = Math.max(1, Math.floor((accessTokenExp - Date.now()) / 1000));
-      const refreshTTL = Math.max(1, Math.floor((refreshTokenExp - Date.now()) / 1000));
-
-      await redis.set(`accessToken:${accessToken}`, "valid", { EX: accessTTL });
-      await redis.set(`refreshToken:${refreshToken}`, userId, { EX: refreshTTL });
-    }
-
-    // Cache user data in Redis (expires in 1 hour)
-    await redis.setEx(
-      `user:${userId}`,
-      3600,
-      JSON.stringify({
-        _id: user._id,
-        email: user.email,
-        fullName: user.fullName,
-        roles: user.roles,
-        profilePicture: user.profilePicture,
-        bio: user.bio,
-        phone: user.phone,
-        address: user.address,
-        company: user.company,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      })
-    );
-
     // Set tokens as HTTP-only cookies (no maxAge)
     Token.setTokensCookies(res, accessToken, refreshToken);
 
@@ -1176,42 +1076,6 @@ export const blockUser = async (req, res) => {
     //   updatedUser._id
     // );
 
-    // Connect to Redis
-    const redis = await initRedis();
-
-    // Update Redis cache with new user data
-    const userCacheData = {
-      _id: updatedUser._id,
-      email: updatedUser.email,
-      fullName: updatedUser.fullName,
-      roles: updatedUser.roles,
-      profilePicture: updatedUser.profilePicture,
-      bio: updatedUser.bio,
-      phone: updatedUser.phone,
-      address: updatedUser.address,
-      company: updatedUser.company, // <-- add company object
-      education: updatedUser.education,
-      skills: updatedUser.skills,
-      enrolledCourses: updatedUser.enrolledCourses,
-      teachingCourses: updatedUser.teachingCourses,
-      qualifications: updatedUser.qualifications,
-      isActive: updatedUser.isActive,
-      createdAt: updatedUser.createdAt,
-      updatedAt: updatedUser.updatedAt,
-    };
-
-    // Cache updated user data (expires in 1 hour)
-    await redis.setEx(`user:${userId}`, 3600, JSON.stringify(userCacheData));
-
-    // Update user session cache if exists
-    const userSessionKey = `user_session:${userId}`;
-    const sessionExists = await redis.exists(userSessionKey);
-    if (sessionExists) {
-      await redis.setEx(userSessionKey, 3600, JSON.stringify(userCacheData));
-    }
-
-    //console.log("🗂️ Redis cache updated for user:", userId);
-
     return res.status(200).json({
       success: true,
       message: isBanned
@@ -1259,9 +1123,41 @@ export const changeUserPassword = async (req, res) => {
       confirmPassword
     );
 
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const platform = req.body?.platform || "web";
+    const deviceId = req.body?.deviceId || req.headers["x-device-id"];
+    const { accessToken, refreshToken, accessTokenExp, refreshTokenExp } =
+      await Token.generateTokens(user, platform, deviceId);
+
+    Token.setTokensCookies(
+      res,
+      accessToken,
+      refreshToken,
+      accessTokenExp,
+      refreshTokenExp
+    );
+    res.setHeader("x-access-token", accessToken);
+    res.setHeader("x-refresh-token", refreshToken);
+    res.setHeader(
+      "Access-Control-Expose-Headers",
+      "x-access-token, x-refresh-token"
+    );
+
     return res.status(200).json({
       success: true,
       message: result.message || "Password changed successfully",
+      data: {
+        accessToken,
+        refreshToken,
+        token: accessToken,
+      },
     });
   } catch (err) {
     console.error("❌ Change password error:", err);
@@ -1453,48 +1349,6 @@ export const resetPassword = async (req, res) => {
       data: {},
       err: error.message,
     });
-  }
-};
-
-// Helper function to invalidate all user tokens
-const invalidateUserTokens = async (userId) => {
-  try {
-    const redis = await initRedis();
-
-    // Get all refresh token keys
-    const refreshTokenKeys = await redis.keys(`refreshToken:*`);
-
-    // Find and delete tokens belonging to this user
-    for (const key of refreshTokenKeys) {
-      const storedUserId = await redis.get(key);
-      if (storedUserId === userId) {
-        await redis.del(key);
-        //console.log(`🗑️ Deleted refresh token: ${key}`);
-      }
-    }
-
-    // Get all access token keys
-    const accessTokenKeys = await redis.keys(`accessToken:*`);
-
-    // Delete all access tokens (more secure approach)
-    // In a production environment, you might want to maintain a user-token mapping
-    for (const key of accessTokenKeys) {
-      const tokenValue = await redis.get(key);
-      if (tokenValue === "valid") {
-        // You could implement additional logic here to check if token belongs to user
-        // For now, we'll clear user-specific cache
-      }
-    }
-
-    // Clear user cache and access token sets
-    await redis.del(`user:accessTokens:web:${userId}`);
-    await redis.del(`user:accessTokens:app:${userId}`);
-    await redis.del(`user:${userId}`);
-    await redis.del(`user_session:${userId}`);
-
-    //console.log(`🗑️ User tokens and cache cleared for: ${userId}`);
-  } catch (error) {
-    console.error("❌ Error invalidating user tokens:", error);
   }
 };
 
@@ -2073,13 +1927,7 @@ export const manageDeviceRequest = async (req, res) => {
           }
         });
         await Promise.all(blacklistPromise);
-
-        // Clear the app access token list from Redis
-        const redis = await initRedis();
-        if (redis) {
-          const key = `user:accessTokens:app:${deviceApproval.userId}`;
-          await redis.del(key);
-        }
+        await clearAccessTokensForUser(deviceApproval.userId, "app");
       }
 
       // Also mark all other pending requests FOR THE SAME DEVICE as approved and active
@@ -2227,11 +2075,7 @@ export const sendOtpviaemail = async (req, res) => {
     // Generate 6-digit OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    // Connect to Redis
-    const redis = await initRedis();
-
-    // Store OTP in Redis with 10-minute expiration
-    await redis.setEx(`otp:${email}`, 600, otp);
+    await saveLoginOtp(email, otp);
 
     // Send OTP email
     try {
@@ -2340,37 +2184,7 @@ export const googleLogin = async (req, res) => {
       }
     }
 
-    const { accessToken, refreshToken, accessTokenExp, refreshTokenExp } = await Token.generateTokens(newUser, platform || "web", deviceId);
-
-    const redis = await initRedis();
-
-    // Store tokens in Redis with TTL
-    if (redis) {
-      const accessTTL = Math.max(1, Math.floor((accessTokenExp - Date.now()) / 1000));
-      const refreshTTL = Math.max(1, Math.floor((refreshTokenExp - Date.now()) / 1000));
-
-      await redis.set(`accessToken:${accessToken}`, "valid", { EX: accessTTL });
-      await redis.set(`refreshToken:${refreshToken}`, userId, { EX: refreshTTL });
-    }
-
-    await redis.setEx(
-      `user:${userId}`,
-      3600,
-      JSON.stringify({
-        _id: newUser._id,
-        email: newUser.email,
-        fullName: newUser.fullName,
-        roles: newUser.roles,
-        profilePicture: newUser.profilePicture,
-        bio: newUser.bio,
-        phone: newUser.phone,
-        address: newUser.address,
-        company: newUser.company,
-        createdAt: newUser.createdAt,
-        updatedAt: newUser.updatedAt,
-        is_verify: newUser.is_verify,
-      })
-    );
+    const { accessToken, refreshToken } = await Token.generateTokens(newUser, platform || "web", deviceId);
 
     Token.setTokensCookies(res, accessToken, refreshToken);
 
@@ -2398,9 +2212,6 @@ export const googleLogin = async (req, res) => {
 };
 
 
-
-
-
 export const verifyOtpviaemail = async (req, res) => {
   try {
     const { email, otp } = req.body;
@@ -2415,11 +2226,7 @@ export const verifyOtpviaemail = async (req, res) => {
       });
     }
 
-    // Connect to Redis
-    const redis = await initRedis();
-
-    // Get stored OTP
-    const storedOtp = await redis.get(`otp:${email}`);
+    const storedOtp = await getLoginOtp(email);
 
     if (!storedOtp) {
       return res.status(400).json({
@@ -2439,8 +2246,7 @@ export const verifyOtpviaemail = async (req, res) => {
       });
     }
 
-    // Delete OTP from Redis after successful verification
-    await redis.del(`otp:${email}`);
+    await deleteLoginOtp(email);
 
     return res.status(200).json({
       success: true,
@@ -2933,8 +2739,5 @@ export const refreshUserToken = async (req, res) => {
     });
   }
 };
-
-
-
 
 

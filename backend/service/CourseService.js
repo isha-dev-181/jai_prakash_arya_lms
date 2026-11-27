@@ -21,11 +21,13 @@ class CourseService {
       let counter = 1;
 
       while (true) {
-        const existingCourse = await this.repository.findBy({ slug });
-        if (
-          !existingCourse ||
-          (excludeId && existingCourse._id.toString() === excludeId)
-        ) {
+        const query = { slug };
+        if (excludeId && mongoose.Types.ObjectId.isValid(excludeId)) {
+          query._id = { $ne: new mongoose.Types.ObjectId(excludeId) };
+        }
+        // Unique index applies to all docs (incl. soft-deleted); do not filter isDeleted
+        const existingCourse = await Course.findOne(query).select("_id").lean();
+        if (!existingCourse) {
           return slug;
         }
         slug = `${baseSlug}-${counter}`;

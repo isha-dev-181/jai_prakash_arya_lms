@@ -1,5 +1,4 @@
 import assignmentService from "../service/assignmentService.js";
-import { initRedis } from "../config/redisClient.js";
 import NotificationService from "../service/notificationService.js";
 
 export const createAssignment = async (req, res) => {
@@ -46,9 +45,6 @@ export const createAssignment = async (req, res) => {
       type: "new_assignment",
     };
     await NotificationService.notifyEnrolledUsers(assignment.courseId, notificationData);
-
-    const redis = await initRedis();
-    await redis.del("assignments:all*");
 
     res
       .status(201)
@@ -105,10 +101,6 @@ export const getAllAssignments = async (req, res) => {
 
 export const getAssignmentById = async (req, res) => {
   try {
-    const redis = await initRedis();
-    const cacheKey = `assignment:${req.params.id}`;
-
-    const cached = await redis.get(cacheKey);
     if (cached) {
       return res
         .status(200)
@@ -126,8 +118,6 @@ export const getAssignmentById = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Assignment not found" });
     }
-
-    await redis.setEx(cacheKey, 300, JSON.stringify(assignment));
     res
       .status(200)
       .json({
@@ -157,11 +147,6 @@ export const updateAssignment = async (req, res) => {
       updateData
     );
 
-    const redis = await initRedis();
-    await redis.del("assignments:all*");
-    await redis.del(`assignment:${req.params.id}`);
-    // //console.log("Redis updated successfully for assignment update");
-
     res
       .status(200)
       .json({
@@ -177,11 +162,6 @@ export const updateAssignment = async (req, res) => {
 export const deleteAssignment = async (req, res) => {
   try {
     await assignmentService.deleteAssignment(req.params.id);
-
-    const redis = await initRedis();
-    await redis.del("assignments:all*");
-    await redis.del(`assignment:${req.params.id}`);
-    // //console.log("Redis updated successfully for assignment deletion");
 
     res
       .status(200)

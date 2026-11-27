@@ -44,7 +44,7 @@ passport.use(
   new JwtStrategy(opts, async function (req, jwt_payload, done) {
     try {
       // SECURITY: centrally enforce token revocation. Logout and forced device
-      // deauthorisation blacklist access tokens in Redis; without this check,
+      // Reject access tokens blacklisted in MongoDB; without this check,
       // routes gated only by passport kept accepting revoked tokens until natural
       // TTL expiry.
       const rawToken = tokenExtractor(req);

@@ -1,5 +1,4 @@
 import CouponService from '../service/CouponService.js';
-import { initRedis } from '../config/redisClient.js';
 import jwt from 'jsonwebtoken';
 import { ServerConfig } from '../config/server.config.js';
 
@@ -10,8 +9,6 @@ export const createCoupon = async (req, res) => {
     //console.log('📩 Request Body createCoupon:', req.body);
 
     const coupon = await couponService.create(req.body);
-
-    const redis = await initRedis();
     const couponId = coupon._id.toString();
     const couponCacheData = {
       _id: coupon._id,
@@ -30,10 +27,6 @@ export const createCoupon = async (req, res) => {
       createdAt: coupon.createdAt,
       updatedAt: coupon.updatedAt,
     };
-
-    await redis.setEx(`coupon:${couponId}`, 3600, JSON.stringify(couponCacheData));
-    await redis.setEx(`coupon:code:${coupon.code}`, 3600, JSON.stringify(couponCacheData));
-    //console.log('🗂️ Redis cache updated for coupon:', couponId);
 
     return res.status(201).json({
       success: true,
@@ -78,11 +71,7 @@ export const getCouponById = async (req, res) => {
         err: { message: 'Missing coupon ID parameter' },
       });
     }
-
-    const redis = await initRedis();
-    const cachedCoupon = await redis.get(`coupon:${id}`);
     if (cachedCoupon) {
-      //console.log('🚀 Coupon data retrieved from Redis cache');
       const couponData = JSON.parse(cachedCoupon);
       return res.status(200).json({
         success: true,
@@ -111,9 +100,6 @@ export const getCouponById = async (req, res) => {
       createdAt: coupon.createdAt,
       updatedAt: coupon.updatedAt,
     };
-
-    await redis.setEx(`coupon:${id}`, 3600, JSON.stringify(couponCacheData));
-    //console.log('🗂️ Coupon data cached in Redis:', id);
 
     return res.status(200).json({
       success: true,
@@ -199,8 +185,6 @@ export const updateCoupon = async (req, res) => {
     }
 
     const updatedCoupon = await couponService.updateById(id, req.body);
-
-    const redis = await initRedis();
     const couponId = updatedCoupon._id.toString();
     const couponCacheData = {
       _id: updatedCoupon._id,
@@ -220,10 +204,6 @@ export const updateCoupon = async (req, res) => {
       createdAt: updatedCoupon.createdAt,
       updatedAt: updatedCoupon.updatedAt,
     };
-
-    await redis.setEx(`coupon:${couponId}`, 3600, JSON.stringify(couponCacheData));
-    await redis.setEx(`coupon:code:${updatedCoupon.code}`, 3600, JSON.stringify(couponCacheData));
-    //console.log('🗂️ Redis cache updated for coupon:', couponId);
 
     return res.status(200).json({
       success: true,
@@ -270,10 +250,6 @@ export const deleteCoupon = async (req, res) => {
     }
 
     const deletedCoupon = await couponService.softDeleteById(id);
-
-    const redis = await initRedis();
-    await redis.del(`coupon:${id}`);
-    await redis.del(`coupon:code:${deletedCoupon.code}`);
     //console.log('🗑️ Coupon cache cleared:', id);
 
     return res.status(200).json({

@@ -8,12 +8,13 @@ import {
 } from '../controllers/userController.js';
 import { getStudentWebProfile } from '../controllers/studentWebController.js';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
+import { requireJwt } from '../middlewares/jwtAuth.js';
 import { sendOtp, verifyOtp } from '../controllers/otpController.js';
-import passport from 'passport';
 import { upload } from '../middlewares/upload-middleware.js';
 import { isAdmin } from '../middlewares/isAdmin.js';
 import { validateResetPassword } from '../middlewares/validation.js';
 import isUserBanned from '../middlewares/isUserBanned.js';
+import DashboardController from '../controllers/dashboardController.js';
 import dotenv from "dotenv"
 
 dotenv.config();
@@ -25,21 +26,21 @@ userRouter.post('/signup', signup);
 userRouter.post('/refresh-token', refreshUserToken);
 userRouter.post('/forgot-password', forgotPassword);
 //update-fcm-token (requires authentication — prevents notification hijacking)
-userRouter.post('/fcm/update', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), updateFcmToken);
+userRouter.post('/fcm/update', accessTokenAutoRefresh, requireJwt, updateFcmToken);
 //send-test-notification
-userRouter.get('/send-test-notification', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isAdmin, sendTestNotification);
+userRouter.get('/send-test-notification', accessTokenAutoRefresh, requireJwt, isAdmin, sendTestNotification);
 
 userRouter.post('/reset-password', validateResetPassword, resetPassword);
 // userRouter.post('/change-password', changeUserPassword);
 userRouter.post('/change-password', accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isUserBanned,
   changeUserPassword
 );
 userRouter.post(
   '/create-user',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isAdmin,
   createUserByAdmin
 );
@@ -47,8 +48,16 @@ userRouter.post(
 
 
 // profile update route
-userRouter.get('/me', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isUserBanned, getMyProfile);
-// userRouter.put('/profile',upload.single("profilePicture"), accessTokenAutoRefresh, passport.authenticate("jwt", { session: false }),updateProfile);
+userRouter.get('/me', accessTokenAutoRefresh, requireJwt, isUserBanned, getMyProfile);
+// Student LMS home data (JWT only — do not gate with isAdmin; legacy GET /dashboard/ was admin-only on prod)
+userRouter.get(
+  '/me/dashboard',
+  accessTokenAutoRefresh,
+  requireJwt,
+  isUserBanned,
+  DashboardController.getDashboard.bind(DashboardController)
+);
+// userRouter.put('/profile',upload.single("profilePicture"), accessTokenAutoRefresh, requireJwt,updateProfile);
 userRouter.put(
   '/profile',
   upload.fields([
@@ -56,59 +65,59 @@ userRouter.put(
     { name: 'documentation', maxCount: 5 } // or more, adjust as needed
   ]),
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isUserBanned,
   updateProfile
 );
 userRouter.delete('/documentation/:documentId',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isUserBanned,
   deleteDocument
 );
 
 userRouter.delete('/education/:educationId',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isUserBanned,
   deleteEducation
 );
 
-userRouter.get("/search", accessTokenAutoRefresh, passport.authenticate("jwt", { session: false }), searchUsers);
+userRouter.get("/search", accessTokenAutoRefresh, requireJwt, searchUsers);
 
 userRouter.post('/login', login);
-userRouter.get('/user', accessTokenAutoRefresh, passport.authenticate("jwt", { session: false }), isUserBanned, getUserById);
-userRouter.get('/student-web-profile/:id', accessTokenAutoRefresh, passport.authenticate("jwt", { session: false }), isUserBanned, getStudentWebProfile);
-userRouter.put('/block-unblock', accessTokenAutoRefresh, passport.authenticate("jwt", { session: false }), isAdmin, blockUser);
+userRouter.get('/user', accessTokenAutoRefresh, requireJwt, isUserBanned, getUserById);
+userRouter.get('/student-web-profile/:id', accessTokenAutoRefresh, requireJwt, isUserBanned, getStudentWebProfile);
+userRouter.put('/block-unblock', accessTokenAutoRefresh, requireJwt, isAdmin, blockUser);
 userRouter.post('/send-otp', sendOtp);
 userRouter.post('/verify-otp', verifyOtp);
-userRouter.delete('/:id', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isUserBanned, deleteUser);
-userRouter.get('/overview', accessTokenAutoRefresh, passport.authenticate('jwt', { session: false }), isAdmin, isUserBanned, getOverviewDashboard);
+userRouter.delete('/:id', accessTokenAutoRefresh, requireJwt, isUserBanned, deleteUser);
+userRouter.get('/overview', accessTokenAutoRefresh, requireJwt, isAdmin, isUserBanned, getOverviewDashboard);
 
 userRouter.post('/logout-all-sessions',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isUserBanned,
   logoutAllSessions
 );
 userRouter.put(
   '/ban-shadow-ban',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isAdmin,
   banOrShadowBanUser
 );
 userRouter.put(
   '/unban-user',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isAdmin,
   unbanUser
 );
 userRouter.put(
   '/:userId/role',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isAdmin,
   updateUserRole
 );
@@ -117,35 +126,35 @@ userRouter.put(
 userRouter.get(
   '/admin/all-users',
   accessTokenAutoRefresh,
-  passport.authenticate('jwt', { session: false }),
+  requireJwt,
   isAdmin,
   getAllUsersForAdmin
 );
 userRouter.post(
   '/admin/create-user-account',
   accessTokenAutoRefresh,
-  passport.authenticate('jwt', { session: false }),
+  requireJwt,
   isAdmin,
   adminCreateNewUser
 );
 userRouter.put(
   '/admin/update-user/:id',
   accessTokenAutoRefresh,
-  passport.authenticate('jwt', { session: false }),
+  requireJwt,
   isAdmin,
   adminUpdateUser
 );
 userRouter.put(
   '/admin/toggle-status/:id',
   accessTokenAutoRefresh,
-  passport.authenticate('jwt', { session: false }),
+  requireJwt,
   isAdmin,
   toggleUserStatus
 );
 userRouter.delete(
   '/admin/delete-user/:id',
   accessTokenAutoRefresh,
-  passport.authenticate('jwt', { session: false }),
+  requireJwt,
   isAdmin,
   deleteUserByAdmin
 );
@@ -153,7 +162,7 @@ userRouter.delete(
 userRouter.get(
   '/device-approvals',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isAdmin,
   listDeviceApprovalRequests
 );
@@ -161,7 +170,7 @@ userRouter.get(
 userRouter.post(
   '/device-approvals/manage',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isAdmin,
   manageDeviceRequest
 );
@@ -169,7 +178,7 @@ userRouter.post(
 userRouter.get(
   '/device-approval/status',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isUserBanned,
   checkDeviceApprovalStatus
 );
@@ -177,7 +186,7 @@ userRouter.get(
 userRouter.post(
   '/device-approval/request',
   accessTokenAutoRefresh,
-  passport.authenticate("jwt", { session: false }),
+  requireJwt,
   isUserBanned,
   requestDeviceApproval
 );

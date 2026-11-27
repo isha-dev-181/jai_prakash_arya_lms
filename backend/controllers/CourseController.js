@@ -1,5 +1,4 @@
 import CourseService from "../service/CourseService.js";
-import { initRedis } from "../config/redisClient.js";
 import Course from '../models/Course.js';
 import Module from '../models/Module.js';
 import Lesson from '../models/Lesson.js';
@@ -13,7 +12,6 @@ import axios from 'axios';
 import CourseEnrollment from "../models/CourseEnrollment.js";
 import CoursePlan from "../models/CoursePlan.js";
 import { normalizeCoursePricing } from "../utils/pricingHelper.js";
-
 
 
 const courseService = new CourseService();
@@ -87,6 +85,19 @@ function parseBoolean(val) {
   if (Array.isArray(val)) return val.length > 0 ? val[0] === "true" : false;
   if (typeof val === "string") return val === "true";
   return false;
+}
+
+/** Course.certificateTemplate: template ObjectId string, '' for default, or 'false' to disable */
+function normalizeCertificateTemplate(val) {
+  if (val === undefined || val === null) return undefined;
+  const raw = Array.isArray(val) ? val[0] : val;
+  if (raw === "false" || raw === false) return "false";
+  if (raw === "true" || raw === true) return "";
+  if (typeof raw === "string" && /^[a-f\d]{24}$/i.test(raw.trim())) {
+    return raw.trim();
+  }
+  if (typeof raw === "string" && raw.trim() === "") return "";
+  return undefined;
 }
 
 export const createCourse = async (req, res) => {
@@ -226,7 +237,8 @@ export const createCourse = async (req, res) => {
       isPublished: parseBoolean(req.body.isPublished),
       // Featured flag
       isFeatured: parseBoolean(req.body.isFeatured),
-      certificateTemplate: parseBoolean(req.body.certificateTemplate),
+      certificateTemplate:
+        normalizeCertificateTemplate(req.body.certificateTemplate) ?? "",
       isDownloadable: parseBoolean(req.body.isDownloadable),
       courseForum: parseBoolean(req.body.courseForum),
       isSubscription: parseBoolean(req.body.isSubscription),
@@ -377,9 +389,6 @@ export const createCourse = async (req, res) => {
     }
 
 
-
-
-
     // const courseCacheData = {
     //   _id: course._id,
     //   title: course.title,
@@ -421,9 +430,6 @@ export const createCourse = async (req, res) => {
     //   updatedAt: course.updatedAt,
     // };
 
-    // await redis.setEx(`course:${courseId}`, 3600, JSON.stringify(courseCacheData));
-    // //console.log('🗂️ Redis cache updated for course:', courseId);
-    // //console.log("Created course:", course);
     return res.status(201).json({
       success: true,
       message: "✅ Course created successfully",
@@ -444,6 +450,18 @@ export const createCourse = async (req, res) => {
         message: err.message,
         data: {},
         err: { message: err.message },
+      });
+    }
+    if (err.code === 11000) {
+      const dupSlug = err.keyValue?.slug;
+      const message = dupSlug
+        ? `A course with URL slug "${dupSlug}" already exists. Please use a different title.`
+        : "A course with this information already exists.";
+      return res.status(409).json({
+        success: false,
+        message,
+        data: {},
+        err: { message },
       });
     }
     return res.status(500).json({
@@ -1319,8 +1337,6 @@ export const getAllCourses = async (req, res) => {
 };
 
 
-
-
 // export const getAllCourses = async (req, res) => {
 //   try {
 //     const {
@@ -1565,6 +1581,10 @@ export const updateCourse = async (req, res) => {
       certificateIssuerTitle: req.body.certificateIssuerTitle,
       certificateOrganization: req.body.certificateOrganization,
       certificateDescription: req.body.certificateDescription,
+      ...(req.body.certificateTemplate !== undefined && {
+        certificateTemplate:
+          normalizeCertificateTemplate(req.body.certificateTemplate) ?? "",
+      }),
 
       // Enhanced Landing Page Sections
       ...(() => {
@@ -1636,11 +1656,7 @@ export const updateCourse = async (req, res) => {
       }));
       await courseService.updateCoursePlans(id, formattedPlans);
     }
-
-    const redis = await initRedis();
     const courseId = updatedCourse._id.toString();
-    await redis.setEx(`course:${courseId}`, 3600, JSON.stringify(updatedCourse));
-    // //console.log("🗂️ Redis cache updated for course:", courseId);
 
     return res.status(200).json({
       success: true,
@@ -1665,6 +1681,18 @@ export const updateCourse = async (req, res) => {
         err: { message: err.message },
       });
     }
+    if (err.code === 11000) {
+      const dupSlug = err.keyValue?.slug;
+      const message = dupSlug
+        ? `A course with URL slug "${dupSlug}" already exists. Please use a different title.`
+        : "A course with this information already exists.";
+      return res.status(409).json({
+        success: false,
+        message,
+        data: {},
+        err: { message },
+      });
+    }
 
     return res.status(500).json({
       success: false,
@@ -1674,7 +1702,6 @@ export const updateCourse = async (req, res) => {
     });
   }
 };
-
 
 
 export const deleteCourse = async (req, res) => {
@@ -1692,9 +1719,6 @@ export const deleteCourse = async (req, res) => {
     }
 
     const deletedCourse = await courseService.softDeleteById(id, req.user);
-
-    const redis = await initRedis();
-    await redis.del(`course:${id}`);
     // //console.log("🗑️ Course cache cleared:", id);
 
     return res.status(200).json({

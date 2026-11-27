@@ -1535,6 +1535,17 @@ const ModuleSection = ({
   }, [modules]);
 
   const handleModuleCreated = async (newModule: any) => {
+    if (newModule?.deletedModuleId) {
+      const updatedModules = savedModules.filter(
+        (m) => (m._id || m.id) !== newModule.deletedModuleId
+      );
+      setSavedModules(updatedModules);
+      if (onModulesChange) {
+        onModulesChange(updatedModules);
+      }
+      return;
+    }
+
     // Debug logging to see the structure
     console.log("New module received:", newModule);
 

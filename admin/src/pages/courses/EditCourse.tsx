@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCourseById, updateCourse } from "../../store/slices/course";
+import { fetchCertificates } from "../../store/slices/certificate";
 import CategorySubcategoryDropdowns from "../../components/CategorySubcategoryDropdowns";
 import { RootState, AppDispatch } from "../../store";
 import { useLocation, useParams } from "react-router-dom";
@@ -41,8 +42,14 @@ import QuillEditor from "../../components/QuillEditor";
 import Editor from "../../components/Editor";
 import LandingPageSections from "./LandingPageSections";
 import AddReview from "./AddReview";
+import CertificateTemplatePreview, {
+  CertificateTemplateRecord,
+} from "../../components/CertificateTemplatePreview";
 
-const baseUrl = import.meta.env.VITE_BASE_URL || "https://api.divyamfin.com/";
+const baseUrl = (import.meta.env.VITE_BASE_URL || "https://api.divyamfin.com").replace(/\/+$/, "");
+
+const isCertificateTemplateObjectId = (val: unknown): val is string =>
+  typeof val === "string" && /^[a-f\d]{24}$/i.test(val);
 
 // Success Popup Component (unchanged)
 const SuccessPopup = ({
@@ -227,6 +234,12 @@ const EditCourse = () => {
     data: courseData,
   } = useSelector((state) => state.course);
 
+  const [certificateTemplates, setCertificateTemplates] = useState<
+    CertificateTemplateRecord[]
+  >([]);
+  const [customCertPreviewUrl, setCustomCertPreviewUrl] = useState<string>("");
+  const [certPreviewUsePlaceholders, setCertPreviewUsePlaceholders] = useState<boolean>(true);
+
   // Tab state
   const [activeTab, setActiveTab] = useState("basic");
   console.log('Active Tab:', activeTab);
@@ -266,7 +279,8 @@ const EditCourse = () => {
     enrollmentType: "open",
     maxStudents: "",
     enrolledStudentsCount: 0,
-    certificateTemplate: true,
+    certificateAvailable: true,
+    certificateTemplateId: "",
     isDownloadable: true,
     courseForum: true,
     isSubscription: false,
@@ -298,7 +312,7 @@ const EditCourse = () => {
     certificateRecipientName: "Student Name",
     certificateIssuerName: "",
     certificateIssuerTitle: "",
-    certificateOrganization: "Lapaas LMS",
+    certificateOrganization: "Divyam Fincap Services",
     certificateDescription: "",
     // Enhanced Landing Page Sections
     landingPageSections: [],
@@ -416,6 +430,26 @@ const EditCourse = () => {
     }
   }, [courseId, dispatch]);
 
+  useEffect(() => {
+    const loadCertificateTemplates = async () => {
+      try {
+        const response = await dispatch(
+          fetchCertificates({ limit: 100 })
+        ).unwrap();
+        const list = response?.templates || [];
+        setCertificateTemplates(
+          list.filter(
+            (t: { type?: string; status?: string }) =>
+              t.type === "course" && t.status === "publish"
+          )
+        );
+      } catch (err) {
+        console.error("Failed to load certificate templates:", err);
+      }
+    };
+    loadCertificateTemplates();
+  }, [dispatch]);
+
   const parseEditorData = (data: any) => {
     if (!data) return undefined;
     if (typeof data === 'string') {
@@ -471,10 +505,14 @@ const EditCourse = () => {
         enrollmentType: course.enrollmentType || "open",
         maxStudents: course.maxStudents || "",
         enrolledStudentsCount: course.enrolledStudentsCount || 0,
-        certificateTemplate:
-          course.certificateTemplate !== undefined
-            ? course.certificateTemplate
-            : true,
+        certificateAvailable:
+          course.certificateTemplate !== "false" &&
+          course.certificateTemplate !== false,
+        certificateTemplateId: isCertificateTemplateObjectId(
+          course.certificateTemplate
+        )
+          ? course.certificateTemplate
+          : "",
         isDownloadable:
           course.isDownloadable !== undefined ? course.isDownloadable : true,
         courseForum:
@@ -506,7 +544,10 @@ const EditCourse = () => {
         certificateRecipientName: course.certificateRecipientName || "Student Name",
         certificateIssuerName: course.certificateIssuerName || "",
         certificateIssuerTitle: course.certificateIssuerTitle || "",
-        certificateOrganization: course.certificateOrganization || "Lapaas LMS",
+        certificateOrganization:
+          course.certificateOrganization && course.certificateOrganization !== "Lapaas LMS"
+            ? course.certificateOrganization
+            : "Divyam Fincap Services",
         certificateDescription: course.certificateDescription || "",
         // Enhanced Landing Page Sections
         landingPageSections: (course.landingPageSections && course.landingPageSections.length > 0)
@@ -759,7 +800,14 @@ const EditCourse = () => {
 
     const submitFormData = new FormData();
 
+    const formDataSkipKeys = new Set([
+      "certificateAvailable",
+      "certificateTemplateId",
+      "certificateTemplate",
+    ]);
+
     Object.keys(formData).forEach((key) => {
+      if (formDataSkipKeys.has(key)) return;
       const value = formData[key];
       if (key === "isPublished") {
         submitFormData.set("isPublished", (!isDraft && !!formData.isPublished).toString());
@@ -828,6 +876,17 @@ const EditCourse = () => {
     submitFormData.set("tags", JSON.stringify(selectedTags));
     submitFormData.set("level", formData.level || "beginner");
     submitFormData.set("demoVideo", demoVideoUrl);
+
+    if (!formData.certificateAvailable) {
+      submitFormData.set("certificateTemplate", "false");
+    } else if (formData.certificateTemplateId) {
+      submitFormData.set(
+        "certificateTemplate",
+        String(formData.certificateTemplateId)
+      );
+    } else {
+      submitFormData.set("certificateTemplate", "");
+    }
 
     // Handle mentor image file separately if uploaded
     if (formData.mentorImageFile) {
@@ -915,6 +974,16 @@ const EditCourse = () => {
     { key: "publication", title: "Publication Status", icon: Eye, isRequired: false },
     { key: "reviews", title: "Reviews", icon: Star, isRequired: false },
   ];
+
+  const sortedTemplates = [...certificateTemplates].sort((a, b) => {
+    const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return tb - ta;
+  });
+  const selectedTemplate = formData.certificateTemplateId
+    ? sortedTemplates.find((t) => t._id === formData.certificateTemplateId) || null
+    : sortedTemplates[0] || null;
+  const activeCustomImage = customCertPreviewUrl || formData.certificateImage || "";
 
   return (
     <>
@@ -1539,8 +1608,8 @@ const EditCourse = () => {
                       <label className="flex items-center gap-2">
                         <input
                           type="checkbox"
-                          name="certificateTemplate"
-                          checked={formData.certificateTemplate}
+                          name="certificateAvailable"
+                          checked={formData.certificateAvailable}
                           onChange={handleInputChange}
                           className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500"
                         />
@@ -1956,73 +2025,154 @@ const EditCourse = () => {
 
                 {activeTab === "certificate" && (
                   <div className="space-y-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Certificate Settings</h3>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                        Certificate Settings
+                      </h3>
+                      <label className="inline-flex items-center gap-2.5 cursor-pointer select-none px-3.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60">
+                        <input
+                          type="checkbox"
+                          name="certificateAvailable"
+                          checked={!!formData.certificateAvailable}
+                          onChange={handleInputChange}
+                          className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500"
+                        />
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                          Certificate Available
+                        </span>
+                      </label>
+                    </div>
 
-                    {/* Certificate Preview */}
-                    {!formData.certificateImage && (
-                      <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
-                          Certificate Preview
-                        </label>
-                        <div className="w-full max-w-4xl mx-auto bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg shadow-2xl p-8 border-4 border-amber-300">
-                          {/* Certificate Header */}
-                          <div className="bg-red-600 text-white py-4 px-6 rounded-t-lg mb-6">
-                            <h3 className="text-2xl font-bold">
-                              {(formData as any).certificateTitle || "Certificate of Completion"}
-                            </h3>
-                            <p className="text-red-200 text-sm mt-1">
-                              {(formData as any).certificateSubtitle || "Awarded for Excellence"}
-                            </p>
-                          </div>
-
-                          {/* Certificate Body */}
-                          <div className="py-8 px-6">
-                            <p className="text-gray-800 text-lg leading-relaxed mb-8">
-                              {(() => {
-                                const recipientName = (formData as any).certificateRecipientName || "Student Name";
-                                let description = (formData as any).certificateDescription ||
-                                  `This certificate is awarded to **${recipientName}** for successfully completing the course.`;
-
-                                // Replace any instance of "Student Name" (with or without **) with the actual recipient name
-                                description = description.replace(/Student Name/g, recipientName);
-
-                                return description.split('**').map((part: string, index: number) =>
-                                  index % 2 === 1 ? (
-                                    <strong key={index} className="text-amber-700 font-bold">
-                                      {part || recipientName}
-                                    </strong>
-                                  ) : (
-                                    <span key={index}>{part}</span>
-                                  )
-                                );
-                              })()}
-                            </p>
-
-                            {/* Certificate Footer */}
-                            <div className="mt-12 flex justify-between items-end border-t-2 border-amber-300 pt-6">
-                              <div className="text-left">
-                                <p className="font-bold text-gray-800">
-                                  {(formData as any).certificateIssuerName || (formData as any).mentorName || "Instructor"}
-                                </p>
-                                {((formData as any).certificateIssuerTitle || (formData as any).mentorTitle) && (
-                                  <p className="text-sm text-gray-600">
-                                    {(formData as any).certificateIssuerTitle || (formData as any).mentorTitle}
-                                  </p>
-                                )}
-                              </div>
-                              <div className="text-right">
-                                <p className="font-bold text-gray-800">
-                                  {(formData as any).certificateOrganization || "Lapaas LMS"}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                          This preview shows how the certificate will look with your current settings. The recipient name shown is the placeholder value.
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+                        Certificate template
+                      </label>
+                      {!formData.certificateAvailable && (
+                        <p className="text-xs text-amber-600 dark:text-amber-400 mb-2">
+                          Enable &quot;Certificate Available&quot; above (or on the Features
+                          tab) to issue certificates for this course.
                         </p>
+                      )}
+                      <select
+                        value={formData.certificateTemplateId || ""}
+                        disabled={!formData.certificateAvailable}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            certificateTemplateId: e.target.value,
+                          })
+                        }
+                        className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-3 dark:bg-gray-900 dark:text-gray-200 focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+                      >
+                        <option value="">
+                          Default (latest published course template)
+                        </option>
+                        {sortedTemplates.map((template) => (
+                          <option key={template._id} value={template._id}>
+                            {template.title}
+                            {template.status ? ` (${template.status})` : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                        Templates are created under Certifications → All
+                        Templates. Selecting a template updates the live preview below and sets the template used on course completion.
+                      </p>
+                    </div>
+
+                    {/* Dynamic Selected Certificate Preview */}
+                    <div className="mb-6">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                          Certificate Preview
+                          {selectedTemplate && !activeCustomImage && formData.certificateAvailable && (
+                            <span className="ml-2 text-xs font-normal text-blue-600 dark:text-blue-400">
+                              ({selectedTemplate.title})
+                            </span>
+                          )}
+                        </label>
+                        <div className="flex items-center gap-3">
+                          {!activeCustomImage && formData.certificateAvailable && (
+                            <div className="inline-flex items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-0.5 text-xs">
+                              <button
+                                type="button"
+                                onClick={() => setCertPreviewUsePlaceholders(true)}
+                                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                                  certPreviewUsePlaceholders
+                                    ? "bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-xs"
+                                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900"
+                                }`}
+                              >
+                                Placeholders
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCertPreviewUsePlaceholders(false)}
+                                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                                  !certPreviewUsePlaceholders
+                                    ? "bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-300 shadow-xs"
+                                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900"
+                                }`}
+                              >
+                                Course Title
+                              </button>
+                            </div>
+                          )}
+                          {activeCustomImage && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCustomCertPreviewUrl("");
+                                setFormData({
+                                  ...formData,
+                                  certificateImage: "",
+                                  certificateImageFile: null,
+                                });
+                              }}
+                              className="text-xs font-medium text-red-600 hover:text-red-700 hover:underline"
+                            >
+                              Remove Custom Image &amp; Use Selected Template
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    )}
+
+                      <CertificateTemplatePreview
+                        template={selectedTemplate}
+                        assetBaseUrl={baseUrl}
+                        courseTitle={
+                          certPreviewUsePlaceholders
+                            ? "[Course Name]"
+                            : formData.title || "[Course Name]"
+                        }
+                        recipientName={
+                          certPreviewUsePlaceholders
+                            ? "[Student Name]"
+                            : formData.certificateRecipientName || "[Student Name]"
+                        }
+                        instructorName={
+                          formData.certificateIssuerName ||
+                          formData.mentorName ||
+                          "CA Arpit Suresh Kabra"
+                        }
+                        instructorTitle={
+                          formData.certificateIssuerTitle ||
+                          formData.mentorTitle ||
+                          "Founder & Lead Instructor"
+                        }
+                        organizationName={
+                          formData.certificateOrganization || "Divyam Fincap Services"
+                        }
+                        customImageUrl={activeCustomImage}
+                        disabled={!formData.certificateAvailable}
+                      />
+
+                      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                        {activeCustomImage
+                          ? "Showing custom uploaded certificate image. Remove it above to preview and use the selected template."
+                          : "Preview of the selected template. When issued to a student, [Student Name], [Course Name], Date, and Credential ID are filled dynamically."}
+                      </p>
+                    </div>
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
@@ -2032,6 +2182,10 @@ const EditCourse = () => {
                         label="Upload Certificate Image"
                         accept="image/*"
                         onFileChange={(file) => {
+                          if (customCertPreviewUrl) {
+                            URL.revokeObjectURL(customCertPreviewUrl);
+                          }
+                          setCustomCertPreviewUrl(file ? URL.createObjectURL(file) : "");
                           setFormData({ ...formData, certificateImageFile: file });
                         }}
                         currentFile={formData.certificateImageFile || null}
@@ -2040,14 +2194,14 @@ const EditCourse = () => {
                       {formData.certificateImage && (
                         <div className="mt-4">
                           <img
-                            src={`${baseUrl}/${formData.certificateImage}`}
+                            src={`${baseUrl}/${formData.certificateImage.replace(/^\/+/, "")}`}
                             alt="Current certificate image"
                             className="w-full max-w-md h-auto object-cover rounded-lg border dark:border-gray-600"
                           />
                         </div>
                       )}
                       <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                        If you upload a custom certificate image, it will be used instead of the default template.
+                        If you upload a custom certificate image, it will be used instead of the selected template.
                       </p>
                     </div>
 
@@ -2118,10 +2272,10 @@ const EditCourse = () => {
                         <input
                           type="text"
                           name="certificateOrganization"
-                          value={formData.certificateOrganization || "Lapaas LMS"}
+                          value={formData.certificateOrganization || "Divyam Fincap Services"}
                           onChange={handleInputChange}
                           className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-3 dark:text-gray-200 focus:ring-2 focus:ring-blue-500"
-                          placeholder="Lapaas LMS"
+                          placeholder="Divyam Fincap Services"
                         />
                       </div>
                     </div>

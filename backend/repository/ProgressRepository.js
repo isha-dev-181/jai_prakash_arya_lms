@@ -1,6 +1,7 @@
 import LessonProgress from '../models/LessonProgress.js';
 import mongoose from 'mongoose';
-import CourseEnrollment from '../models/CourseEnrollment.js'
+import CourseEnrollment from '../models/CourseEnrollment.js';
+import { applyLessonProgressRules } from '../utils/lessonProgressRules.js';
 
 class ProgressRepository {
   async findByUserAndLesson(userId, lessonId) {
@@ -20,8 +21,12 @@ class ProgressRepository {
       return await progress.save();
     } catch (error) {
       if (error.code === 11000) {
-        // Duplicate key error - progress already exists, update instead
-        return await this.updateProgress(progressData.userId, progressData.lessonId, progressData);
+        return await this.updateProgress(
+          progressData.userId,
+          progressData.lessonId,
+          progressData.courseId,
+          progressData
+        );
       }
       throw new Error(`Failed to create progress: ${error.message}`);
     }
@@ -39,17 +44,25 @@ class ProgressRepository {
 
       //console.log(`last play video updated for user ${userId}, course ${courseId}`, courseupdate); 
 
-      //console.log(`Updating progress for user ${userId}, lesson ${lessonId}`, updateData);
+      const existing = await LessonProgress.findOne({ userId, lessonId }).lean();
+      const ruled = applyLessonProgressRules(existing, updateData);
+
       const progress = await LessonProgress.findOneAndUpdate(
-        { userId, lessonId ,courseId },
-        { 
-          ...updateData,
-          lastUpdatedAt: new Date()
+        { userId, lessonId },
+        {
+          $set: {
+            ...ruled,
+            userId,
+            lessonId,
+            courseId,
+            lastUpdatedAt: new Date(),
+          },
         },
-        { 
-          new: true, 
+        {
+          new: true,
           upsert: true,
-          runValidators: true
+          runValidators: true,
+          setDefaultsOnInsert: true,
         }
       );
       //console.log(`Progress updated for user ${userId}, lesson ${lessonId}`, progress);
