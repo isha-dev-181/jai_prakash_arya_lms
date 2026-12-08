@@ -47,10 +47,10 @@
 }
 
 .login-title {
-  font-family: var(--font-newsreader);
-  font-size: 3.5rem;
-  font-weight: 200;
-  font-style: italic;
+  font-family: var(--font-inter), "Inter", sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  font-style: normal;
   margin-bottom: 0.5rem;
 }
 
@@ -219,16 +219,16 @@
   gap: 0.8rem;
   font-size: 0.65rem;
   letter-spacing: 0.2em;
-  color: #B45309;
+  color: #003375;
   font-weight: 800;
 }
 
 .status-dot {
   width: 8px;
   height: 8px;
-  background-color: #F59E0B;
+  background-color: #003375;
   border-radius: 50%;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+  box-shadow: 0 0 10px rgba(0, 51, 117, 0.45);
   animation: pulse 2s infinite;
 }
 
@@ -249,10 +249,10 @@
 }
 
 .bg-text {
-  font-family: var(--font-newsreader);
+  font-family: var(--font-inter), "Inter", sans-serif;
   font-size: 15rem;
-  font-weight: 200;
-  font-style: italic;
+  font-weight: 700;
+  font-style: normal;
   color: rgba(15, 23, 42, 0.04);
   line-height: 0.8;
   white-space: nowrap;
@@ -273,11 +273,11 @@
 }
 
 .testimonial-quote {
-  font-family: var(--font-newsreader);
-  font-size: 1.25rem;
+  font-family: var(--font-inter), "Inter", sans-serif;
+  font-size: 1.2rem;
   line-height: 1.6;
   font-weight: 400;
-  font-style: italic;
+  font-style: normal;
   color: #0F172A;
 }
 
@@ -477,7 +477,7 @@
 
 .forgot-modal__eyebrow {
   margin: 0 0 0.35rem;
-  color: #B45309;
+  color: #003375;
   font-size: 0.65rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -486,10 +486,10 @@
 
 .forgot-modal__title {
   margin: 0;
-  font-family: var(--font-newsreader);
-  font-size: 2.25rem;
-  font-style: italic;
-  font-weight: 300;
+  font-family: var(--font-inter), "Inter", sans-serif;
+  font-size: 2rem;
+  font-style: normal;
+  font-weight: 700;
   color: #0F172A;
 }
 
@@ -563,7 +563,7 @@
 
 .forgot-modal__input:focus {
   outline: none;
-  border-color: #F59E0B;
+  border-color: #003375;
 }
 
 .forgot-modal__input::placeholder {
@@ -602,13 +602,13 @@
 }
 
 .forgot-modal__primary {
-  background: #F59E0B;
-  color: #0F172A;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+  background: #003375;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 51, 117, 0.25);
 }
 
 .forgot-modal__primary:hover {
-  background: #D97706;
+  background: #00295e;
 }
 
 .forgot-modal__secondary:disabled,

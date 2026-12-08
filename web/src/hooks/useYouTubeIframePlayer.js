@@ -71,6 +71,7 @@ export function useYouTubeIframePlayer(videoId, mountRef) {
             playerRef.current = new YT.Player(mountRef.current, {
                 width: '100%',
                 height: '100%',
+                host: 'https://www.youtube-nocookie.com',
                 videoId,
                 playerVars: {
                     controls: 0,

@@ -29,6 +29,8 @@ import {
   Video,
   ChevronDown,
   MoreHorizontal,
+  Search,
+  X,
 } from "lucide-react";
 import { useSidebar } from "../context/SidebarContext";
 import { roleService } from "../services/roleService";
@@ -170,12 +172,12 @@ const navItems: NavItem[] = [
     path: "/testimonials",
     permKey: "testimonials",
   },
-  {
-    icon: <Bot className={iconClass} strokeWidth={iconStroke} />,
-    name: "AI Tool",
-    path: "/ai-tool",
-    permKey: "ai_tool",
-  },
+  // {
+  //   icon: <Bot className={iconClass} strokeWidth={iconStroke} />,
+  //   name: "AI Tool",
+  //   path: "/ai-tool",
+  //   permKey: "ai_tool",
+  // },
   {
     icon: <Trophy className={iconClass} strokeWidth={iconStroke} />,
     name: "Leaderboard Settings",
@@ -284,6 +286,7 @@ const AppSidebar: React.FC = () => {
   const [openSubmenu, setOpenSubmenu] = useState<string[]>([]);
   const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>({});
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [searchQuery, setSearchQuery] = useState("");
 
   const isActive = useCallback(
     (path: string) => location.pathname === path,
@@ -325,9 +328,9 @@ const AppSidebar: React.FC = () => {
 
     checkMenuItems(navItems, "main");
     setOpenSubmenu(activeMenus);
-  }, [location, hasActiveSubItem]);
+  }, [location, hasActiveSubItem, searchQuery]);
 
-  // Update submenu heights when they open
+  // Update submenu heights when they open or search results change
   useEffect(() => {
     openSubmenu.forEach((key) => {
       if (subMenuRefs.current[key]) {
@@ -337,7 +340,7 @@ const AppSidebar: React.FC = () => {
         }));
       }
     });
-  }, [openSubmenu]);
+  }, [openSubmenu, searchQuery]);
 
   const handleSubmenuToggle = (menuKey: string) => {
     setOpenSubmenu((prevOpenSubmenu) => {
@@ -543,6 +546,54 @@ const AppSidebar: React.FC = () => {
     return Boolean(perm?.read);
   });
 
+  const filterSubItemsByQuery = useCallback((subItems: NavSubItem[], query: string): NavSubItem[] => {
+    return subItems.reduce<NavSubItem[]>((acc, subItem) => {
+      const nameMatches = subItem.name.toLowerCase().includes(query);
+      if (nameMatches) {
+        acc.push(subItem);
+      } else if (subItem.subItems) {
+        const matchedChildren = filterSubItemsByQuery(subItem.subItems, query);
+        if (matchedChildren.length > 0) {
+          acc.push({ ...subItem, subItems: matchedChildren });
+        }
+      }
+      return acc;
+    }, []);
+  }, []);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const searchedNavItems = normalizedQuery
+    ? filteredNavItems.reduce<NavItem[]>((acc, nav) => {
+        if (nav.name.toLowerCase().includes(normalizedQuery)) {
+          acc.push(nav);
+        } else if (nav.subItems) {
+          const matchedSubs = filterSubItemsByQuery(nav.subItems, normalizedQuery);
+          if (matchedSubs.length > 0) {
+            acc.push({ ...nav, subItems: matchedSubs });
+          }
+        }
+        return acc;
+      }, [])
+    : filteredNavItems;
+
+  // Auto-expand matching submenus while searching
+  useEffect(() => {
+    if (!normalizedQuery) return;
+    const matchedMenus: string[] = [];
+    searchedNavItems.forEach((nav, index) => {
+      const menuKey = `main-${index}`;
+      if (nav.subItems && nav.subItems.length > 0) {
+        matchedMenus.push(menuKey);
+        nav.subItems.forEach((sub, subIndex) => {
+          if (sub.subItems && sub.subItems.length > 0) {
+            matchedMenus.push(`${menuKey}-${subIndex}`);
+          }
+        });
+      }
+    });
+    setOpenSubmenu(matchedMenus);
+  }, [normalizedQuery]);
+
   return (
     <aside
       className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-3 left-0 bg-gradient-to-b from-[#001738] via-[#00224d] to-[#001433] text-white h-screen transition-all duration-300 ease-in-out z-50 border-r border-blue-900/40 shadow-2xl
@@ -580,6 +631,37 @@ const AppSidebar: React.FC = () => {
         </Link>
       </div>
 
+      {/* Sidebar Search */}
+      <div className="pt-3 px-0.5">
+        {isExpanded || isHovered || isMobileOpen ? (
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search menu..."
+              aria-label="Search sidebar menu"
+              className="w-full rounded-xl bg-white/[0.08] border border-blue-400/20 pl-9 pr-8 py-2 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-blue-400/60 focus:bg-white/[0.12] transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="flex justify-center py-1" title="Search menu">
+            <Search className="w-4 h-4 text-slate-400" />
+          </div>
+        )}
+      </div>
+
       {/* Navigation list */}
       <div className="flex flex-col flex-1 overflow-y-auto duration-300 ease-linear no-scrollbar pt-4 pb-6">
         <nav className="mb-4">
@@ -598,7 +680,15 @@ const AppSidebar: React.FC = () => {
                   <MoreHorizontal className="w-4 h-4 text-blue-300/60" />
                 )}
               </h2>
-              {renderMenuItems(filteredNavItems, "main")}
+              {searchedNavItems.length > 0 ? (
+                renderMenuItems(searchedNavItems, "main")
+              ) : (
+                (isExpanded || isHovered || isMobileOpen) && (
+                  <p className="px-3 py-2 text-xs text-slate-400">
+                    No matching menu items
+                  </p>
+                )
+              )}
             </div>
             {userRole !== "news_editor" && othersItems.length > 0 && (
               <div className="pt-3 border-t border-blue-800/40">

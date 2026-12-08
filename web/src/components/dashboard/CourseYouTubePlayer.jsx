@@ -117,8 +117,8 @@ const CourseYouTubePlayer = forwardRef(function CourseYouTubePlayer(
                 role="presentation"
             >
                 {isYouTube && (
-                    <div className={`absolute inset-0 overflow-hidden yt-embed-crop ${isObscured ? 'pointer-events-none' : ''}`}>
-                        <div ref={ytMountRef} className="absolute inset-0 w-full h-full" />
+                    <div className="absolute inset-0 overflow-hidden yt-embed-crop pointer-events-none select-none">
+                        <div ref={ytMountRef} className="absolute inset-0 w-full h-full pointer-events-none" />
                     </div>
                 )}
 
@@ -147,12 +147,30 @@ const CourseYouTubePlayer = forwardRef(function CourseYouTubePlayer(
 
                 {isYouTube && !isObscured && (
                     <div
-                        role="presentation"
-                        aria-hidden
-                        className="absolute top-0 left-0 right-0 z-20 h-3 md:h-4 bg-black cursor-default"
-                        onClick={swallowOutboundClick}
-                        onMouseDown={swallowOutboundClick}
-                    />
+                        role="button"
+                        tabIndex={0}
+                        aria-label={engine.playing ? 'Pause video' : 'Play video'}
+                        className="absolute inset-0 z-20 cursor-pointer flex items-center justify-center"
+                        onClick={(e) => {
+                            swallowOutboundClick(e);
+                            onStageTap?.();
+                            engine.togglePlay?.();
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === ' ' || e.key === 'Enter') {
+                                swallowOutboundClick(e);
+                                engine.togglePlay?.();
+                            }
+                        }}
+                    >
+                        {!engine.playing && engine.ready && (
+                            <span className="w-16 h-16 rounded-full bg-black/70 border border-white/25 text-white flex items-center justify-center shadow-2xl backdrop-blur-xs transition-transform hover:scale-105">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                            </span>
+                        )}
+                    </div>
                 )}
 
                 {title && (

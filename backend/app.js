@@ -80,15 +80,46 @@ app.options(/.*/, cors(corsOptions));
 
 
 
-// Rate limiting
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 500,
-  skip: (req) => req.method === "OPTIONS",
-  message: { success: false, message: "Too many attempts, please try again after 15 minutes" },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+// Rate limiting helpers
+const getClientIp = (req) => {
+  const cfIp = req.headers["cf-connecting-ip"];
+  if (typeof cfIp === "string" && cfIp.trim()) {
+    return cfIp.trim();
+  }
+  const forwarded = req.headers["x-forwarded-for"];
+  if (typeof forwarded === "string" && forwarded.trim()) {
+    return forwarded.split(",")[0].trim();
+  }
+  const realIp = req.headers["x-real-ip"];
+  if (typeof realIp === "string" && realIp.trim()) {
+    return realIp.trim();
+  }
+  return req.ip || req.socket?.remoteAddress || "unknown";
+};
+
+const createAuthLimiter = ({ max, keyByEmail = true, skipSuccessfulRequests = false }) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max,
+    skip: (req) => req.method === "OPTIONS",
+    skipSuccessfulRequests,
+    keyGenerator: (req) => {
+      const ip = getClientIp(req);
+      if (keyByEmail && typeof req.body?.email === "string" && req.body.email.trim()) {
+        return `${ip}:${req.body.email.trim().toLowerCase()}`;
+      }
+      return ip;
+    },
+    message: { success: false, message: "Too many attempts, please try again after 15 minutes" },
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+  });
+
+const loginLimiter = createAuthLimiter({ max: 20, keyByEmail: true, skipSuccessfulRequests: true });
+const signupLimiter = createAuthLimiter({ max: 30, keyByEmail: false, skipSuccessfulRequests: true });
+const otpLimiter = createAuthLimiter({ max: 30, keyByEmail: true, skipSuccessfulRequests: false });
+const passwordResetLimiter = createAuthLimiter({ max: 20, keyByEmail: true, skipSuccessfulRequests: false });
 
 // Middlewares
 app.use(express.json());
@@ -107,13 +138,13 @@ app.use(helmet({
 app.use(express.json({ limit: '50mb' }));
 app.use(express.raw({ type: 'application/octet-stream', limit: '50mb' }));
 
-// Apply auth rate limiter to login, signup, and OTP routes
-app.use('/login', authLimiter);
-app.use('/signup', authLimiter);
-app.use('/sendotp', authLimiter);
-app.use('/verifyotp', authLimiter);
-app.use('/forgot-password', authLimiter);
-app.use('/reset-password', authLimiter);
+// Apply separate auth rate limiters to login, signup, OTP, and password reset routes
+app.use(["/login", "/api/login"], loginLimiter);
+app.use(["/signup", "/api/signup"], signupLimiter);
+app.use(["/sendotp", "/api/sendotp"], otpLimiter);
+app.use(["/verifyotp", "/api/verifyotp"], otpLimiter);
+app.use(["/forgot-password", "/api/forgot-password"], passwordResetLimiter);
+app.use(["/reset-password", "/api/reset-password"], passwordResetLimiter);
 
 // Set global timeouts for large file operations
 app.use((req, res, next) => {

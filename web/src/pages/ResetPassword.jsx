@@ -71,7 +71,7 @@ const ResetPassword = () => {
         <p className="reset-page__eyebrow">{t('resetPasswordTitle')}</p>
         <h1 className="reset-page__title">Set a new password</h1>
         <p className="reset-page__copy">
-          Use the token from your email link to complete the password change.
+          Enter and confirm your new password below.
         </p>
 
         {displayError && <div className="reset-page__notice reset-page__notice--error">{displayError}</div>}
@@ -124,11 +124,6 @@ const ResetPassword = () => {
                 {showConfirm ? 'HIDE' : 'SHOW'}
               </button>
             </div>
-          </div>
-
-          <div className="reset-page__meta">
-            <span className="reset-page__token-label">{t('token')}</span>
-            <span className="reset-page__token-value">{token ? `${token.slice(0, 8)}...${token.slice(-8)}` : 'Missing'}</span>
           </div>
 
           <button type="submit" className="reset-page__submit" disabled={loading}>

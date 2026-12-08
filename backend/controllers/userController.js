@@ -1253,25 +1253,47 @@ export const forgotPassword = async (req, res) => {
       });
     }
 
-    // Generate reset token
+    // Generate reset token (store SHA-256 hash in DB, send raw token in email)
     const resetToken = crypto.randomBytes(32).toString("hex");
+    const hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex");
     const resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
 
     //console.log("🔑 Generated reset token for user:", user.email);
 
-    // Save reset token to database
+    // Save hashed reset token to database
     await userService.savePasswordResetToken(
       user._id,
-      resetToken,
+      hashedToken,
       resetTokenExpiry
     );
+
+    // Resolve frontend URL dynamically from request origin (local vs live) using a safe allowlist
+    let frontendUrl = process.env.FRONTEND_URL || "https://learning.divyamfin.com";
+    try {
+      const rawOrigin = req.get("origin") || (req.get("referer") ? new URL(req.get("referer")).origin : "");
+      if (
+        rawOrigin &&
+        (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(rawOrigin) ||
+          rawOrigin.endsWith(".vercel.app") ||
+          [
+            "https://learning.divyamfin.com",
+            "https://www.divyamfin.com",
+            "https://admin.divyamfin.com",
+          ].includes(rawOrigin))
+      ) {
+        frontendUrl = rawOrigin;
+      }
+    } catch {
+      // Ignore malformed referer and use default FRONTEND_URL
+    }
 
     // Send reset email
     try {
       await emailService.sendPasswordResetEmail(
         email,
         resetToken,
-        user.fullName || "User"
+        user.fullName || "User",
+        frontendUrl
       );
       //console.log("✅ Password reset email sent successfully");
     } catch (emailError) {

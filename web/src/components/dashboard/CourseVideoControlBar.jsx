@@ -111,7 +111,7 @@ const CourseVideoControlBar = ({
 
     return (
         <div
-            className={`course-player-controls absolute bottom-0 left-0 right-0 z-30 bg-black/90 text-white px-2 sm:px-3 pt-2 pb-2 sm:pb-2.5 transition-opacity duration-200 ${
+            className={`course-player-controls absolute bottom-0 left-0 right-0 z-30 bg-black text-white px-2 sm:px-3 pt-2 pb-2 sm:pb-2.5 transition-opacity duration-200 ${
                 visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             onMouseDown={(e) => e.stopPropagation()}
