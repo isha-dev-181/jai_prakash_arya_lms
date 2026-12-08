@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import pdfLib from 'pdf-lib';
+
+const { PDFDocument, rgb, StandardFonts } = pdfLib;
 
 // Landscape A4 Dimensions
 const W = 842, H = 595;

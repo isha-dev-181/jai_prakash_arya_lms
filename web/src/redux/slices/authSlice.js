@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { API_BASE } from '../../utils/apiBase';
+import { getBrowserDeviceId } from '../../utils/deviceId';
 
 const BASE_URL = API_BASE;
 
@@ -41,7 +42,7 @@ export const loginUser = createAsyncThunk(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email, password, platform: "web" }),
+        body: JSON.stringify({ email, password, platform: "web", deviceId: getBrowserDeviceId() }),
       });
       const data = await res.json();
       if (!res.ok) return rejectWithValue(data?.message || 'Login failed');
@@ -68,7 +69,7 @@ export const googleLoginUser = createAsyncThunk(
           email,
           fullName,
           password: 'google_oauth_bypass',
-          deviceId: deviceId || 'browser',
+          deviceId: deviceId || getBrowserDeviceId(),
           platform: platform || 'web'
         }),
       });
@@ -196,7 +197,7 @@ export const registerUser = createAsyncThunk(
   async ({ name, email, password, fullName, role, is_verify }, { rejectWithValue }) => {
     try {
       // API expects signup payload (some endpoints use /signup)
-      const payload = { name, email, password }
+      const payload = { name, email, password, platform: 'web', deviceId: getBrowserDeviceId() }
       if (fullName) payload.fullName = fullName
       if (role) payload.role = role
       // include OTP verified flag if provided

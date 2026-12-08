@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState, useRef, useMemo } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { gsap } from 'gsap';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import sanitizeDisplay from '../utils/textSanitize'
@@ -43,11 +43,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchCourseDetail } from '../redux/slices/courseSlice';
 import { fetchLessonsStatus, fetchCourseProgressSummary } from '../redux/slices/dripSlice';
 import { normalizeLessonId } from '../utils/lessonStatusMerge';
+import { getBrowserDeviceId } from '../utils/deviceId';
 
 const DashboardCoursePlayer = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const location = useLocation();
     const { currentCourse, detailLoading, error } = useSelector((state) => state.courses);
     const { user } = useSelector((state) => state.auth);
     const dripStatuses = useSelector((state) => state.drip?.statuses || {});
@@ -63,6 +65,9 @@ const DashboardCoursePlayer = () => {
     const [securityWarning, setSecurityWarning] = useState('');
     const [courseCertificate, setCourseCertificate] = useState(null);
     const [certLoading, setCertLoading] = useState(false);
+    const [deviceAccess, setDeviceAccess] = useState('checking');
+    const [deviceAccessError, setDeviceAccessError] = useState('');
+    const [deviceCheckAttempt, setDeviceCheckAttempt] = useState(0);
     const containerRef = useRef(null);
     const videoColumnRef = useRef(null);
     const [playlistMaxHeight, setPlaylistMaxHeight] = useState(undefined);
@@ -72,11 +77,59 @@ const DashboardCoursePlayer = () => {
     console.log('Selected Lesson:', selectedLesson);
 
     useEffect(() => {
+        let cancelled = false;
         window.scrollTo(0, 0);
-        if (id) {
-            dispatch(fetchCourseDetail(id));
-        }
-    }, [id, dispatch]);
+
+        const checkDevice = async () => {
+            setDeviceAccess('checking');
+            setDeviceAccessError('');
+            try {
+                const roles = [user?.role, ...(Array.isArray(user?.roles) ? user.roles : [user?.roles])];
+                if (roles.some((role) => ['admin', 'super_admin', 'instructor'].includes(role))) {
+                    if (!cancelled) {
+                        setDeviceAccess('approved');
+                        dispatch(fetchCourseDetail(id));
+                    }
+                    return;
+                }
+
+                const response = await authorizedFetch('/device-approval/request', {
+                    method: 'POST',
+                    body: JSON.stringify({ deviceId: getBrowserDeviceId(), platform: 'web' }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result?.success) {
+                    throw new Error(result?.message || 'Could not verify this browser for course access.');
+                }
+                if (cancelled) return;
+
+                const approval = result.data?.deviceApproval;
+                if (approval?.status !== 'approved' || approval?.isActive !== true) {
+                    navigate('/dashboard/device-approval', {
+                        replace: true,
+                        state: {
+                            returnTo: location.pathname,
+                            deviceStatus: approval?.status || 'pending',
+                        },
+                    });
+                    return;
+                }
+
+                if (!cancelled) {
+                    setDeviceAccess('approved');
+                    dispatch(fetchCourseDetail(id));
+                }
+            } catch (requestError) {
+                if (!cancelled) {
+                    setDeviceAccess('error');
+                    setDeviceAccessError(requestError.message || 'Could not verify this browser for course access.');
+                }
+            }
+        };
+
+        if (id) checkDevice();
+        return () => { cancelled = true; };
+    }, [id, dispatch, navigate, location.pathname, deviceCheckAttempt, user?.role, user?.roles]);
 
     const resolvedCourseId = currentCourse?._id || id;
     const isCourseCompleted = Boolean(
@@ -87,7 +140,7 @@ const DashboardCoursePlayer = () => {
     useEffect(() => {
         let cancelled = false;
         const syncCourseCertificate = async () => {
-            if (!isCourseCompleted || !resolvedCourseId || !user?._id) return;
+            if (deviceAccess !== 'approved' || !isCourseCompleted || !resolvedCourseId || !user?._id) return;
             if (currentCourse?.certificateTemplate === 'false') return;
             setCertLoading(true);
             try {
@@ -119,7 +172,7 @@ const DashboardCoursePlayer = () => {
         };
         syncCourseCertificate();
         return () => { cancelled = true; };
-    }, [isCourseCompleted, resolvedCourseId, user?._id, currentCourse?.certificateTemplate]);
+    }, [deviceAccess, isCourseCompleted, resolvedCourseId, user?._id, currentCourse?.certificateTemplate]);
 
     useLayoutEffect(() => {
         const el = videoColumnRef.current;
@@ -287,10 +340,10 @@ const DashboardCoursePlayer = () => {
     }, [selectedLesson?._id, selectedLesson?.id, currentCourse?.modules]);
 
     useEffect(() => {
-        if (id && user) {
+        if (deviceAccess === 'approved' && id && user) {
             dispatch(fetchCourseProgressSummary(id));
         }
-    }, [id, user, dispatch]);
+    }, [deviceAccess, id, user, dispatch]);
 
     const lessonUnlockKey = useMemo(() => {
         if (!currentCourse?.modules?.length) return '';
@@ -301,7 +354,7 @@ const DashboardCoursePlayer = () => {
     }, [currentCourse?.modules]);
 
     useEffect(() => {
-        if (!lessonUnlockKey || !currentCourse || !user) return;
+        if (deviceAccess !== 'approved' || !lessonUnlockKey || !currentCourse || !user) return;
 
         const lessons = [];
         (currentCourse.modules || []).forEach((m) => {
@@ -318,11 +371,11 @@ const DashboardCoursePlayer = () => {
                 })
             );
         }
-    }, [lessonUnlockKey, currentCourse, user, id, dispatch]);
+    }, [deviceAccess, lessonUnlockKey, currentCourse, user, id, dispatch]);
 
 
     const refreshStatuses = () => {
-        if (!currentCourse || !user) return;
+        if (deviceAccess !== 'approved' || !currentCourse || !user) return;
         const lessons = [];
         (currentCourse.modules || []).forEach((m) => {
             (m.lessons || []).forEach((l) => lessons.push({ ...(l || {}), courseId: currentCourse._id || id }));
@@ -468,6 +521,33 @@ const DashboardCoursePlayer = () => {
             selectedLesson?.duration ??
             0
     ) || 0;
+
+    if (deviceAccess === 'checking') {
+        return (
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+                <div className="h-12 w-12 animate-spin rounded-full border-2 border-sky-100 border-t-sky-500" />
+                <p className="text-sm font-medium text-slate-500">Checking browser approval...</p>
+            </div>
+        );
+    }
+
+    if (deviceAccess === 'error') {
+        return (
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-5 px-6 text-center">
+                <p role="alert" className="max-w-lg text-sm text-red-700">{deviceAccessError}</p>
+                <button
+                    type="button"
+                    onClick={() => setDeviceCheckAttempt((attempt) => attempt + 1)}
+                    className="rounded-full bg-sky-500 px-6 py-3 text-xs font-bold uppercase tracking-widest text-white"
+                >
+                    Retry
+                </button>
+                <Link to="/dashboard/my-courses" className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                    Back to my courses
+                </Link>
+            </div>
+        );
+    }
 
     if (detailLoading) {
         return (

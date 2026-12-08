@@ -1,6 +1,7 @@
 import express from 'express';
 import passport from 'passport';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
+import { requireCourseDeviceApproval } from '../middlewares/requireDeviceApproval.js';
 
 import {
   getLessonProgress,
@@ -26,42 +27,49 @@ router.get('/overview',
 router.get('/courses/:courseId/progress-summary',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   getCourseProgressSummary
 );
 
 router.get('/courses/:courseId/lessons/:lessonId/progress',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   getLessonProgress
 );
 
 router.patch('/courses/:courseId/lessons/:lessonId/progress',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   updateLessonProgress
 );
 
 router.post('/:courseId/:lessonId/complete',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   completeLessonProgress
 );
 
 router.get('/:courseId/progress',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   getCourseProgress
 );
 
 router.post('/:courseId/:lessonId/initialize',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   initializeLessonProgress
 );
 
 router.delete('/:courseId/:lessonId/reset',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   resetLessonProgress
 );
 
@@ -78,6 +86,7 @@ router.get('/api/course-status/:courseId/:userId',
     }
     return res.status(403).json({ success: false, message: 'Access denied: unauthorized access to other user progress' });
   },
+  requireCourseDeviceApproval,
   getCourseLessonsStatus
 );
 

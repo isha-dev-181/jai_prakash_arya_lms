@@ -27,6 +27,7 @@ import DashboardNews from './pages/DashboardNews'
 import DashboardSupport from './pages/DashboardSupport'
 import DashboardMessages from './pages/DashboardMessages'
 import DashboardCoursePlayer from './pages/DashboardCoursePlayer'
+import DeviceApprovalPending from './pages/DeviceApprovalPending'
 import DashboardJobPosts from './pages/DashboardJobPosts'
 import JobDetail from './pages/JobDetail'
 import MyForum from './pages/MyForum'
@@ -43,6 +44,7 @@ import TermsAndConditions from './pages/TermsAndConditions'
 import RefundPolicy from './pages/RefundPolicy'
 import { TrackerProvider } from './components/ActivityTracker'
 import BookConsultationModal from './components/BookConsultationModal'
+import { getBrowserDeviceId } from './utils/deviceId'
 
 import GlobalChatButton from './components/dashboard/GlobalChatButton'
 // import Preloader from './components/Preloader'
@@ -61,6 +63,7 @@ window.fetch = async function (input, init = {}) {
   const refreshToken = localStorage.getItem('divyam_refresh');
 
   const headers = new Headers(init.headers || {});
+  headers.set('x-device-id', getBrowserDeviceId());
 
   // Attach auth headers if not already attached and token is present
   if (token && !headers.has('Authorization') && !headers.has('authorization')) {
@@ -398,6 +401,7 @@ const AppContent = () => {
               <Route path="profile" element={<Profile />} />
               <Route path="purchases" element={<Purchases />} />
               <Route path="my-courses" element={<MyCourses />} />
+              <Route path="device-approval" element={<DeviceApprovalPending />} />
               <Route path="live-classes" element={<DashboardLiveClasses />} />
               <Route path="courses" element={<DashboardCourses />} />
               <Route path="personality-test" element={<DashboardPersonality />} />
@@ -430,7 +434,7 @@ const AppContent = () => {
       </div>
 
       {/* Support Protocol - Persistent on Dashboards (Excluded on Messages page) */}
-      {isDashboard && location.pathname !== '/dashboard/messages' && <GlobalChatButton />}
+      {isDashboard && location.pathname !== '/dashboard/messages' && location.pathname !== '/dashboard/device-approval' && <GlobalChatButton />}
     </>
   )
 }

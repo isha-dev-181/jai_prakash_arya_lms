@@ -2,6 +2,7 @@ import express from 'express';
 import VideoSessionController from '../controllers/VideoSessionController.js';
 import passport from 'passport';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
+import { requireCourseDeviceApproval } from '../middlewares/requireDeviceApproval.js';
 
 const vedioSessionRouter = express.Router();
 
@@ -9,6 +10,7 @@ const vedioSessionRouter = express.Router();
 vedioSessionRouter.post('/start', 
       accessTokenAutoRefresh,
      passport.authenticate('jwt', { session: false }),
+    requireCourseDeviceApproval,
     VideoSessionController.startSession
 );
 
@@ -16,6 +18,7 @@ vedioSessionRouter.post('/start',
 vedioSessionRouter.post('/end', 
  accessTokenAutoRefresh,
      passport.authenticate('jwt', { session: false }),
+    requireCourseDeviceApproval,
     VideoSessionController.endSession
 );
 
@@ -23,6 +26,7 @@ vedioSessionRouter.post('/end',
 vedioSessionRouter.post('/track-event', 
    accessTokenAutoRefresh,
      passport.authenticate('jwt', { session: false }),
+    requireCourseDeviceApproval,
     VideoSessionController.trackEvent
 );
 
@@ -30,13 +34,16 @@ vedioSessionRouter.post('/track-event',
 vedioSessionRouter.post('/update-watch-time', 
    accessTokenAutoRefresh,
      passport.authenticate('jwt', { session: false }),
+    requireCourseDeviceApproval,
     VideoSessionController.updateWatchTime
 );
 
 // Complete lesson
 vedioSessionRouter.post('/courses/:courseId/lessons/:lessonId/complete', 
  accessTokenAutoRefresh,
-     passport.authenticate('jwt', { session: false }),    VideoSessionController.completeLesson
+     passport.authenticate('jwt', { session: false }),
+    requireCourseDeviceApproval,
+    VideoSessionController.completeLesson
 );
 
 export default vedioSessionRouter;

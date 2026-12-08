@@ -1,4 +1,5 @@
 import { API_BASE } from './apiBase';
+import { getBrowserDeviceId } from './deviceId';
 
 const BASE = API_BASE;
 
@@ -8,6 +9,7 @@ export async function authorizedFetch(path, opts = {}) {
 
   // Only set Content-Type to json if body is NOT FormData
   const headers = { ...(opts.headers || {}) };
+  headers['x-device-id'] = getBrowserDeviceId();
   if (!(opts.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
   }

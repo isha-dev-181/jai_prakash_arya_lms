@@ -3,6 +3,7 @@ import { upload } from "../middlewares/upload-middleware.js";
 import passport from "passport";
 import accessTokenAutoRefresh from "../middlewares/accessTokenAutoRefresh.js";
 import { isAdmin } from "../middlewares/isAdmin.js";
+import { requireCourseDeviceApproval } from "../middlewares/requireDeviceApproval.js";
 import {
   submitAssignment,
   getMySubmissions,
@@ -21,6 +22,7 @@ router.post(
   upload.single("submissionFile"),
   accessTokenAutoRefresh,
   passport.authenticate("jwt", { session: false }),
+  requireCourseDeviceApproval,
   submitAssignment
 );
 
@@ -28,6 +30,7 @@ router.get(
   "/my",
   accessTokenAutoRefresh,
   passport.authenticate("jwt", { session: false }),
+  requireCourseDeviceApproval,
   getMySubmissions
 );
 
@@ -35,6 +38,7 @@ router.get(
   "/my/:assignmentId",
   accessTokenAutoRefresh,
   passport.authenticate("jwt", { session: false }),
+  requireCourseDeviceApproval,
   getMySubmissionByAssignment
 );
 

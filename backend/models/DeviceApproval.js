@@ -15,6 +15,7 @@ const deviceApprovalSchema = new mongoose.Schema({
     userAgent: { type: String },
     ipAddress: { type: String },
     deviceName: { type: String }, // Optional
+    browser: { type: String },
   },
   status: {
     type: String,

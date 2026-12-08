@@ -80,16 +80,20 @@ export const signup = async (req, res) => {
 
     const userId = newUser._id.toString();
 
-    // Record device for tracking — non-blocking
-    if (req.body.deviceId && req.body.platform !== "web") {
+    let deviceApproval = null;
+    if (req.body.deviceId) {
       try {
+        const userAgent = req.headers["user-agent"] || "";
+        const parsedUserAgent = parseUserAgent(userAgent);
         const deviceInfo = {
-          platform: req.body.platform || "app",
-          userAgent: req.headers["user-agent"] || "",
+          platform: req.body.platform || "web",
+          userAgent,
           ipAddress: req.ip || req.headers["x-forwarded-for"] || "",
-          deviceName: req.body.deviceName || "",
+          deviceName: req.body.deviceName || (req.body.platform === "web" ? "Web Browser" : ""),
+          ...parsedUserAgent,
+          browser: `${parsedUserAgent.browserName} ${parsedUserAgent.browserVersion}`,
         };
-        await registerOrUpdateDevice(userId, req.body.deviceId, deviceInfo);
+        deviceApproval = await registerOrUpdateDevice(userId, req.body.deviceId, deviceInfo);
       } catch (e) {
         console.error("Device approval record error:", e.message);
       }
@@ -112,6 +116,7 @@ export const signup = async (req, res) => {
       message: "✅ Successfully created a new user",
       data: {
         user: newUser,
+        deviceApproval,
         accessToken,
         refreshToken,
         token: accessToken
@@ -775,8 +780,7 @@ const createLoginLog = async (
 
 /**
  * Register or update device status for a user upon login, signup, or explicit request.
- * If this is the user's first device (no other approved and active device), it will be auto-approved.
- * Otherwise, it creates/updates a pending approval request.
+ * The user's first-ever device is auto-approved; later devices require approval.
  * 
  * @param {string} userId - User's ID
  * @param {string} deviceId - Device ID
@@ -801,14 +805,9 @@ export const registerOrUpdateDevice = async (userId, deviceId, deviceInfo) => {
     return activeDevice;
   }
 
-  // 2. Check if there is an active approved device for this user (any device)
-  const activeCount = await DeviceApproval.countDocuments({
-    userId,
-    status: "approved",
-    isActive: true,
-  });
-
-  const isFirst = activeCount === 0;
+  // Only the first-ever device is auto-approved. A deactivated or rejected
+  // device must not let a user bypass admin approval by registering again.
+  const isFirst = !(await DeviceApproval.exists({ userId }));
 
   // 3. Perform an Upsert (find by userId + deviceId and update or insert)
   // This guarantees only one document exists per user-device pair.
@@ -842,6 +841,14 @@ export const registerOrUpdateDevice = async (userId, deviceId, deviceInfo) => {
   return record;
 };
 
+const getAuthenticatedDeviceId = (req) => {
+  const authHeader = req.headers?.authorization;
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : req.cookies?.accessToken;
+  return token ? jwt.decode(token)?.deviceId : null;
+};
+
 // Login controller
 export const login = async (req, res) => {
   try {
@@ -850,12 +857,15 @@ export const login = async (req, res) => {
     const { email, password, deviceId, platform } = req.body;
     const isWeb = platform === 'web';
 
+    const userAgent = req.headers["user-agent"] || "";
+    const parsedUserAgent = parseUserAgent(userAgent);
     const deviceInfo = {
       platform: platform || "web",
-      userAgent: req.headers["user-agent"] || "",
+      userAgent,
       ipAddress: req.ip || req.connection.remoteAddress || "",
-      deviceName: req.body.deviceName || "",
-      ...parseUserAgent(req.headers["user-agent"] || ""),
+      deviceName: req.body.deviceName || (platform === "web" ? "Web Browser" : ""),
+      ...parsedUserAgent,
+      browser: `${parsedUserAgent.browserName} ${parsedUserAgent.browserVersion}`,
     };
 
     // Validation
@@ -886,17 +896,36 @@ export const login = async (req, res) => {
     const user = loginResult?.userObj;
     const userId = user._id.toString();
 
-    // Record device for tracking — non-blocking
-    if (deviceId && platform !== 'web') {
+    const userRoles = [
+      user.role,
+      ...(Array.isArray(user.roles) ? user.roles : [user.roles]),
+    ];
+    const isWebApprovalExempt =
+      user.skipDeviceApproval === true ||
+      userRoles.some((role) => ["admin", "super_admin", "instructor"].includes(role));
+
+    let deviceApproval = null;
+    if (deviceId && (platform !== "web" || !isWebApprovalExempt)) {
       try {
-        await registerOrUpdateDevice(userId, deviceId, deviceInfo);
+        deviceApproval = await registerOrUpdateDevice(userId, deviceId, deviceInfo);
       } catch (e) {
         console.error("Device approval record error:", e.message);
       }
     }
 
     // Only generate tokens if everything is successful
-    const { accessToken, refreshToken, accessTokenExp, refreshTokenExp } = await Token.generateTokens(user, platform || "web", deviceId);
+    const preserveExistingSessions =
+      platform === "web" &&
+      !isWebApprovalExempt &&
+      Boolean(deviceId) &&
+      !(deviceApproval?.status === "approved" && deviceApproval?.isActive);
+    const { accessToken, refreshToken, accessTokenExp, refreshTokenExp } = await Token.generateTokens(
+      user,
+      platform || "web",
+      deviceId,
+      false,
+      preserveExistingSessions
+    );
 
     // Set tokens as HTTP-only cookies (no maxAge)
     Token.setTokensCookies(res, accessToken, refreshToken);
@@ -925,6 +954,7 @@ export const login = async (req, res) => {
       message: "✅ Successfully logged in",
       data: {
         user: safeUser,
+        deviceApproval,
         accessToken,
         refreshToken,
         token: accessToken
@@ -2159,12 +2189,15 @@ export const googleLogin = async (req, res) => {
     const isWeb = platform === 'web';
 
     // Build device info same as login
+    const userAgent = req.headers["user-agent"] || "";
+    const parsedUserAgent = parseUserAgent(userAgent);
     const deviceInfo = {
       platform: platform || "web",
-      userAgent: req.headers["user-agent"] || "",
+      userAgent,
       ipAddress: req.ip || req.connection.remoteAddress || "",
-      deviceName: req.body.deviceName || "",
-      ...parseUserAgent(req.headers["user-agent"] || "")
+      deviceName: req.body.deviceName || (platform === "web" ? "Web Browser" : ""),
+      ...parsedUserAgent,
+      browser: `${parsedUserAgent.browserName} ${parsedUserAgent.browserVersion}`,
     };
 
     // Google signup or find user — `email` is now a Google-verified identity.
@@ -2175,16 +2208,35 @@ export const googleLogin = async (req, res) => {
 
     const userId = newUser._id.toString();
 
-    // Record device for tracking — non-blocking
-    if (deviceId && platform !== 'web') {
+    const userRoles = [
+      newUser.role,
+      ...(Array.isArray(newUser.roles) ? newUser.roles : [newUser.roles]),
+    ];
+    const isWebApprovalExempt =
+      newUser.skipDeviceApproval === true ||
+      userRoles.some((role) => ["admin", "super_admin", "instructor"].includes(role));
+
+    let deviceApproval = null;
+    if (deviceId && (platform !== "web" || !isWebApprovalExempt)) {
       try {
-        await registerOrUpdateDevice(userId, deviceId, deviceInfo);
+        deviceApproval = await registerOrUpdateDevice(userId, deviceId, deviceInfo);
       } catch (e) {
         console.error("Device approval record error:", e.message, e);
       }
     }
 
-    const { accessToken, refreshToken } = await Token.generateTokens(newUser, platform || "web", deviceId);
+    const preserveExistingSessions =
+      platform === "web" &&
+      !isWebApprovalExempt &&
+      Boolean(deviceId) &&
+      !(deviceApproval?.status === "approved" && deviceApproval?.isActive);
+    const { accessToken, refreshToken } = await Token.generateTokens(
+      newUser,
+      platform || "web",
+      deviceId,
+      false,
+      preserveExistingSessions
+    );
 
     Token.setTokensCookies(res, accessToken, refreshToken);
 
@@ -2197,6 +2249,7 @@ export const googleLogin = async (req, res) => {
       message: "Google login successful",
       data: {
         user: newUser,
+        deviceApproval,
         accessToken,
         refreshToken,
         token: accessToken
@@ -2280,11 +2333,24 @@ export const requestDeviceApproval = async (req, res) => {
       });
     }
 
+    const authenticatedDeviceId = getAuthenticatedDeviceId(req);
+    if (authenticatedDeviceId && authenticatedDeviceId !== deviceId) {
+      return res.status(403).json({
+        success: false,
+        message: "The browser does not match this session. Please sign in again.",
+        data: {},
+        err: { message: "Device ID does not match the authenticated session" },
+      });
+    }
+
+    const userAgent = req.headers["user-agent"] || "";
+    const { browserName, browserVersion } = parseUserAgent(userAgent);
     const deviceInfo = {
       platform: platform || "app",
-      userAgent: req.headers["user-agent"] || "",
+      userAgent,
       ipAddress: req.ip || req.headers["x-forwarded-for"] || "",
-      deviceName: deviceName || "",
+      deviceName: deviceName || (platform === "web" ? "Web Browser" : ""),
+      browser: `${browserName} ${browserVersion}`,
     };
 
     const deviceApproval = await registerOrUpdateDevice(userId, deviceId, deviceInfo);
@@ -2323,6 +2389,16 @@ export const checkDeviceApprovalStatus = async (req, res) => {
       });
     }
 
+    const authenticatedDeviceId = getAuthenticatedDeviceId(req);
+    if (authenticatedDeviceId && authenticatedDeviceId !== deviceId) {
+      return res.status(403).json({
+        success: false,
+        message: "The browser does not match this session. Please sign in again.",
+        data: {},
+        err: { message: "Device ID does not match the authenticated session" },
+      });
+    }
+
     // First, look for any active approved record for this device
     let deviceApproval = await DeviceApproval.findOne({
       userId,
@@ -2353,6 +2429,7 @@ export const checkDeviceApprovalStatus = async (req, res) => {
             status: deviceApproval.status,
             isActive: deviceApproval.isActive,
             isFirstDevice: deviceApproval.isFirstDevice,
+            rejectionReason: deviceApproval.rejectionReason,
           }
           : null,
       },

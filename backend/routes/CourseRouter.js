@@ -6,7 +6,7 @@ import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
 import passport from 'passport';
 import { isAdmin } from '../middlewares/isAdmin.js';
 import isUserBanned from '../middlewares/isUserBanned.js';
-import requireDeviceApproval from '../middlewares/requireDeviceApproval.js';
+import requireDeviceApproval, { requireCourseDeviceApproval } from '../middlewares/requireDeviceApproval.js';
 import optionalAuthenticate from '../middlewares/optionalAuthenticate.js';
 import courseContentImageUpload from '../middlewares/courseContentImageUpload.js';
 import courseContentVideoUpload from '../middlewares/courseContentVideoUpload.js';
@@ -106,9 +106,9 @@ courseRouter.get(
 
 
 // Get a course by ID (public with optional auth for enrollment check)
-courseRouter.get('/:id', accessTokenAutoRefresh, optionalAuthenticate, getCourseById);
+courseRouter.get('/:id', accessTokenAutoRefresh, optionalAuthenticate, requireCourseDeviceApproval, getCourseById);
 
-courseRouter.get('/slug/:slug', getCourseBySlug);
+courseRouter.get('/slug/:slug', optionalAuthenticate, requireCourseDeviceApproval, getCourseBySlug);
 
 courseRouter.get('/category/:categoryId', getCoursesByCategory);
 
@@ -116,8 +116,8 @@ courseRouter.get('/category/:categoryId', getCoursesByCategory);
 
 //:courseId/attachments?type=video
 // Get course attachments by course ID (public)
-courseRouter.get('/:courseId/attachments', getCourseAttachments);
-courseRouter.get('/:courseId/all-attachments', getAllCourseAttachments);
+courseRouter.get('/:courseId/attachments', optionalAuthenticate, requireCourseDeviceApproval, getCourseAttachments);
+courseRouter.get('/:courseId/all-attachments', optionalAuthenticate, requireCourseDeviceApproval, getAllCourseAttachments);
 // courseRouter.get('/:courseId/all-attachments-new', getAllCourseAttachmentsNested);
 
 
@@ -167,6 +167,8 @@ courseRouter.get('/landing/:slug', getCourseLandingPage);
 // Get all content sections for a course
 courseRouter.get(
   '/:courseId/content-sections',
+  optionalAuthenticate,
+  requireCourseDeviceApproval,
   getContentSections
 );
 

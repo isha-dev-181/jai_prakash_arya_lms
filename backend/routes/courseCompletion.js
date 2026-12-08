@@ -3,6 +3,7 @@ import passport from 'passport';
 import courseCompletionController from '../controllers/CourseCompletionController.js';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
 import { isAdmin } from '../middlewares/isAdmin.js';
+import { requireCourseDeviceApproval } from '../middlewares/requireDeviceApproval.js';
 
 const Completionrouter = express.Router();
 
@@ -14,6 +15,7 @@ Completionrouter.post(
   '/update-last-video',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   courseCompletionController.updateLastVideoPlayed // Use method from instance
 );
 

@@ -14,19 +14,28 @@ import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
 import passport from 'passport';
 import { isAdmin } from '../middlewares/isAdmin.js';
 import { upload } from '../middlewares/upload-middleware.js';
+import { requireCourseDeviceApproval } from '../middlewares/requireDeviceApproval.js';
 
 const quizRouter = express.Router();
 
 quizRouter.get('/', getAllQuizzes);
-quizRouter.get('/:quizId', getQuizById);
+quizRouter.get(
+  '/:quizId',
+  accessTokenAutoRefresh,
+  passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
+  getQuizById
+);
 quizRouter.get('/my/submitted-quizzes',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   mySubmittedQuizzes
 );
 quizRouter.get('/submitted-quiz/:submissionId',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   submittedQuiz
 );
 
@@ -49,6 +58,7 @@ quizRouter.post(
   '/:quizId/submit',
   accessTokenAutoRefresh,
   passport.authenticate('jwt', { session: false }),
+  requireCourseDeviceApproval,
   submitQuiz
 );
 

@@ -1,39 +1,56 @@
 import React from 'react';
+import DivyamLogo from './DivyamLogo';
 
 export default function SessionExpiredPopup({ isOpen, message, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
-      <div className="bg-dark border border-red-500/30 p-8 md:p-12 max-w-md w-full relative overflow-hidden shadow-[0_0_50px_rgba(239,68,68,0.2)] text-center group">
-        {/* Decorative background */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-24 h-24 bg-red-500/10 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2" />
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#07152B]/55 px-4 py-8 backdrop-blur-sm">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="session-expired-title"
+        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white px-7 py-9 text-center shadow-[0_24px_70px_rgba(15,23,42,0.22)] sm:px-11 sm:py-11"
+      >
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#003375] via-[#C59B27] to-[#003375]" />
 
-        <div className="relative z-10 flex flex-col items-center space-y-6">
-            <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center border border-red-500/30 relative">
-                <div className="absolute inset-0 rounded-full border border-red-500 animate-ping opacity-20" />
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="text-red-500 stroke-red-500">
-                    <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-            </div>
-
-            <div className="space-y-2">
-                <p className="font-jetbrains text-[10px] text-red-500 uppercase tracking-[0.4em] font-black">Security Alert</p>
-                <h2 className="font-newsreader italic text-3xl text-normal tracking-tight">Session Expired</h2>
-                <p className="font-jetbrains text-[11px] text-normal/70 uppercase tracking-widest mt-2 leading-relaxed">
-                    {message}
-                </p>
-            </div>
-
-            <button 
-                onClick={onClose}
-                className="mt-4 w-full bg-red-500/20 text-red-500 py-4 font-jetbrains text-xs font-black uppercase tracking-[0.4em] hover:bg-red-500/30 transition-all duration-300 border border-red-500/30"
-            >
-                Log In Again
-            </button>
+        <div className="mb-8 flex items-center justify-center gap-3">
+          <DivyamLogo size="w-11 h-11" rounded="rounded-xl" />
+          <div className="text-left">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#003375]">
+              Divyam Fincap Services
+            </p>
+            <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+              Learning Portal
+            </p>
+          </div>
         </div>
-      </div>
+
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[#C59B27]/30 bg-[#C59B27]/[0.08] text-[#003375]">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M12 8v4l2.5 1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="12" cy="12" r="9" />
+          </svg>
+        </div>
+
+        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#9A7418]">
+          Secure account access
+        </p>
+        <h2 id="session-expired-title" className="mt-2 text-2xl font-extrabold tracking-tight text-[#003375]">
+          Session expired
+        </h2>
+        <p className="mt-3 break-words text-sm leading-6 text-slate-600">
+          {message}
+        </p>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-7 w-full rounded-xl bg-[#003375] px-5 py-3.5 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_20px_rgba(0,51,117,0.2)] transition hover:bg-[#002554] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B27] focus-visible:ring-offset-2"
+        >
+          Log in again
+        </button>
+      </section>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useGoogleLogin } from '@react-oauth/google'
 import { useLanguage } from '../context/LanguageContext'
 import LanguageSelector from '../components/LanguageSelector'
 import DivyamLogo from '../components/DivyamLogo'
+import { getBrowserDeviceId } from '../utils/deviceId'
 import './Signup.css'
 
 const Signup = () => {
@@ -101,12 +102,20 @@ const Signup = () => {
         const result = await dispatch(googleLoginUser({
           googleAccessToken: token,
           accessToken: token,
-          deviceId: 'browser',
+          deviceId: getBrowserDeviceId(),
           platform: 'web'
         }));
 
         if (googleLoginUser.fulfilled.match(result)) {
-          navigate('/dashboard', { replace: true });
+          const approval = result.payload?.data?.deviceApproval;
+          if (approval && (approval.status !== 'approved' || approval.isActive !== true)) {
+            navigate('/dashboard/device-approval', {
+              replace: true,
+              state: { deviceStatus: approval.status, returnTo: '/dashboard/my-courses' },
+            });
+          } else {
+            navigate('/dashboard', { replace: true });
+          }
         }
       } catch (err) {
         console.error('Google Signup Error:', err);

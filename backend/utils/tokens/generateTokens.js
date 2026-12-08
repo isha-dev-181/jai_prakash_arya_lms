@@ -20,13 +20,19 @@ const getTokenExp = (token) => {
   }
 };
 
-const generateTokens = async (user, platform = "web", deviceId = null, isRefresh = false) => {
+const generateTokens = async (
+  user,
+  platform = "web",
+  deviceId = null,
+  isRefresh = false,
+  preserveExistingSessions = false
+) => {
   try {
     if (!user || !user._id) {
       throw new Error("User object is missing or invalid");
     }
 
-    const payload = { _id: user._id, roles: user.role || user.roles, platform };
+    const payload = { _id: user._id, roles: user.role || user.roles, platform, deviceId };
 
     const accessSecret = process.env.JWT_ACCESS_TOKEN_SECRET_KEY || process.env.JWT_ACCESS_SECRET;
     const refreshSecret = process.env.JWT_REFRESH_TOKEN_SECRET_KEY;
@@ -59,7 +65,7 @@ const generateTokens = async (user, platform = "web", deviceId = null, isRefresh
     );
 
     const isAdmin = user?.role === "admin" || (Array.isArray(user?.roles) && user?.roles.includes("admin")) || user?.roles === "admin";
-    if (!isRefresh) {
+    if (!isRefresh && !preserveExistingSessions) {
       await UserRefreshToken.deleteMany({ 
         userId: user._id, 
         token: { $ne: refreshToken },

@@ -64,6 +64,7 @@ const corsOptions = {
     "authorization",
     "x-access-token",
     "x-refresh-token",
+    "x-device-id",
   ],
   exposedHeaders: [
     "x-access-token",

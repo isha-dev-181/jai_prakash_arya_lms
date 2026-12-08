@@ -5,6 +5,7 @@ import { loginUser, googleLoginUser, clearAuthError, requestPasswordReset } from
 import { useGoogleLogin } from '@react-oauth/google'
 import { useLanguage } from '../context/LanguageContext'
 import LanguageSelector from '../components/LanguageSelector'
+import { getBrowserDeviceId } from '../utils/deviceId'
 import './Login.css'
 
 const Login = () => {
@@ -47,7 +48,15 @@ const Login = () => {
     if (!email.trim() || !password.trim()) return
     const result = await dispatch(loginUser({ email: email.trim(), password }))
     if (loginUser.fulfilled.match(result)) {
-      navigate('/dashboard', { replace: true })
+      const approval = result.payload?.data?.deviceApproval
+      if (approval && (approval.status !== 'approved' || approval.isActive !== true)) {
+        navigate('/dashboard/device-approval', {
+          replace: true,
+          state: { deviceStatus: approval.status, returnTo: '/dashboard/my-courses' },
+        })
+      } else {
+        navigate('/dashboard', { replace: true })
+      }
     }
   }
 
@@ -95,12 +104,20 @@ const Login = () => {
         const result = await dispatch(googleLoginUser({
           googleAccessToken: token,
           accessToken: token,
-          deviceId: 'browser',
+          deviceId: getBrowserDeviceId(),
           platform: 'web'
         }));
 
         if (googleLoginUser.fulfilled.match(result)) {
-          navigate('/dashboard', { replace: true });
+          const approval = result.payload?.data?.deviceApproval;
+          if (approval && (approval.status !== 'approved' || approval.isActive !== true)) {
+            navigate('/dashboard/device-approval', {
+              replace: true,
+              state: { deviceStatus: approval.status, returnTo: '/dashboard/my-courses' },
+            });
+          } else {
+            navigate('/dashboard', { replace: true });
+          }
         }
       } catch (err) {
         console.error('Google Login Error:', err);

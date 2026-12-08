@@ -10,6 +10,7 @@ import { upload } from '../middlewares/upload-middleware.js';
 import accessTokenAutoRefresh from '../middlewares/accessTokenAutoRefresh.js';
 import passport from 'passport';
 import { isAdmin } from '../middlewares/isAdmin.js';
+import { requireCourseDeviceApproval } from '../middlewares/requireDeviceApproval.js';
 
 const Textrouter = express.Router();
 
@@ -37,6 +38,7 @@ Textrouter.get(
     '/:id',
     accessTokenAutoRefresh,
     passport.authenticate('jwt', { session: false }),
+    requireCourseDeviceApproval,
     getTextLessonById
 );
 
