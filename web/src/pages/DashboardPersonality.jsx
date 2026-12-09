@@ -112,7 +112,7 @@ const DashboardPersonality = () => {
 
   if (!results) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="min-h-screen bg-[#F3F6FB] text-[#344054]">
         <DashboardHeader />
         <main className="pt-36 pb-24 px-4 md:px-12 flex flex-col items-center justify-center text-center">
            <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200/80 p-8 text-center space-y-6 shadow-sm">
@@ -184,7 +184,7 @@ const DashboardPersonality = () => {
   }
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-slate-50 text-slate-900 pb-20">
+    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] text-[#344054] pb-20">
       <DashboardHeader />
       
       <main className="pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto space-y-12">

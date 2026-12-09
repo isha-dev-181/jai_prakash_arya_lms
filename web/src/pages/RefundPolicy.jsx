@@ -13,7 +13,7 @@ const RefundPolicy = () => {
 
       <div className="text-sm md:text-base text-slate-700 leading-relaxed space-y-6">
         <p>
-          Thank you for choosing Divyam Fincap Services. We are committed to providing you with the highest quality of service.
+          Thank you for choosing Dr. Jai Prakash Arya&apos;s Learning &amp; Mentoring Platform. We are committed to providing you with a meaningful learning experience.
         </p>
 
         <h2 className="text-xl font-bold text-slate-900 mt-8 mb-4">1. Advisory Services</h2>
@@ -28,7 +28,7 @@ const RefundPolicy = () => {
 
         <h2 className="text-xl font-bold text-slate-900 mt-8 mb-4">3. Refund Process</h2>
         <p>
-          To initiate a refund request, please contact us at info@divyamfin.com with your transaction details and the reason for your request. Our team will review your request within 5-7 business days.
+          To initiate a refund request, please contact us at jpa.nyks@gmail.com with your transaction details and the reason for your request. Our team will review your request within 5-7 business days.
         </p>
 
         <h2 className="text-xl font-bold text-slate-900 mt-8 mb-4">4. Exceptions</h2>

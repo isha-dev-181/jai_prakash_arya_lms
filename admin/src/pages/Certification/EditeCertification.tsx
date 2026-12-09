@@ -64,7 +64,7 @@ const EditCreateCertificateTemplate = () => {
     student_name: {
       content: "[student_name]",
       font_size: "28",
-      font_color: "#003375",
+      font_color: "#0B315B",
       font_weight_bold: true,
       text_center: true,
       enable: true,
@@ -91,25 +91,25 @@ const EditCreateCertificateTemplate = () => {
       draggable: true,
     },
     instructor_name: {
-      content: "CA Arpit Suresh Kabra",
+      content: "Dr. Jai Prakash Arya",
       font_size: "14",
-      font_color: "#003375",
+      font_color: "#0B315B",
       text_center: false,
       enable: true,
       position: { x: 100, y: 500 },
       draggable: true,
     },
     platform_name: {
-      content: "Divyam Fincap Services",
+      content: "Dr. Jai Prakash Arya LMS",
       font_size: "14",
-      font_color: "#003375",
+      font_color: "#0B315B",
       text_center: false,
       enable: true,
       position: { x: 100, y: 520 },
       draggable: true,
     },
     hint: {
-      content: "Verify at learning.divyamfin.com",
+      content: "Dr. Jai Prakash Arya • Learn. Grow. Lead.",
       font_size: "12",
       font_color: "#64748B",
       text_center: true,
@@ -316,7 +316,7 @@ const EditCreateCertificateTemplate = () => {
         title: {
           content: "Certificate of Completion",
           font_size: "32",
-          font_color: "#003375",
+          font_color: "#0B315B",
           styles: "font-family: Arial;",
           font_weight_bold: true,
           text_center: true,
@@ -345,7 +345,7 @@ const EditCreateCertificateTemplate = () => {
         student_name: {
           content: "[student_name]",
           font_size: "28",
-          font_color: "#003375",
+          font_color: "#0B315B",
           font_weight_bold: true,
           text_center: true,
           enable: true,
@@ -372,25 +372,25 @@ const EditCreateCertificateTemplate = () => {
           draggable: true,
         },
         instructor_name: {
-          content: "CA Arpit Suresh Kabra",
+          content: "Dr. Jai Prakash Arya",
           font_size: "14",
-          font_color: "#003375",
+          font_color: "#0B315B",
           text_center: false,
           enable: true,
           position: { x: 100, y: 500 },
           draggable: true,
         },
         platform_name: {
-          content: "Divyam Fincap Services",
+          content: "Dr. Jai Prakash Arya LMS",
           font_size: "14",
-          font_color: "#003375",
+          font_color: "#0B315B",
           text_center: false,
           enable: true,
           position: { x: 100, y: 520 },
           draggable: true,
         },
         hint: {
-          content: "Verify at learning.divyamfin.com",
+          content: "Dr. Jai Prakash Arya • Learn. Grow. Lead.",
           font_size: "12",
           font_color: "#64748B",
           text_center: true,
@@ -501,7 +501,7 @@ const EditCreateCertificateTemplate = () => {
         student_name: {
           content: elements?.student_name?.content || "[student_name]",
           font_size: elements?.student_name?.font_size || "28",
-          font_color: elements?.student_name?.font_color || "#003375",
+          font_color: elements?.student_name?.font_color || "#0B315B",
           font_weight_bold: elements?.student_name?.font_weight_bold ?? true,
           text_center: elements?.student_name?.text_center ?? true,
           enable: elements?.student_name?.enable ?? true,
@@ -540,9 +540,9 @@ const EditCreateCertificateTemplate = () => {
         },
         instructor_name: {
           content:
-            elements?.instructor_name?.content || "CA Arpit Suresh Kabra",
+            elements?.instructor_name?.content || "Dr. Jai Prakash Arya",
           font_size: elements?.instructor_name?.font_size || "14",
-          font_color: elements?.instructor_name?.font_color || "#003375",
+          font_color: elements?.instructor_name?.font_color || "#0B315B",
           text_center: elements?.instructor_name?.text_center ?? false,
           enable: elements?.instructor_name?.enable ?? true,
           position: {
@@ -553,9 +553,9 @@ const EditCreateCertificateTemplate = () => {
         },
         platform_name: {
           content:
-            elements?.platform_name?.content || "Divyam Fincap Services",
+            elements?.platform_name?.content || "Dr. Jai Prakash Arya LMS",
           font_size: elements?.platform_name?.font_size || "14",
-          font_color: elements?.platform_name?.font_color || "#003375",
+          font_color: elements?.platform_name?.font_color || "#0B315B",
           text_center: elements?.platform_name?.text_center ?? false,
           enable: elements?.platform_name?.enable ?? true,
           position: {
@@ -566,7 +566,7 @@ const EditCreateCertificateTemplate = () => {
         },
         hint: {
           content:
-            elements?.hint?.content || "Verify at learning.divyamfin.com",
+            elements?.hint?.content || "Dr. Jai Prakash Arya • Learn. Grow. Lead.",
           font_size: elements?.hint?.font_size || "12",
           font_color: elements?.hint?.font_color || "#64748B",
           text_center: elements?.hint?.text_center ?? true,
@@ -650,8 +650,8 @@ const EditCreateCertificateTemplate = () => {
     const content = element.content
       .replace(/\[student_name\]/g, "[Student Name]")
       .replace(/\[course_name\]/g, "[Course Name]")
-      .replace(/\[instructor_name\]/g, "CA Arpit Suresh Kabra")
-      .replace(/\[platform_name\]/g, "Divyam Fincap Services")
+      .replace(/\[instructor_name\]/g, "Dr. Jai Prakash Arya")
+      .replace(/\[platform_name\]/g, "Dr. Jai Prakash Arya LMS")
       .replace(/\[serial_number\]/g, "[Credential ID]")
       .replace(/\[date\]/g, "[Completion Date]");
 

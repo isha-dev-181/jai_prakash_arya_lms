@@ -100,7 +100,7 @@ const GrowthSection = () => {
           <div className="flex flex-col gap-4 w-full md:w-fit">
               <a 
                 href="#"
-                onClick={(e) => { e.preventDefault(); alert("Divyam Mobile App is coming soon!"); }}
+                onClick={(e) => { e.preventDefault(); alert("Mobile App is coming soon!"); }}
                 className="flex items-center gap-4 px-8 py-4 bg-white/5 text-normal border border-white/10 transition-all group/store hover:bg-white/10 hover:border-white/20 active:scale-95 w-full md:w-[240px] rounded-none cursor-pointer"
               >
                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
@@ -114,7 +114,7 @@ const GrowthSection = () => {
               
               <a 
                 href="#"
-                onClick={(e) => { e.preventDefault(); alert("Divyam Mobile App is coming soon!"); }}
+                onClick={(e) => { e.preventDefault(); alert("Mobile App is coming soon!"); }}
                 className="flex items-center gap-4 px-8 py-4 bg-accent text-dark border border-accent transition-all group/store rounded-none shadow-[0_10px_30px_rgba(139, 92, 246,0.2)] hover:scale-[1.02] active:scale-95 w-full md:w-[240px] cursor-pointer"
               >
                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">

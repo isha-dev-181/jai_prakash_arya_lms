@@ -439,7 +439,7 @@ const AddCourse = () => {
     certificateRecipientName: "Student Name",
     certificateIssuerName: "",
     certificateIssuerTitle: "",
-    certificateOrganization: "Divyam Fincap Services",
+    certificateOrganization: "Dr. Jai Prakash Arya LMS",
     certificateDescription: "",
     // Enhanced Landing Page Sections
     landingPageSections: [
@@ -753,7 +753,7 @@ const AddCourse = () => {
         certificateRecipientName: "Student Name",
         certificateIssuerName: "",
         certificateIssuerTitle: "",
-        certificateOrganization: "Divyam Fincap Services",
+        certificateOrganization: "Dr. Jai Prakash Arya LMS",
         certificateDescription: "",
         // Enhanced Landing Page Sections
         overviewSection: { show: false, title: "", subtitle: "", description: null, images: [] },

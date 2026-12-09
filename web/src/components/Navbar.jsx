@@ -5,7 +5,7 @@ import RollingText from './RollingText'
 import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
 import LanguageSelector from './LanguageSelector'
-import DivyamLogo from './DivyamLogo'
+import JPALogo from './JPALogo'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -26,13 +26,13 @@ const Navbar = ({ isLoaded }) => {
   const line3Ref = useRef(null)
 
   const navLinks = [
-    { key: 'home', name: t('home'), path: '/' },
-    { key: 'aboutUs', name: t('aboutUs'), path: '/about' },
-    { key: 'services', name: t('services') || 'Services', path: '/services' },
-    { key: 'ourCourses', name: t('ourCourses'), path: '/courses' },
-    { key: 'forum', name: t('forum'), path: '/forum' },
-    { key: 'gig', name: t('gig'), path: '/gig' },
-    { key: 'news', name: t('news'), path: '/news' },
+    { key: 'home', name: 'Home', path: '/' },
+    { key: 'aboutUs', name: 'About Us', path: '/about' },
+    { key: 'ourCourses', name: 'Programs', path: '/courses' },
+    { key: 'services', name: 'Mentoring', path: '/services' },
+    // { key: 'forum', name: 'Forum', path: '/forum' },
+    { key: 'news', name: 'Blog', path: '/news' },
+    { key: 'contact', name: 'Contact', path: '/contact' },
   ]
 
   const socialLinks = [
@@ -82,67 +82,15 @@ const Navbar = ({ isLoaded }) => {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const isMobile = window.innerWidth < 768;
-
-      // Set the initial pill state for Light Glass UI
       gsap.set(navContainerRef.current, {
-        top: isMobile ? '0.75rem' : '1.25rem',
-        width: isMobile ? '94%' : '92%',
-        maxWidth: isMobile ? '560px' : '1240px',
-        left: '50%',
-        xPercent: -50,
+        top: 0,
+        left: 0,
+        width: '100%',
+        xPercent: 0,
         opacity: 1,
         autoAlpha: 1,
         pointerEvents: 'auto',
       })
-      gsap.set(innerNavRef.current, {
-        borderRadius: '999px',
-        paddingTop: isMobile ? '0.45rem' : '0.65rem',
-        paddingBottom: isMobile ? '0.45rem' : '0.65rem',
-        backgroundColor: 'rgba(255, 255, 255, 0.94)',
-        backdropFilter: 'blur(16px)'
-      })
-
-      if (window.innerWidth >= 1024) {
-        ScrollTrigger.create({
-          trigger: 'body',
-          start: 'top -40',
-          onEnter: () => {
-            gsap.to(navContainerRef.current, {
-              top: '0.85rem',
-              width: '90%',
-              maxWidth: '1380px',
-              duration: 0.4,
-              ease: 'power3.out',
-              overwrite: 'auto'
-            })
-            gsap.to(innerNavRef.current, {
-              backgroundColor: 'rgba(255, 255, 255, 0.98)',
-              backdropFilter: 'blur(24px)',
-              duration: 0.4,
-              ease: 'power3.out',
-              overwrite: 'auto'
-            })
-          },
-          onLeaveBack: () => {
-            gsap.to(navContainerRef.current, {
-              top: '1.25rem',
-              width: '92%',
-              maxWidth: '1240px',
-              duration: 0.4,
-              ease: 'power3.out',
-              overwrite: 'auto'
-            })
-            gsap.to(innerNavRef.current, {
-              backgroundColor: 'rgba(255, 255, 255, 0.94)',
-              backdropFilter: 'blur(16px)',
-              duration: 0.4,
-              ease: 'power3.out',
-              overwrite: 'auto'
-            })
-          }
-        })
-      }
     })
 
     return () => ctx.revert()
@@ -263,83 +211,134 @@ const Navbar = ({ isLoaded }) => {
 
   return (
     <>
-      {/* Navbar Container */}
+      {/* Navbar Container: Full-width Top Utility Bar + Clean White Nav */}
       <nav
         ref={navContainerRef}
-        className="fixed z-[120] will-change-[transform,top,width] pointer-events-auto"
+        className="fixed top-0 left-0 w-full z-[120] pointer-events-auto shadow-xs"
       >
+        {/* Top Navy Utility Bar */}
+        <div className="bg-[#0B315B] text-white text-xs sm:text-[13px] py-3 px-4 sm:px-6 md:px-10 lg:px-16 border-b border-white/10">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <span className="inline-flex items-center gap-1.5 text-white">
+                <svg className="w-3.5 h-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
+                </svg>
+                <span>Almora, Uttarakhand, India</span>
+              </span>
+              <span className="hidden sm:inline text-white/40" aria-hidden="true">|</span>
+              <a href="tel:+919412989559" className="hidden sm:inline-flex items-center gap-1.5 text-white hover:text-white/80 transition-colors">
+                <svg className="w-3.5 h-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-2.2 2.2a15.053 15.053 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1.01A11.36 11.36 0 0 1 8.57 3.9c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.52c0-.55-.45-1-.99-1z" />
+                </svg>
+                <span>+91-9412989559</span>
+              </a>
+              <span className="hidden md:inline text-white/40" aria-hidden="true">|</span>
+              <a href="mailto:jpa.nyks@gmail.com" className="hidden md:inline-flex items-center gap-1.5 text-white hover:text-white/80 transition-colors">
+                <svg className="w-3.5 h-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                </svg>
+                <span>jpa.nyks@gmail.com</span>
+              </a>
+            </div>
+            <div className="flex items-center gap-3.5">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.url}
+                  aria-label={social.name}
+                  className="text-white hover:text-white/80 transition-colors"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    {social.isInsta ? (
+                      <>
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                        <path d={social.icon} />
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                      </>
+                    ) : (
+                      <path d={social.icon} />
+                    )}
+                  </svg>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Main White Navigation Bar */}
         <div
           ref={innerNavRef}
-          className="flex items-center justify-between bg-white/95 rounded-full px-3.5 sm:px-5 md:px-6 py-1.5 md:py-2.5 border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-2xl relative z-20 overflow-hidden will-change-[padding,background-color]"
+          className="bg-white/98 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 md:px-10 lg:px-16 py-2.5"
         >
-
-          {/* Brand Logo & Name */}
-          <Link to="/" ref={logoRef} className="flex items-center hover:opacity-90 transition-opacity gap-2.5 sm:gap-3 text-slate-900 shrink-0 min-w-0 group py-0.5">
-            <img 
-              src="/logo/divvyam_light.jpeg" 
-              alt="Divyam Fincap Services" 
-              className="h-8 sm:h-9 md:h-10 w-auto object-contain rounded-lg transition-transform duration-300 group-hover:scale-105" 
-            />
-            <div className="flex flex-col">
-              <span className="font-inter text-xs sm:text-sm md:text-lg font-black tracking-tight text-slate-900 leading-tight whitespace-nowrap">
-                Divyam Fincap
-              </span>
-              <span className="font-inter text-[8px] sm:text-[9px] text-accent font-bold uppercase tracking-wider leading-none">
-                Services
-              </span>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation Links */}
-          <div
-            ref={linksWrapRef}
-            onMouseLeave={handleLeave}
-            className="hidden xl:flex items-center gap-1.5 relative px-1 py-0.5"
-          >
-            {/* Liquid Active Pill Indicator strictly scoped to nav links */}
-            <div
-              ref={pillRef}
-              className="absolute top-1/2 -translate-y-1/2 h-8 bg-blue-50 border border-blue-200/80 rounded-full pointer-events-none transition-all duration-300 z-0 opacity-0 shadow-2xs"
-            />
-
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.key}
-                to={link.path}
-                onMouseEnter={handleHover}
-                className={({ isActive }) =>
-                  `nav-link-item group px-4 py-1.5 rounded-full font-inter text-[11px] font-bold uppercase transition-all duration-300 tracking-wider relative z-10 ${isActive ? 'text-accent font-black' : 'text-slate-700 hover:text-slate-900'
-                  }`
-                }
-              >
-                {link.name}
-              </NavLink>
-            ))}
-          </div>
-
-          {/* Right Section: Action Button & Mobile Hamburger */}
-          <div ref={buttonsWrapRef} className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Language Switcher on Large Screens */}
-            <LanguageSelector className="hidden xl:inline-block" />
-
-            <Link
-              to={token || user ? "/dashboard" : "/login"}
-              className="relative group bg-accent hover:bg-[#002657] text-white font-bold px-3.5 sm:px-5 md:px-6 py-1.5 sm:py-2 md:py-2 rounded-full font-inter text-[10px] sm:text-[11px] md:text-xs uppercase tracking-wider overflow-hidden transition-all duration-300 hover:scale-[1.03] active:scale-95 shadow-accent-soft flex items-center justify-center gap-1.5 whitespace-nowrap"
-            >
-              <span className="relative z-10">{token || user ? t('dashboard') : t('signIn')}</span>
-              <div className="absolute inset-0 bg-white/25 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out skew-x-12" />
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            {/* Brand Logo */}
+            <Link to="/" ref={logoRef} className="flex items-center hover:opacity-90 transition-opacity gap-3 text-[#0B315B] shrink-0 min-w-0 group">
+              <JPALogo variant="icon" size="w-12 h-12 sm:w-14 sm:h-14" />
+              <div className="hidden sm:flex flex-col">
+                <span className="font-inter text-sm md:text-base font-black tracking-tight text-[#0B315B] leading-tight whitespace-nowrap">
+                  Dr. Jai Prakash Arya
+                </span>
+                <span className="font-inter text-[9px] text-[#D6A63D] font-bold uppercase tracking-[0.14em] leading-none">
+                  Learn. Grow. Lead.
+                </span>
+              </div>
             </Link>
 
-            {/* Mobile / Tablet Menu Button */}
-            <button
-              onClick={toggleMenu}
-              className="xl:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100/90 border border-slate-200/80 flex flex-col items-center justify-center gap-[4px] relative z-[130] group hover:bg-blue-50 hover:border-blue-200 transition-colors cursor-pointer"
-              aria-label="Toggle menu"
+            {/* Desktop Navigation Links */}
+            <div
+              ref={linksWrapRef}
+              onMouseLeave={handleLeave}
+              className="hidden xl:flex items-center gap-1 relative px-1 py-0.5"
             >
-              <span ref={line1Ref} className="w-3.5 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent rounded-full" />
-              <span ref={line2Ref} className="w-4.5 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent rounded-full" />
-              <span ref={line3Ref} className="w-3.5 h-[2px] bg-slate-800 transition-colors group-hover:bg-accent rounded-full" />
-            </button>
+              <div
+                ref={pillRef}
+                className="hidden"
+              />
+
+              {navLinks.map((link) => (
+                <NavLink
+                  key={link.key}
+                  to={link.path}
+                  onMouseEnter={handleHover}
+                  className={({ isActive }) =>
+                    `nav-link-item px-4 py-2 rounded-full font-inter text-xs font-semibold transition-all duration-200 relative z-10 ${
+                      isActive
+                        ? 'bg-[#0B315B] text-white shadow-xs'
+                        : 'text-[#344054] hover:text-[#0B315B] hover:bg-[#F3F6FB]'
+                    }`
+                  }
+                >
+                  {link.name}
+                </NavLink>
+              ))}
+            </div>
+
+            {/* Right Section: Gold Sign In Pill & Mobile Hamburger */}
+            <div ref={buttonsWrapRef} className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <LanguageSelector className="hidden xl:inline-block" />
+
+              <Link
+                to={token || user ? "/dashboard" : "/login"}
+                className="inline-flex items-center justify-center gap-2 bg-[#D6A63D] hover:bg-[#c5962e] text-[#0B315B] font-bold px-4 sm:px-5 py-2 rounded-full font-inter text-xs transition-all duration-200 hover:scale-[1.03] active:scale-95 shadow-xs whitespace-nowrap"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                </svg>
+                <span>{token || user ? t('dashboard') : 'Sign In'}</span>
+              </Link>
+
+              {/* Mobile / Tablet Menu Button */}
+              <button
+                onClick={toggleMenu}
+                className="xl:hidden w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex flex-col items-center justify-center gap-[4px] relative z-[130] group hover:bg-[#F3F6FB] transition-colors cursor-pointer"
+                aria-label="Toggle menu"
+              >
+                <span ref={line1Ref} className="w-3.5 h-[2px] bg-[#0B315B] rounded-full" />
+                <span ref={line2Ref} className="w-4.5 h-[2px] bg-[#0B315B] rounded-full" />
+                <span ref={line3Ref} className="w-3.5 h-[2px] bg-[#0B315B] rounded-full" />
+              </button>
+            </div>
           </div>
         </div>
       </nav>
@@ -356,14 +355,14 @@ const Navbar = ({ isLoaded }) => {
 
           {/* Internal Menu Header */}
           <header className="menu-header absolute top-0 left-0 w-full px-6 md:px-12 py-6 md:py-8 flex items-center justify-between z-50">
-            <Link to="/" onClick={toggleMenu} className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
-              <img src="/logo/divvyam_light.jpeg" alt="Divyam Fincap Services" className="h-9 sm:h-10 w-auto object-contain" />
+            <Link to="/" onClick={toggleMenu} className="flex items-center gap-3 hover:opacity-90 transition-opacity">
+              <JPALogo variant="icon" size="w-12 h-12 sm:w-14 sm:h-14" />
               <div className="flex flex-col text-left">
-                <span className="font-inter text-base sm:text-lg font-black tracking-tight text-slate-900 leading-tight">
-                  Divyam Fincap
+                <span className="font-inter text-base sm:text-lg font-black tracking-tight text-[#0B315B] leading-tight">
+                  Dr. Jai Prakash Arya
                 </span>
-                <span className="font-inter text-[9px] text-accent font-bold uppercase tracking-wider leading-none">
-                  Services
+                <span className="font-inter text-[10px] text-[#D6A63D] font-bold uppercase tracking-[0.14em] leading-none">
+                  Learn. Grow. Lead.
                 </span>
               </div>
             </Link>
@@ -435,8 +434,8 @@ const Navbar = ({ isLoaded }) => {
                   ))}
                 </div>
                 <div className="flex flex-col gap-1.5 items-center text-center w-full">
-                  <p className="font-jetbrains text-[9px] tracking-[0.25em] text-slate-500 uppercase whitespace-normal font-medium">Where Ambition Meets Execution</p>
-                  <p className="font-jetbrains text-[8px] tracking-[0.1em] text-slate-400 uppercase whitespace-normal font-semibold">© 2026 Divyam Fincap Services</p>
+                  <p className="font-jetbrains text-[9px] tracking-[0.25em] text-[#D6A63D] uppercase whitespace-normal font-bold">Learn. Grow. Lead.</p>
+                  <p className="font-jetbrains text-[8px] tracking-[0.1em] text-slate-500 uppercase whitespace-normal font-semibold">© 2026 Dr. Jai Prakash Arya</p>
                 </div>
               </div>
             </div>

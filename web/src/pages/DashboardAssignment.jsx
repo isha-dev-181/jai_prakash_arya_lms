@@ -127,7 +127,7 @@ const DashboardAssignment = () => {
 
     if (!assignment) {
         return (
-            <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-8">
+            <div className="min-h-screen bg-[#F3F6FB] text-[#344054] flex items-center justify-center p-8">
                 <div className="max-w-md text-center space-y-4 bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
                     <div className="w-14 h-14 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto text-red-500">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -143,7 +143,7 @@ const DashboardAssignment = () => {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-accent/40 relative pb-20">
+        <div className="min-h-screen bg-[#F3F6FB] text-[#344054] selection:bg-accent/40 relative pb-20">
             <DashboardHeader />
             
             <main className="pt-28 pb-12 px-4 md:px-8 max-w-7xl mx-auto">

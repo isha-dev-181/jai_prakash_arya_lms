@@ -2,19 +2,19 @@ import React from 'react'
 
 /**
  * DivyamCertificatePreview - Lightweight, executive A4-landscape certificate preview.
- * Matches Divyam Fincap Services brand identity (#003375 deep navy, #C59B27 subtle
+ * Matches Divyam Fincap Services brand identity (#0B315B deep navy, #C59B27 subtle
  * warm gold hairline accents, #FAFBFC pearl background) and uses the official
- * raster logo (/divvyam_light.jpeg). Supports both placeholder and live modes.
+ * raster logo (/jpa-logo.png). Supports both placeholder and live modes.
  */
 const DivyamCertificatePreview = ({
   studentName = '[Student Name]',
   courseName = '[Course Name]',
   completionDate = '[Completion Date]',
   serialNumber = '[Credential ID]',
-  instructorName = 'CA Arpit Suresh Kabra',
-  instructorTitle = 'Founder & Lead Instructor',
-  platformName = 'Divyam Fincap Services',
-  verificationUrl = 'learning.divyamfin.com',
+  instructorName = 'Dr. Jai Prakash Arya',
+  instructorTitle = 'Life Coach & Leadership Mentor',
+  platformName = 'Dr. Jai Prakash Arya LMS',
+  verificationUrl = 'jpa.nyks@gmail.com',
   certTitle = 'Certificate of Completion',
   signatureImage = '',
   usePlaceholders = false,
@@ -35,7 +35,7 @@ const DivyamCertificatePreview = ({
     >
       {/* Minimalist Double Hairline Framing */}
       <div
-        className="absolute pointer-events-none border-[#003375]"
+        className="absolute pointer-events-none border-[#0B315B]"
         style={{
           inset: '3.2%',
           borderWidth: '2px',
@@ -75,8 +75,8 @@ const DivyamCertificatePreview = ({
         {/* Top Brand Header: Official Raster Logo */}
         <div className="flex flex-col items-center">
           <img
-            src="/divvyam_light.jpeg"
-            alt="Divyam Fincap Services - Your Trust Is Our Treasure"
+            src="/jpa-logo.png"
+            alt="Dr. Jai Prakash Arya - Learn. Grow. Lead."
             className="object-contain mix-blend-multiply"
             style={{ width: '16.5cqw', height: 'auto' }}
           />
@@ -85,7 +85,7 @@ const DivyamCertificatePreview = ({
         {/* Center Body: Title, Recipient, Course */}
         <div className="flex flex-col items-center justify-center my-auto w-full">
           <h3
-            className="font-newsreader font-bold uppercase text-[#003375] leading-none"
+            className="font-newsreader font-bold uppercase text-[#0B315B] leading-none"
             style={{ fontSize: '3.05cqw', letterSpacing: '0.12em' }}
           >
             {certTitle}
@@ -115,7 +115,7 @@ const DivyamCertificatePreview = ({
           <div className="w-full flex flex-col items-center" style={{ marginTop: '0.7cqw' }}>
             <div
               className={`font-newsreader font-bold leading-tight px-4 ${
-                isPlaceholder(resolvedStudent) ? 'text-[#003375]/85' : 'text-[#003375]'
+                isPlaceholder(resolvedStudent) ? 'text-[#0B315B]/85' : 'text-[#0B315B]'
               }`}
               style={{ fontSize: '3.95cqw', letterSpacing: '0.015em' }}
             >
@@ -141,7 +141,7 @@ const DivyamCertificatePreview = ({
 
           <div
             className={`font-inter font-bold leading-snug ${
-              isPlaceholder(resolvedCourse) ? 'text-[#003375]/85' : 'text-[#003375]'
+              isPlaceholder(resolvedCourse) ? 'text-[#0B315B]/85' : 'text-[#0B315B]'
             }`}
             style={{
               fontSize: '2.05cqw',
@@ -166,13 +166,13 @@ const DivyamCertificatePreview = ({
           >
             <div>
               <span className="font-semibold text-[#1E293B]">Date of Issue:</span>{' '}
-              <span className={isPlaceholder(resolvedDate) ? 'font-mono text-[#003375]/80' : ''}>
+              <span className={isPlaceholder(resolvedDate) ? 'font-mono text-[#0B315B]/80' : ''}>
                 {resolvedDate}
               </span>
             </div>
             <div>
               <span className="font-semibold text-[#1E293B]">Credential ID:</span>{' '}
-              <span className={isPlaceholder(resolvedSerial) ? 'font-mono text-[#003375]/80' : 'font-mono'}>
+              <span className={isPlaceholder(resolvedSerial) ? 'font-mono text-[#0B315B]/80' : 'font-mono'}>
                 {resolvedSerial}
               </span>
             </div>
@@ -187,12 +187,12 @@ const DivyamCertificatePreview = ({
               className="rounded-full border border-[#C59B27] flex items-center justify-center bg-[#FAFBFC]"
               style={{ width: '8.2cqw', height: '8.2cqw', padding: '0.42cqw' }}
             >
-              <div className="w-full h-full rounded-full border border-dashed border-[#003375]/75 flex flex-col items-center justify-center text-center leading-none">
+              <div className="w-full h-full rounded-full border border-dashed border-[#0B315B]/75 flex flex-col items-center justify-center text-center leading-none">
                 <span
-                  className="font-newsreader font-bold text-[#003375] tracking-wider uppercase"
+                  className="font-newsreader font-bold text-[#0B315B] tracking-wider uppercase"
                   style={{ fontSize: '0.92cqw' }}
                 >
-                  DIVYAM
+                  JPA LMS
                 </span>
                 <span
                   className="font-inter font-bold text-[#9A7B2C] uppercase"
@@ -218,7 +218,7 @@ const DivyamCertificatePreview = ({
               />
             ) : (
               <div
-                className="text-[#003375] leading-none"
+                className="text-[#0B315B] leading-none"
                 style={{
                   fontFamily: '"Mrs Saint Delafield", cursive',
                   fontSize: '3.2cqw',
@@ -226,11 +226,11 @@ const DivyamCertificatePreview = ({
                   paddingRight: '0.6cqw',
                 }}
               >
-                Arpit Kabra
+                Dr. Jai Prakash Arya
               </div>
             )}
-            <div className="bg-[#003375]" style={{ width: '18.5cqw', height: '1px', marginBottom: '0.5cqw' }} />
-            <div className="font-bold text-[#003375] leading-tight" style={{ fontSize: '1.22cqw' }}>
+            <div className="bg-[#0B315B]" style={{ width: '18.5cqw', height: '1px', marginBottom: '0.5cqw' }} />
+            <div className="font-bold text-[#0B315B] leading-tight" style={{ fontSize: '1.22cqw' }}>
               {instructorName}
             </div>
             <div className="text-[#64748B] leading-tight" style={{ fontSize: '1.02cqw', marginTop: '0.15cqw' }}>

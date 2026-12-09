@@ -321,7 +321,7 @@ const CreateCertificateTemplate = () => {
     title: {
       content: "Certificate of Completion",
       font_size: "32",
-      font_color: "#003375",
+      font_color: "#0B315B",
       styles: "font-family: Arial;",
       font_weight_bold: true,
       text_center: true,
@@ -350,7 +350,7 @@ const CreateCertificateTemplate = () => {
     student_name: {
       content: "[student_name]",
       font_size: "28",
-      font_color: "#003375",
+      font_color: "#0B315B",
       font_weight_bold: true,
       text_center: true,
       enable: true,
@@ -377,25 +377,25 @@ const CreateCertificateTemplate = () => {
       draggable: true,
     },
     instructor_name: {
-      content: "CA Arpit Suresh Kabra",
+      content: "Dr. Jai Prakash Arya",
       font_size: "14",
-      font_color: "#003375",
+      font_color: "#0B315B",
       text_center: false,
       enable: true,
       position: { x: 100, y: 500 },
       draggable: true,
     },
     platform_name: {
-      content: "Divyam Fincap Services",
+      content: "Dr. Jai Prakash Arya LMS",
       font_size: "14",
-      font_color: "#003375",
+      font_color: "#0B315B",
       text_center: false,
       enable: true,
       position: { x: 100, y: 520 },
       draggable: true,
     },
     hint: {
-      content: "Verify at learning.divyamfin.com",
+      content: "Dr. Jai Prakash Arya • Learn. Grow. Lead.",
       font_size: "12",
       font_color: "#64748B",
       text_center: true,
@@ -772,8 +772,8 @@ const CreateCertificateTemplate = () => {
     const content = element.content
       .replace(/\[student_name\]/g, "[Student Name]")
       .replace(/\[course_name\]/g, "[Course Name]")
-      .replace(/\[instructor_name\]/g, "CA Arpit Suresh Kabra")
-      .replace(/\[platform_name\]/g, "Divyam Fincap Services")
+      .replace(/\[instructor_name\]/g, "Dr. Jai Prakash Arya")
+      .replace(/\[platform_name\]/g, "Dr. Jai Prakash Arya LMS")
       .replace(/\[serial_number\]/g, "[Credential ID]")
       .replace(/\[date\]/g, "[Completion Date]");
 

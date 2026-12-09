@@ -616,17 +616,29 @@ const AppSidebar: React.FC = () => {
       >
         <Link to="/" className="flex items-center justify-center w-full">
           {isExpanded || isHovered || isMobileOpen ? (
-            <img
-              className="h-16 sm:h-20 w-auto max-w-[220px] object-contain drop-shadow-xl filter brightness-110"
-              src="/logo/divyam_logo.png"
-              alt="Divyam Fincap Services"
-            />
+            <div className="bg-white rounded-2xl px-3.5 py-2 shadow-md flex items-center gap-2.5 w-full">
+              <img
+                className="h-11 w-11 shrink-0 object-contain"
+                src="/jpa-logo.png"
+                alt="Dr. Jai Prakash Arya"
+              />
+              <div className="flex flex-col leading-tight min-w-0">
+                <span className="text-sm font-black text-[#0B315B] truncate">
+                  Dr. Jai Prakash Arya
+                </span>
+                <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#D6A63D]">
+                  Learn. Grow. Lead.
+                </span>
+              </div>
+            </div>
           ) : (
-            <img
-              className="h-9 w-9 object-contain drop-shadow-lg filter brightness-110"
-              src="/logo/divyam_logo.png"
-              alt="Divyam Fincap Services"
-            />
+            <div className="bg-white rounded-xl p-1 shadow-sm flex items-center justify-center">
+              <img
+                className="h-8 w-8 object-contain"
+                src="/jpa-logo.png"
+                alt="Dr. Jai Prakash Arya"
+              />
+            </div>
           )}
         </Link>
       </div>

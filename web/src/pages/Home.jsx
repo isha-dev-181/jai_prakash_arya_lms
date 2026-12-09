@@ -1,28 +1,24 @@
 import React from 'react'
 import Hero from '../components/Hero'
-import ProfessionalCredentials from '../components/ProfessionalCredentials'
-import WhyUsSection from '../components/WhyUsSection'
-import AboutTrainerSection from '../components/AboutTrainerSection'
-import VideoTestimonialSection from '../components/VideoTestimonialSection'
+import HeroCredibilityStrip from '../components/HeroCredibilityStrip'
 import ProgrammeSection from '../components/ProgrammeSection'
-import IntendedParticipantsSection from '../components/IntendedParticipantsSection'
+import AboutTrainerSection from '../components/AboutTrainerSection'
 import IndustryChallengeSection from '../components/IndustryChallengeSection'
-import DistinguishingFeaturesSection from '../components/DistinguishingFeaturesSection'
+import WhyUsSection from '../components/WhyUsSection'
+import VideoTestimonialSection from '../components/VideoTestimonialSection'
 import CommonQuestionsSection from '../components/CommonQuestionsSection'
 import EnrollmentSection from '../components/EnrollmentSection'
 
 const Home = ({ isLoaded }) => {
   return (
-    <div className="w-full bg-slate-50 min-h-screen">
+    <div className="w-full bg-[#F3F6FB] min-h-screen">
       <Hero isLoaded={isLoaded} />
-      <ProfessionalCredentials />
-      <WhyUsSection />
-      <AboutTrainerSection />
-      <VideoTestimonialSection />
+      <HeroCredibilityStrip />
       <ProgrammeSection />
-      <IntendedParticipantsSection />
+      <AboutTrainerSection />
       <IndustryChallengeSection />
-      <DistinguishingFeaturesSection />
+      <WhyUsSection />
+      <VideoTestimonialSection />
       <CommonQuestionsSection />
       <EnrollmentSection />
     </div>

@@ -577,7 +577,7 @@ const DashboardCoursePlayer = () => {
     if (!currentCourse) return null;
 
     return (
-        <div ref={containerRef} className="min-h-screen bg-slate-50 text-slate-900 selection:bg-accent/40 relative pb-20">
+        <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] text-[#344054] selection:bg-accent/40 relative pb-20">
             <DashboardHeader />
             
             <main className="pt-28 pb-12 px-3 sm:px-5 lg:px-8 xl:px-10 max-w-[1920px] mx-auto w-full">

@@ -175,7 +175,7 @@ export default function UserDropdown() {
         <button
           type="button"
           onClick={handleLogOut}
-          className="flex w-full items-center justify-center gap-2.5 px-4 py-2.5 mt-3 font-semibold text-white rounded-xl shadow-md bg-gradient-to-r from-[#001738] via-[#00224d] to-[#001433] hover:from-[#00224d] hover:to-[#003375] transition-all duration-200 border border-blue-900/40 text-theme-sm"
+          className="flex w-full items-center justify-center gap-2.5 px-4 py-2.5 mt-3 font-semibold text-white rounded-xl shadow-md bg-gradient-to-r from-[#001738] via-[#00224d] to-[#001433] hover:from-[#00224d] hover:to-[#0B315B] transition-all duration-200 border border-blue-900/40 text-theme-sm"
         >
           <svg
             className="w-5 h-5 fill-current text-white"

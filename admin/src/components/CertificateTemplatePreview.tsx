@@ -76,9 +76,9 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
   assetBaseUrl,
   courseTitle = "[Course Name]",
   recipientName = "[Student Name]",
-  instructorName = "CA Arpit Suresh Kabra",
+  instructorName = "Dr. Jai Prakash Arya",
   instructorTitle = "Founder & Lead Instructor",
-  organizationName = "Divyam Fincap Services",
+  organizationName = "Dr. Jai Prakash Arya LMS",
   customImageUrl = "",
   disabled = false,
 }) => {
@@ -167,9 +167,9 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
           const resolved = rawContent
             .replace(/\[student_name\]/g, recipientName || "[Student Name]")
             .replace(/\[course_name\]/g, courseTitle || "[Course Name]")
-            .replace(/\[instructor_name\]/g, instructorName || "CA Arpit Suresh Kabra")
-            .replace(/\[platform_name\]/g, organizationName || "Divyam Fincap Services")
-            .replace(/\[serial_number\]/g, "CERT-DIVYAM-PREVIEW")
+            .replace(/\[instructor_name\]/g, instructorName || "Dr. Jai Prakash Arya")
+            .replace(/\[platform_name\]/g, organizationName || "Dr. Jai Prakash Arya LMS")
+            .replace(/\[serial_number\]/g, "CERT-JPA-PREVIEW")
             .replace(/\[date\]/g, formattedDate);
 
           const rawFontSize = parseInt(String(el.font_size || 16), 10);
@@ -183,7 +183,7 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
                 position: "absolute",
                 left: `${leftPct}%`,
                 top: `${topPct}%`,
-                color: el.font_color || "#003375",
+                color: el.font_color || "#0B315B",
                 fontWeight: el.font_weight_bold ? "bold" : "normal",
                 textAlign: el.text_center ? "center" : "left",
                 transform: el.text_center ? "translateX(-50%)" : "none",
@@ -205,11 +205,11 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
   // Case 2: Built-in HTML Divyam template (image === "") rendered via divyamCertificateTemplate.js
   const elements = template?.elements || {};
   const titleText = elements.title?.content?.trim() || "Certificate of Completion";
-  const titleColor = elements.title?.font_color || "#003375";
-  const studentColor = elements.student_name?.font_color || "#003375";
+  const titleColor = elements.title?.font_color || "#0B315B";
+  const studentColor = elements.student_name?.font_color || "#0B315B";
   const verifyHint = elements.hint?.content
     ? elements.hint.content.replace(/^Verify at\s*/i, "").trim()
-    : "learning.divyamfin.com";
+    : "jpa.nyks@gmail.com";
 
   return (
     <div
@@ -218,7 +218,7 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
     >
       {/* Double Hairline Frame */}
       <div
-        className="absolute pointer-events-none border-[#003375]"
+        className="absolute pointer-events-none border-[#0B315B]"
         style={{ inset: "3.2%", borderWidth: "2px" }}
       />
       <div
@@ -248,7 +248,7 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
       >
         <img
           src="/images/logo/divvyam_light.jpeg"
-          alt="Divyam Fincap Services"
+          alt="Dr. Jai Prakash Arya LMS"
           className="object-contain mix-blend-multiply"
           style={{ width: "16.5cqw", height: "auto" }}
         />
@@ -313,7 +313,7 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
           </p>
 
           <div
-            className="font-bold text-[#003375] leading-snug"
+            className="font-bold text-[#0B315B] leading-snug"
             style={{ fontSize: "2.05cqw", marginTop: "0.8cqw", maxWidth: "74cqw" }}
           >
             {courseTitle || "[Course Name]"}
@@ -329,7 +329,7 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
               <strong className="text-[#1E293B]">Date of Issue:</strong> {formattedDate}
             </div>
             <div>
-              <strong className="text-[#1E293B]">Credential ID:</strong> CERT-DIVYAM-PREVIEW
+              <strong className="text-[#1E293B]">Credential ID:</strong> CERT-JPA-PREVIEW
             </div>
             <div>
               <strong className="text-[#1E293B]">Verify at:</strong> {verifyHint}
@@ -340,12 +340,12 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
             className="rounded-full border border-[#C59B27] flex items-center justify-center bg-[#FAFBFC] shrink-0"
             style={{ width: "8.2cqw", height: "8.2cqw", padding: "0.42cqw" }}
           >
-            <div className="w-full h-full rounded-full border border-dashed border-[#003375]/75 flex flex-col items-center justify-center text-center leading-none">
+            <div className="w-full h-full rounded-full border border-dashed border-[#0B315B]/75 flex flex-col items-center justify-center text-center leading-none">
               <span
-                className="font-bold text-[#003375] tracking-wider uppercase"
+                className="font-bold text-[#0B315B] tracking-wider uppercase"
                 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "0.92cqw" }}
               >
-                DIVYAM
+                JPA LMS
               </span>
               <span
                 className="font-bold text-[#9A7B2C] uppercase"
@@ -361,7 +361,7 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
             style={{ minWidth: "25cqw" }}
           >
             <div
-              className="text-[#003375] leading-none"
+              className="text-[#0B315B] leading-none"
               style={{
                 fontFamily: '"Mrs Saint Delafield", cursive',
                 fontSize: "3.2cqw",
@@ -369,13 +369,13 @@ const CertificateTemplatePreview: React.FC<CertificateTemplatePreviewProps> = ({
                 paddingRight: "0.6cqw",
               }}
             >
-              Arpit Kabra
+              Dr. Jai Prakash Arya
             </div>
             <div
-              className="bg-[#003375]"
+              className="bg-[#0B315B]"
               style={{ width: "18.5cqw", height: "1px", marginBottom: "0.5cqw" }}
             />
-            <div className="font-bold text-[#003375] leading-tight" style={{ fontSize: "1.22cqw" }}>
+            <div className="font-bold text-[#0B315B] leading-tight" style={{ fontSize: "1.22cqw" }}>
               {elements.instructor_name?.content && elements.instructor_name.content !== "[instructor_name]"
                 ? elements.instructor_name.content
                 : instructorName}

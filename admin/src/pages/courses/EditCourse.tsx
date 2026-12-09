@@ -312,7 +312,7 @@ const EditCourse = () => {
     certificateRecipientName: "Student Name",
     certificateIssuerName: "",
     certificateIssuerTitle: "",
-    certificateOrganization: "Divyam Fincap Services",
+    certificateOrganization: "Dr. Jai Prakash Arya LMS",
     certificateDescription: "",
     // Enhanced Landing Page Sections
     landingPageSections: [],
@@ -547,7 +547,7 @@ const EditCourse = () => {
         certificateOrganization:
           course.certificateOrganization && course.certificateOrganization !== "Lapaas LMS"
             ? course.certificateOrganization
-            : "Divyam Fincap Services",
+            : "Dr. Jai Prakash Arya LMS",
         certificateDescription: course.certificateDescription || "",
         // Enhanced Landing Page Sections
         landingPageSections: (course.landingPageSections && course.landingPageSections.length > 0)
@@ -2153,7 +2153,7 @@ const EditCourse = () => {
                         instructorName={
                           formData.certificateIssuerName ||
                           formData.mentorName ||
-                          "CA Arpit Suresh Kabra"
+                          "Dr. Jai Prakash Arya"
                         }
                         instructorTitle={
                           formData.certificateIssuerTitle ||
@@ -2161,7 +2161,7 @@ const EditCourse = () => {
                           "Founder & Lead Instructor"
                         }
                         organizationName={
-                          formData.certificateOrganization || "Divyam Fincap Services"
+                          formData.certificateOrganization || "Dr. Jai Prakash Arya LMS"
                         }
                         customImageUrl={activeCustomImage}
                         disabled={!formData.certificateAvailable}
@@ -2272,10 +2272,10 @@ const EditCourse = () => {
                         <input
                           type="text"
                           name="certificateOrganization"
-                          value={formData.certificateOrganization || "Divyam Fincap Services"}
+                          value={formData.certificateOrganization || "Dr. Jai Prakash Arya LMS"}
                           onChange={handleInputChange}
                           className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-3 dark:text-gray-200 focus:ring-2 focus:ring-blue-500"
-                          placeholder="Divyam Fincap Services"
+                          placeholder="Dr. Jai Prakash Arya LMS"
                         />
                       </div>
                     </div>

@@ -203,7 +203,7 @@ const DashboardLiveClasses = () => {
     if (loading) return <DashboardLoading />
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
+        <div className="min-h-screen bg-[#F3F6FB] text-[#344054] pb-20">
             <DashboardHeader />
             
             <main className="pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto">

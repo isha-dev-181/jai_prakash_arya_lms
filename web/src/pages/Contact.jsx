@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { gsap } from 'gsap'
 import { submitLapaasTicket, resetSupportState } from '../redux/slices/supportSlice'
-import DivyamLogo from '../components/DivyamLogo'
+import JPALogo from '../components/JPALogo'
 
 const Contact = () => {
   const dispatch = useDispatch()
@@ -16,18 +16,18 @@ const Contact = () => {
     email: user?.email || '',
     code: '+91',
     phoneNumber: '',
-    currentProfile: 'Retail Banker',
+    currentProfile: 'College / University Student',
     message: ''
   })
 
   const [showSuccessOverlay, setShowSuccessOverlay] = useState(false)
 
   const profileOptions = [
-    'Retail Banker',
-    'Back-Office Professional',
-    'Fresher MBA/CA',
-    'Treasury Professional',
-    'Independent Loan Advisor',
+    'College / University Student',
+    'School Student',
+    'Youth / Job Seeker',
+    'Working Professional',
+    'Educator / Academic',
     'Other'
   ]
 
@@ -69,7 +69,7 @@ const Contact = () => {
         email: user?.email || '',
         code: '+91',
         phoneNumber: '',
-        currentProfile: 'Retail Banker',
+        currentProfile: 'College / University Student',
         message: ''
       })
       dispatch(resetSupportState())
@@ -106,24 +106,24 @@ const Contact = () => {
   }
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-slate-50 text-slate-900 pt-24 sm:pt-28 md:pt-36 pb-16 sm:pb-24 px-4 sm:px-6 md:px-12 lg:px-20">
+    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] text-[#344054] pt-32 sm:pt-36 md:pt-40 pb-16 sm:pb-24 px-4 sm:px-6 md:px-12 lg:px-20">
       <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10">
         
         {/* Contact Header */}
         <div className="contact-reveal bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 md:p-12 shadow-sm space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 shadow-2xs">
-            <DivyamLogo size="w-3.5 h-3.5 sm:w-4 sm:h-4" rounded="rounded-xs" />
-            <span className="font-inter text-[10px] sm:text-xs font-bold text-accent tracking-wider uppercase">
-              Get In Touch
+          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-[#F3F6FB] border border-[#0B315B]/15 shadow-2xs">
+            <JPALogo size="w-4 h-4" rounded="rounded-xs" />
+            <span className="font-inter text-[10px] sm:text-xs font-bold text-[#0B315B] tracking-wider uppercase">
+              Mentoring &amp; Contact Desk
             </span>
           </div>
 
-          <h1 className="font-inter text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-            Contact Us
+          <h1 className="font-inter text-3xl sm:text-4xl md:text-5xl font-black text-[#0B315B] tracking-tight leading-tight">
+            Contact &amp; Mentoring Enquiry
           </h1>
 
-          <p className="font-inter text-sm sm:text-base md:text-[17px] text-slate-700 leading-relaxed font-normal max-w-4xl">
-            For enquiries regarding the Corporate Loan and Credit Analysis Mastery Course, including suitability for your current professional background, please contact us directly using the details below. We are glad to assist before you commit to enrolment.
+          <p className="font-inter text-sm sm:text-base md:text-[17px] text-[#344054] leading-relaxed font-normal max-w-4xl">
+            Reach out to Dr. Jai Prakash Arya for enquiries regarding learning programs, one-on-one mentoring, student counselling, or institutional workshops.
           </p>
         </div>
 
@@ -224,7 +224,7 @@ const Contact = () => {
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange}
-                  placeholder="Share your questions regarding course suitability or batch timings..."
+                  placeholder="Share your questions regarding programs, mentoring sessions, or career guidance..."
                   rows="4"
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-inter text-sm text-slate-900 focus:border-accent focus:bg-white outline-none transition-all shadow-2xs resize-y placeholder:text-slate-400"
                 />
@@ -234,7 +234,7 @@ const Contact = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-accent hover:bg-[#002657] text-white py-4 rounded-xl font-inter text-xs font-bold uppercase tracking-wider transition-all shadow-accent-soft active:scale-[0.99] cursor-pointer"
+                className="w-full bg-[#0B315B] hover:bg-[#14559A] text-white py-4 rounded-full font-inter text-xs sm:text-sm font-bold tracking-wide transition-all shadow-accent-soft active:scale-[0.99] cursor-pointer"
               >
                 {submitting ? 'Sending...' : 'Send Enquiry'}
               </button>
@@ -251,18 +251,21 @@ const Contact = () => {
           <div className="lg:col-span-5 space-y-6 contact-reveal">
             
             {/* Contact Details Card */}
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
-              <h2 className="font-inter text-xl font-black text-slate-900 tracking-tight">
+            <div className="bg-white border border-[#0B315B]/10 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+              <h2 className="font-inter text-xl font-black text-[#0B315B] tracking-tight">
                 Contact Details
               </h2>
 
               <div className="space-y-3.5 text-sm font-inter">
                 <div>
                   <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-0.5">
-                    Founder and Lead Trainer
+                    Mentor &amp; Educator
                   </span>
-                  <p className="font-bold text-slate-900">
-                    CA Arpit Suresh Kabra
+                  <p className="font-bold text-[#0B315B]">
+                    Dr. Jai Prakash Arya
+                  </p>
+                  <p className="text-xs text-[#14559A] font-medium">
+                    Life Coach &amp; Leadership Mentor | Assistant Professor of Political Science
                   </p>
                 </div>
 
@@ -270,17 +273,8 @@ const Contact = () => {
                   <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-0.5">
                     Phone
                   </span>
-                  <a href="tel:+919820682991" className="font-semibold text-accent hover:underline">
-                    +91 98206 82991
-                  </a>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-0.5">
-                    Alternate Mobile
-                  </span>
-                  <a href="tel:+919137391288" className="font-semibold text-slate-800 hover:text-accent">
-                    +91 91373 91288
+                  <a href="tel:+919412989559" className="font-semibold text-[#14559A] hover:underline">
+                    +91-9412989559
                   </a>
                 </div>
 
@@ -288,66 +282,39 @@ const Contact = () => {
                   <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-0.5">
                     Email
                   </span>
-                  <a href="mailto:arpit.kabra@divyamfin.com" className="font-semibold text-accent hover:underline">
-                    arpit.kabra@divyamfin.com
+                  <a href="mailto:jpa.nyks@gmail.com" className="font-semibold text-[#14559A] hover:underline">
+                    jpa.nyks@gmail.com
                   </a>
                 </div>
 
                 <div className="pt-2 border-t border-slate-100">
                   <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-0.5">
-                    Website
+                    Location
                   </span>
-                  <a href="https://www.divyamfin.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-800 hover:text-accent">
-                    www.divyamfin.com
-                  </a>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-0.5">
-                    Instagram
-                  </span>
-                  <a href="https://www.instagram.com/ca_arpit_finsights" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent hover:underline">
-                    @ca_arpit_finsights
-                  </a>
+                  <p className="font-semibold text-[#344054]">
+                    Almora, Uttarakhand, India
+                  </p>
                 </div>
               </div>
             </div>
 
             {/* Response Process Card */}
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm space-y-3">
-              <h2 className="font-inter text-lg font-black text-slate-900 tracking-tight">
-                Response Process
+            <div className="bg-white border border-[#0B315B]/10 rounded-3xl p-6 sm:p-8 shadow-sm space-y-3">
+              <h2 className="font-inter text-lg font-black text-[#0B315B] tracking-tight">
+                Mentoring Response Process
               </h2>
-              <p className="font-inter text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                Enquiries submitted through this page or by direct contact are typically addressed within 24 hours. Where the programme is suitable for your professional background, you will be guided through batch scheduling and fee payment. Where specific questions arise regarding your career stage, these can be addressed directly by CA Arpit Suresh Kabra prior to enrolment.
-              </p>
-            </div>
-
-            {/* Professional Updates Card */}
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm space-y-3">
-              <h2 className="font-inter text-lg font-black text-slate-900 tracking-tight">
-                Professional Updates
-              </h2>
-              <p className="font-inter text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                For ongoing professional insights and updates regarding forthcoming batches, follow us on Instagram at{' '}
-                <a 
-                  href="https://www.instagram.com/ca_arpit_finsights" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="font-bold text-accent hover:underline"
-                >
-                  @ca_arpit_finsights
-                </a>.
+              <p className="font-inter text-xs sm:text-sm text-[#344054] leading-relaxed font-normal">
+                Enquiries submitted through this page are reviewed directly so you can be guided to the right learning program or mentoring session for your goals.
               </p>
             </div>
 
             {/* Brand Banner */}
-            <div className="p-5 rounded-3xl bg-blue-50/70 border border-blue-200/80 text-center space-y-1">
-              <p className="font-inter text-sm font-black text-slate-900">
-                Divyam Fincap Services
+            <div className="p-5 rounded-3xl bg-[#0B315B] text-white text-center space-y-1">
+              <p className="font-inter text-sm font-black">
+                Dr. Jai Prakash Arya
               </p>
-              <p className="font-inter text-xs font-bold text-accent uppercase tracking-wider">
-                Your Trust Is Our Treasure.
+              <p className="font-inter text-xs font-bold text-[#D6A63D] uppercase tracking-widest">
+                Learn. Grow. Lead.
               </p>
             </div>
 
@@ -372,13 +339,13 @@ const Contact = () => {
                 Enquiry Received
               </h3>
               <p className="font-inter text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Thank you. We have received your enquiry. CA Arpit Suresh Kabra or our team will get in touch with you within 24 hours.
+                Thank you. We have received your enquiry. Dr. Jai Prakash Arya&apos;s mentoring desk will review your message and respond shortly.
               </p>
             </div>
 
             <button
               onClick={() => setShowSuccessOverlay(false)}
-              className="w-full bg-accent text-white py-3 rounded-xl font-inter text-xs font-bold uppercase tracking-wider hover:bg-[#002657] transition-colors"
+              className="w-full bg-[#0B315B] text-white py-3 rounded-full font-inter text-xs font-bold tracking-wide hover:bg-[#14559A] transition-colors cursor-pointer"
             >
               Close
             </button>

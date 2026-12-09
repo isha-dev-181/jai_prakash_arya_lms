@@ -19,13 +19,13 @@ export default function AuthLayout({
             <div className="flex flex-col items-center max-w-xs">
               <Link to="/" className="block mb-4">
                 <img
-                  className="h-24 w-auto object-contain filter brightness-110 drop-shadow-md"
-                  src="/logo/divyam_logo.png"
-                  alt="Divyam Fincap Services"
+                  className="h-28 w-28 object-contain rounded-2xl bg-white p-2 drop-shadow-md"
+                  src="/jpa-logo.png"
+                  alt="Dr. Jai Prakash Arya"
                 />
               </Link>
-              <p className="text-center text-sm font-medium text-blue-200/80">
-                Divyam Fincap Services • Admin Console
+              <p className="text-center text-sm font-semibold text-[#D6A63D]">
+                Dr. Jai Prakash Arya • LMS Admin Console
               </p>
             </div>
           </div>

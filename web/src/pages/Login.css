@@ -219,14 +219,14 @@
   gap: 0.8rem;
   font-size: 0.65rem;
   letter-spacing: 0.2em;
-  color: #003375;
+  color: #0B315B;
   font-weight: 800;
 }
 
 .status-dot {
   width: 8px;
   height: 8px;
-  background-color: #003375;
+  background-color: #0B315B;
   border-radius: 50%;
   box-shadow: 0 0 10px rgba(0, 51, 117, 0.45);
   animation: pulse 2s infinite;
@@ -477,7 +477,7 @@
 
 .forgot-modal__eyebrow {
   margin: 0 0 0.35rem;
-  color: #003375;
+  color: #0B315B;
   font-size: 0.65rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -563,7 +563,7 @@
 
 .forgot-modal__input:focus {
   outline: none;
-  border-color: #003375;
+  border-color: #0B315B;
 }
 
 .forgot-modal__input::placeholder {
@@ -602,13 +602,13 @@
 }
 
 .forgot-modal__primary {
-  background: #003375;
+  background: #0B315B;
   color: #FFFFFF;
   box-shadow: 0 4px 12px rgba(0, 51, 117, 0.25);
 }
 
 .forgot-modal__primary:hover {
-  background: #00295e;
+  background: #14559A;
 }
 
 .forgot-modal__secondary:disabled,

@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import JPALogo from './JPALogo'
 
 const Footer = () => {
   const socialLinks = [
@@ -54,83 +55,79 @@ const Footer = () => {
 
   const exploreLinks = [
     { label: 'Home', path: '/' },
-    { label: 'About Us', path: '/about' },
-    { label: 'Courses', path: '/courses' },
-    { label: 'Strategic Counseling', path: '/contact' },
+    { label: 'About Dr. Arya', path: '/about' },
+    { label: 'Programs', path: '/courses' },
+    { label: 'Mentoring', path: '/services' },
+    { label: 'Contact', path: '/contact' },
     { label: 'Forum', path: '/forum' },
-    { label: 'Gigs', path: '/gig' },
-    { label: 'Blogs', path: '/news' }
+    { label: 'Articles & Insights', path: '/news' }
   ]
 
   const serviceLinks = [
-    { label: 'Corporate Loan & Credit Training', path: '/services' },
-    { label: 'Credit Assessment Expertise', path: '/services' },
-    { label: 'Professional Development & Interview Prep', path: '/services' },
-    { label: 'Post-Programme Support', path: '/services' },
-    { label: 'Programme Process', path: '/services' },
-    { label: 'Opportunity Board', path: '/gig' }
+    { label: 'Life Coaching & Personal Growth', path: '/services' },
+    { label: 'Career Development & Academic Guidance', path: '/services' },
+    { label: 'Youth & Personality Development', path: '/services' },
+    { label: 'Leadership & Confidence Building', path: '/services' },
+    { label: 'Communication & Public Speaking', path: '/services' },
+    { label: 'Educational Consulting', path: '/services' }
   ]
 
   const supportLinks = [
-    { label: 'About Founder & Firm', path: '/about' },
-    { label: 'Contact Us', path: '/contact' },
+    { label: 'About Dr. Jai Prakash Arya', path: '/about' },
+    { label: 'Book a Mentoring Session', path: '/contact' },
     { label: 'Terms & Conditions', path: '/terms' },
     { label: 'Privacy Policy', path: '/privacy-policy' },
     { label: 'Refund Policy', path: '/refund-policy' }
   ]
 
   return (
-    <footer className="relative w-full bg-[#060b13] text-white pt-16 md:pt-20 pb-10 px-6 sm:px-10 md:px-16 lg:px-20 border-t border-slate-800/80 overflow-hidden">
+    <footer className="relative w-full bg-[#071E38] text-white pt-16 md:pt-20 pb-10 px-6 sm:px-10 md:px-16 lg:px-20 border-t border-[#14559A]/40 overflow-hidden">
 
       {/* Ambient background glow */}
-      <div className="absolute top-0 left-1/4 w-96 h-48 bg-blue-600/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-48 bg-sky-500/5 blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-1/4 w-96 h-48 bg-[#14559A]/15 blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 w-96 h-48 bg-[#D6A63D]/10 blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
 
         {/* ── MAIN 4-COLUMN NAVIGATION & CONTACT GRID ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-14 border-b border-slate-800/70">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-14 border-b border-white/10">
 
-          {/* Column 1: Real Logo Brand Info & Direct Contact Details */}
+          {/* Column 1: Brand Info & Direct Contact Details */}
           <div className="lg:col-span-5 space-y-5">
             <Link to="/" className="inline-block group">
-              <img
-                src="/logo/divyam_logo.png"
-                alt="Divyam Fincap Services - Your Trust Is Our Treasure"
-                className="h-16 sm:h-20 w-auto object-contain filter drop-shadow-md hover:scale-105 transition-transform duration-300"
-              />
+              <JPALogo variant="horizontal" darkText={false} size="w-16 h-16" />
             </Link>
 
-            <p className="font-inter text-sm text-slate-400 leading-relaxed max-w-sm font-normal">
-              Empowering businesses and individuals with structured capital solutions, institutional-level treasury expertise, and result-oriented wealth management.
+            <p className="font-inter text-sm text-slate-300 leading-relaxed max-w-sm font-normal">
+              Life Coach &amp; Leadership Mentor | Assistant Professor of Political Science | Youth Development &amp; Socio-Political Expert.
             </p>
 
-            {/* Direct Contact Info (Address, Mobile, Email) */}
+            {/* Direct Contact Info (Location, Email) */}
             <div className="space-y-3 pt-2 text-xs font-inter text-slate-300">
               <div className="flex items-start gap-3">
-                <svg className="w-4 h-4 text-[#d4a034] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <svg className="w-4 h-4 text-[#D6A63D] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
                 </svg>
-                <span className="leading-relaxed text-slate-400">
-                  6th Floor, 612, Vakratunda Corporate Park, Off Aarey Road, Near Udipi Vihar Hotel, Goregaon East, Mumbai- 400063, Maharashtra.
+                <span className="leading-relaxed text-slate-300">
+                  Almora, Uttarakhand, India
                 </span>
               </div>
 
               <div className="flex items-center gap-3">
-                <svg className="w-4 h-4 text-[#d4a034] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <svg className="w-4 h-4 text-[#D6A63D] shrink-0" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-2.2 2.2a15.053 15.053 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1.01A11.36 11.36 0 0 1 8.57 3.9c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.52c0-.55-.45-1-.99-1z" />
                 </svg>
-                <a href="tel:+919820682991" className="text-slate-300 hover:text-white transition-colors font-medium">
-                  +91-9820682991
+                <a href="tel:+919412989559" className="text-slate-200 hover:text-[#D6A63D] transition-colors font-medium">
+                  +91-9412989559
                 </a>
               </div>
 
               <div className="flex items-center gap-3">
-                <svg className="w-4 h-4 text-[#d4a034] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <svg className="w-4 h-4 text-[#D6A63D] shrink-0" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
                 </svg>
-                <a href="mailto:info@divyamfin.com" className="text-slate-300 hover:text-white transition-colors font-medium">
-                  info@divyamfin.com
+                <a href="mailto:jpa.nyks@gmail.com" className="text-slate-200 hover:text-[#D6A63D] transition-colors font-medium">
+                  jpa.nyks@gmail.com
                 </a>
               </div>
             </div>
@@ -216,7 +213,7 @@ const Footer = () => {
         {/* ── BOTTOM LEGAL & COPYRIGHT BAR ── */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-inter text-slate-400">
           <p className="text-center md:text-left">
-            © 2026 Divyam Fincap Services. All rights reserved. &nbsp;•&nbsp; Where Ambition Meets Execution
+            © 2026 Dr. Jai Prakash Arya. All rights reserved. &nbsp;•&nbsp; Learn. Grow. Lead.
           </p>
 
           <div className="flex items-center gap-4 sm:gap-6">

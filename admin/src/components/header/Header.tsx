@@ -81,12 +81,12 @@ const Header: React.FC<HeaderProps> = ({ onClick, onToggle }) => {
           <Link to="/" className="lg:hidden">
             <img
               className="dark:hidden h-10 w-auto object-contain"
-              src="./images/logo/divyam_dark.jpeg"
+              src="/jpa-logo.png"
               alt="Logo"
             />
             <img
               className="hidden dark:block h-10 w-auto object-contain"
-              src="./images/logo/divyam_dark.jpeg"
+              src="/jpa-logo.png"
               alt="Logo"
             />
           </Link>

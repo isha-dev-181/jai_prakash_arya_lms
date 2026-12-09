@@ -121,7 +121,7 @@ const DashboardSupport = () => {
     ];
 
     return (
-        <div ref={containerRef} className="min-h-screen bg-slate-50 text-slate-900 relative pb-16">
+        <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] text-[#344054] relative pb-16">
             <DashboardHeader />
             
             <main className="pt-24 pb-16 px-4 md:px-12">

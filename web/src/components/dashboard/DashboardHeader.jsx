@@ -132,7 +132,7 @@ const DashboardHeader = () => {
 
         <div className="dash-menu-item absolute top-0 left-0 w-full p-6 flex items-center justify-between z-20">
           <div className="flex items-center gap-2.5">
-            <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="h-8 w-8 object-contain" />
+            <img src="/jpa-logo.png" alt="Dr. Jai Prakash Arya Logo" className="h-10 w-10 object-contain rounded-lg bg-white p-0.5" />
             {/* <span className="font-newsreader italic text-xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span> */}
           </div>
           <button
@@ -216,7 +216,7 @@ const DashboardHeader = () => {
       <div className="flex items-center gap-6">
         {/* DASHBOARD LOGO */}
         <Link to="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity text-slate-900">
-          <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="h-8 w-8 object-contain" />
+          <img src="/jpa-logo.png" alt="Dr. Jai Prakash Arya Logo" className="h-10 w-10 object-contain rounded-lg bg-white p-0.5" />
           {/* <span className="font-newsreader italic text-xl font-bold tracking-tight text-slate-900 hidden sm:block">Divyam Fincap Services</span> */}
         </Link>
 

@@ -20,7 +20,7 @@ const DashboardMessages = () => {
     const [volumes, setVolumes] = useState(new Array(30).fill(2));
     const [messages, setMessages] = useState({
         support: [
-            { id: 1, text: "👋 Welcome to Divyam Fincap Services! How can we help you today?", sender: "Support Agent", time: "10:30 AM", isSent: false },
+            { id: 1, text: "👋 Welcome to Dr. Jai Prakash Arya's Mentoring & Learning Desk! How can we help you today?", sender: "Support Agent", time: "10:30 AM", isSent: false },
             { id: 2, text: "I'm having some trouble with the course module.", sender: "You", time: "10:32 AM", isSent: true },
             { id: 3, text: "Sure, could you send a screenshot of the issue?", sender: "Support Agent", time: "10:35 AM", isSent: false }
         ]
@@ -51,7 +51,7 @@ const DashboardMessages = () => {
 
     const chats = [
         { id: 'prasad-1', initials: 'PH', name: 'Prasad Hol', lastMsg: 'You: hi', status: 'online' },
-        { id: 'sahil-1', initials: 'SK', name: 'Arpit Kabra', lastMsg: 'No messages yet', status: 'offline' },
+        { id: 'sahil-1', initials: 'JPA', name: 'Dr. Jai Prakash Arya', lastMsg: 'No messages yet', status: 'offline' },
         { id: 'prasad-2', initials: 'PH', name: 'Prasad Hol', lastMsg: 'You: @Prasad Hol hii', status: 'online', unread: 3 },
         { id: 'jondon', initials: 'JD', name: 'Jon Don', lastMsg: 'Jon Don: Socket chal rha hai', status: 'online' },
         { id: 'support', initials: '🛠️', name: 'Support Team', lastMsg: '👋 Welcome! How can we help you?', status: 'online', unread: 1, isSupport: true, desc: '24/7 Available • Instant Response' }
@@ -503,7 +503,7 @@ const DashboardMessages = () => {
     }, [messagesForSelected, selectedChat, authUser]);
 
     return (
-        <div ref={containerRef} className="h-screen bg-slate-50 text-slate-900 flex flex-col overflow-hidden">
+        <div ref={containerRef} className="h-screen bg-[#F3F6FB] text-[#344054] flex flex-col overflow-hidden">
             <DashboardHeader />
 
             <div className="flex-1 pt-20 flex overflow-hidden relative">

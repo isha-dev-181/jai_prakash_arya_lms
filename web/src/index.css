@@ -47,32 +47,34 @@ input, textarea, [contenteditable="true"] {
   --font-jetbrains: "Inter", sans-serif;
   --font-signature: "Mrs Saint Delafield", cursive;
 
-  /* Override amber with primary blue (#003375) shades to fix all the hardcoded amber colors */
-  --color-amber-50: #ebf4ff;
-  --color-amber-100: #dceaff;
-  --color-amber-200: #b5d5ff;
-  --color-amber-300: #88b7ff;
-  --color-amber-400: #003375; /* Primary */
-  --color-amber-500: #00295e; 
-  --color-amber-600: #001f47;
-  --color-amber-700: #001430;
-  --color-amber-800: #000a1a;
-  --color-amber-900: #00050d;
-  --color-amber-950: #000000;
+  /* Override amber with Dr. Jai Prakash Arya Navy (#0B315B) & Gold (#D6A63D) scale */
+  --color-amber-50: #f3f6fb;
+  --color-amber-100: #e3ebf6;
+  --color-amber-200: #c5d6ed;
+  --color-amber-300: #d6a63d; /* Gold Highlight */
+  --color-amber-400: #0b315b; /* Primary Navy */
+  --color-amber-500: #14559a; /* Royal Blue */
+  --color-amber-600: #092749;
+  --color-amber-700: #071e38;
+  --color-amber-800: #051527;
+  --color-amber-900: #030c18;
+  --color-amber-950: #020810;
 
-  /* Modern Light & Primary Blue Palette */
-  --color-accent: #003375; /* Dark Blue */
-  --color-accent-secondary: #06B6D4; /* Cyan */
-  --color-dark: #F8FAFC; /* Slate 50 Light Background */
-  --color-normal: #0F172A; /* Slate 900 High Contrast Text */
-  --color-description: #475569; /* Slate 600 Body Description Text */
-  --color-border: rgba(15, 23, 42, 0.08); /* Subtle slate border */
+  /* Dr. Jai Prakash Arya Brand Palette */
+  --color-accent: #0B315B; /* Primary Navy */
+  --color-accent-royal: #14559A; /* Royal Blue */
+  --color-accent-gold: #D6A63D; /* Gold Highlight */
+  --color-accent-secondary: #14559A; /* Royal Blue */
+  --color-dark: #F3F6FB; /* Light Background */
+  --color-normal: #0B315B; /* High Contrast Navy Heading */
+  --color-description: #344054; /* Body Text */
+  --color-border: rgba(11, 49, 91, 0.10); /* Subtle navy border */
   --color-card: #FFFFFF; /* Pure White Elevated Card */
-  --color-card-border: rgba(15, 23, 42, 0.06); /* Subtle card edge */
+  --color-card-border: rgba(11, 49, 91, 0.08); /* Subtle card edge */
 
-  --shadow-accent-large: 0 10px 30px -10px rgba(0, 51, 117, 0.4);
-  --shadow-accent-soft: 0 4px 20px -2px rgba(0, 51, 117, 0.3);
-  --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+  --shadow-accent-large: 0 10px 30px -10px rgba(11, 49, 91, 0.35);
+  --shadow-accent-soft: 0 4px 20px -2px rgba(11, 49, 91, 0.25);
+  --shadow-card: 0 10px 25px -5px rgba(11, 49, 91, 0.06), 0 4px 6px -2px rgba(11, 49, 91, 0.03);
 
   --blur-custom: 48.3px;
   --blur-glass: 12px;

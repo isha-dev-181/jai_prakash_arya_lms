@@ -1,76 +1,163 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 
+const PROGRAMS = [
+  {
+    slug: 'life-coaching-and-personal-growth',
+    num: '01',
+    tag: 'Personal Growth',
+    title: 'Life Coaching & Personal Growth',
+    desc: 'Build self-awareness, goal clarity, self-belief, daily discipline, and a structured personal action plan.',
+    modules: '6 Modules',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
+        <circle cx="12" cy="12" r="9" className="stroke-[#0B315B]" strokeWidth="2" />
+        <path d="M12 7v5l3 3" className="stroke-[#D6A63D]" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    slug: 'career-development-and-academic-guidance',
+    num: '02',
+    tag: 'Career Clarity',
+    title: 'Career Development & Academic Guidance',
+    desc: 'Identify strengths, explore career paths, plan academic milestones, and prepare with confidence for interviews.',
+    modules: '6 Modules',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
+        <path d="M12 3L2 8.5l10 5.5 10-5.5L12 3z" className="stroke-[#0B315B]" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M6 11v5c2.5 2.5 9.5 2.5 12 0v-5" className="stroke-[#D6A63D]" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    slug: 'youth-development-and-personality-development',
+    num: '03',
+    tag: 'Youth Empowerment',
+    title: 'Youth & Personality Development',
+    desc: 'Cultivate self-confidence, personal identity, positive habits, teamwork, and active community participation.',
+    modules: '6 Modules',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" className="stroke-[#0B315B]" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="9" cy="7" r="4" className="stroke-[#0B315B]" strokeWidth="2" />
+        <path d="M20 8v6M17 11h6" className="stroke-[#D6A63D]" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    slug: 'leadership-and-confidence-building',
+    num: '04',
+    tag: 'Leadership',
+    title: 'Leadership & Confidence Building',
+    desc: 'Master decision-making, team collaboration, conflict resolution, and develop an authentic leadership roadmap.',
+    modules: '6 Modules',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" className="stroke-[#D6A63D] fill-[#D6A63D]/15" strokeWidth="2" strokeLinejoin="round" />
+      </svg>
+    )
+  },
+  {
+    slug: 'communication-and-public-speaking',
+    num: '05',
+    tag: 'Communication',
+    title: 'Communication & Public Speaking',
+    desc: 'Strengthen verbal & non-verbal presence, presentation structure, stage poise, and audience engagement.',
+    modules: '6 Modules',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
+        <path d="M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z" className="stroke-[#0B315B]" strokeWidth="2" />
+        <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v3" className="stroke-[#D6A63D]" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    slug: 'political-science-and-civic-awareness',
+    num: '06',
+    tag: 'Civic Awareness',
+    title: 'Political Science & Civic Awareness',
+    desc: 'Explore democracy, constitutional values, political institutions, critical thinking, and civic responsibility.',
+    modules: '6 Modules',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
+        <path d="M3 21h18M4 10h16M12 3l8 5H4l8-5z" className="stroke-[#0B315B]" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M7 10v8M12 10v8M17 10v8" className="stroke-[#D6A63D]" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  }
+]
+
 const ProgrammeSection = () => {
-  const details = [
-    {
-      label: 'Batch commencement',
-      value: '8th August 2026'
-    },
-    {
-      label: 'Schedule',
-      value: 'Saturday and Sunday, 10:00 AM to 12:30 PM'
-    },
-    {
-      label: 'Duration',
-      value: '6 live sessions, with 6 months of recording access provided'
-    },
-    {
-      label: 'Programme fee',
-      value: 'Rs. 2,999. First session available at nominal fee of Rs. 99 only'
-    }
-  ]
-
   return (
-    <section className="py-12 sm:py-16 md:py-20 bg-white relative overflow-hidden border-t border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 relative z-10">
+    <section className="py-16 sm:py-20 md:py-24 bg-[#F3F6FB] relative overflow-hidden font-inter">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-12">
         
-        <div className="bg-slate-50 border border-slate-200/90 rounded-3xl p-6 sm:p-8 md:p-12 space-y-6">
-          
-          <div className="space-y-2">
-            <h2 className="font-inter text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-              The Programme
+        {/* Section Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-white text-[#0B315B] border border-[#0B315B]/15 shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-[#D6A63D]" />
+              Explore Learning Programs
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-black text-[#0B315B] tracking-tight leading-tight">
+              Structured Tracks to{' '}
+              <span className="text-[#14559A]">Learn, Grow &amp; Lead</span>
             </h2>
-            <h3 className="font-inter text-lg sm:text-xl font-bold text-accent">
-              Corporate Loan and Credit Analysis Mastery Course
-            </h3>
+            <p className="text-sm sm:text-base text-[#344054] leading-relaxed">
+              Practical, module-based programs crafted from 25+ years of higher education, institutional leadership, and national youth development.
+            </p>
           </div>
 
-          <p className="font-inter text-sm sm:text-base text-slate-700 leading-relaxed font-normal">
-            A comprehensive live, instructor-led programme covering the assessment and structuring of Cash Credit, Overdraft, Letter of Credit, Bank Guarantee, Term Loans, Project Finance, and Loan Against Property / Lease Rental Discounting, together with CMA preparation, ratio analysis, and documented case studies. The programme is intended to ensure participants become capable of independently assessing a corporate loan proposal and presenting their assessment with confidence in a professional setting.
-          </p>
+          <Link
+            to="/courses"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0B315B] hover:bg-[#14559A] text-white text-xs sm:text-sm font-bold tracking-wide transition-all shadow-xs shrink-0 self-start lg:self-auto"
+          >
+            <span>View All 7 Programs</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </Link>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
-            {details.map((item, index) => (
-              <div 
-                key={index}
-                className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex items-start gap-3 shadow-xs"
-              >
-                <div className="w-2 h-2 rounded-full bg-accent mt-2 flex-shrink-0" />
-                <div>
-                  <span className="font-inter text-xs font-bold text-slate-500 block uppercase tracking-wider mb-0.5">
-                    {item.label}
-                  </span>
-                  <p className="font-inter text-sm font-semibold text-slate-900 leading-snug">
-                    {item.value}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-2">
+        {/* 6 Program Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {PROGRAMS.map((prog) => (
             <Link
-              to="/course-detail/corporate-loan-and-credit-analysis-mastery-course"
-              className="inline-flex items-center gap-1.5 font-inter text-sm font-bold text-accent hover:text-blue-800 hover:underline transition-all"
+              key={prog.num}
+              to={`/course-detail/${prog.slug}`}
+              className="group bg-white rounded-3xl p-6 sm:p-7 border border-[#0B315B]/10 hover:border-[#D6A63D] shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-5"
             >
-              <span>Complete curriculum and terms available on the Course Details page.</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-2xl bg-[#F3F6FB] border border-[#0B315B]/10 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    {prog.icon}
+                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#F3F6FB] text-[#14559A]">
+                    {prog.tag}
+                  </span>
+                </div>
 
+                <h3 className="text-lg sm:text-xl font-bold text-[#0B315B] group-hover:text-[#14559A] transition-colors leading-snug">
+                  {prog.title}
+                </h3>
+
+                <p className="text-xs sm:text-sm text-[#344054] leading-relaxed">
+                  {prog.desc}
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+                <span className="text-[#0B315B]/70">{prog.modules} • Draft Outline</span>
+                <span className="text-[#14559A] group-hover:text-[#D6A63D] inline-flex items-center gap-1 transition-colors">
+                  Explore
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
 
       </div>

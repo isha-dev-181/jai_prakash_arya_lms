@@ -164,7 +164,7 @@ const DashboardQuiz = () => {
 
     if (!quiz) {
         return (
-            <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-8">
+            <div className="min-h-screen bg-[#F3F6FB] text-[#344054] flex items-center justify-center p-8">
                 <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200/80 p-8 text-center space-y-6 shadow-sm">
                     <div className="w-16 h-16 bg-blue-50 border border-blue-200/80 rounded-2xl flex items-center justify-center mx-auto text-accent">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
@@ -185,7 +185,7 @@ const DashboardQuiz = () => {
     if (isFinished) {
         const isPassed = (submitResult?.data?.score || 0) >= quiz.passMark
         return (
-            <div className="min-h-screen bg-slate-50 text-slate-900">
+            <div className="min-h-screen bg-[#F3F6FB] text-[#344054]">
                 <DashboardHeader />
                 <main className="pt-28 pb-16 px-4 md:px-8 max-w-4xl mx-auto">
                     <div className="bg-white rounded-2xl border border-slate-200/80 p-8 md:p-12 shadow-sm text-center space-y-8">
@@ -235,7 +235,7 @@ const DashboardQuiz = () => {
     // --- RENDER: Start / Intro Screen ---
     if (!isStarted) {
         return (
-            <div className="min-h-screen bg-slate-50 text-slate-900">
+            <div className="min-h-screen bg-[#F3F6FB] text-[#344054]">
                 <DashboardHeader />
                 <main className="pt-28 pb-16 px-4 md:px-8 max-w-4xl mx-auto space-y-8">
                     {/* Breadcrumb / Back */}
@@ -320,7 +320,7 @@ const DashboardQuiz = () => {
     const currentQ = allQuestions[currentQuestionIndex]
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+        <div className="min-h-screen bg-[#F3F6FB] text-[#344054] flex flex-col">
             <DashboardHeader />
             
             <div className="flex-1 max-w-7xl w-full mx-auto pt-24 pb-16 px-4 md:px-8 flex flex-col lg:flex-row gap-8">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import authorizedFetch from '../utils/apiClient'
+import JPALogo from './JPALogo'
 
 const BookConsultationModal = () => {
   const [isOpen, setIsOpen] = useState(false)
@@ -12,9 +13,9 @@ const BookConsultationModal = () => {
     email: '',
     phoneCode: '+91',
     phone: '',
-    service: 'Fund Raising & Debt Syndication',
+    service: 'Life Coaching',
     companyName: '',
-    portfolioSize: '₹10 Cr – ₹50 Cr',
+    portfolioSize: 'Student / Learner',
     preferredDate: '',
     message: ''
   })
@@ -64,9 +65,9 @@ const BookConsultationModal = () => {
     try {
       const fullPhone = `${formData.phoneCode} ${formData.phone}`.trim()
       const formattedMessage = [
-        `Service Requested: ${formData.service}`,
-        formData.companyName ? `Company: ${formData.companyName}` : '',
-        formData.portfolioSize ? `Estimated Deal/Portfolio Size: ${formData.portfolioSize}` : '',
+        `Mentoring Focus: ${formData.service}`,
+        formData.companyName ? `Institution / Organization: ${formData.companyName}` : '',
+        formData.portfolioSize ? `Current Stage: ${formData.portfolioSize}` : '',
         formData.preferredDate ? `Preferred Date/Time: ${formData.preferredDate}` : '',
         formData.message ? `Requirements / Notes: ${formData.message}` : ''
       ]
@@ -94,7 +95,7 @@ const BookConsultationModal = () => {
         setErrorMessage(data.message || 'Failed to submit consultation booking. Please try again.')
       }
     } catch (err) {
-      setErrorMessage(err.message || 'Network error. Please try again or reach us at +91-9820682991.')
+      setErrorMessage(err.message || 'Network error. Please try again or reach us at +91-9412989559.')
     } finally {
       setSubmitting(false)
     }
@@ -110,9 +111,9 @@ const BookConsultationModal = () => {
         email: '',
         phoneCode: '+91',
         phone: '',
-        service: 'Fund Raising & Debt Syndication',
+        service: 'Life Coaching',
         companyName: '',
-        portfolioSize: '₹10 Cr – ₹50 Cr',
+        portfolioSize: 'Student / Learner',
         preferredDate: '',
         message: ''
       })
@@ -122,22 +123,23 @@ const BookConsultationModal = () => {
   if (!isOpen) return null
 
   const serviceOptions = [
-    'Fund Raising & Debt Syndication',
-    'Structured Credit Solutions',
-    'Virtual CFO & Strategic Advisory',
-    'Wealth Management & Investment Solutions',
-    'Treasury Operations & Capital Markets',
-    'Startup / SME Growth Advisory',
-    'General Strategic Financial Consultation'
+    'Life Coaching',
+    'Student Counselling',
+    'Career Guidance',
+    'Leadership Mentoring',
+    'Youth Motivation',
+    'Personality Development',
+    'Public Speaking',
+    'Community Leadership'
   ]
 
   const portfolioOptions = [
-    'Under ₹5 Crore',
-    '₹5 Crore – ₹25 Crore',
-    '₹25 Crore – ₹100 Crore',
-    '₹100 Crore – ₹500 Crore',
-    '₹500 Crore+',
-    'Personal / Family Wealth'
+    'School Student',
+    'College / University Student',
+    'Job Seeker / Graduate',
+    'Working Professional',
+    'Educator / Youth Leader',
+    'Institution / Group Workshop'
   ]
 
   return (
@@ -155,7 +157,7 @@ const BookConsultationModal = () => {
         className="relative z-10 w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header (Fixed Top of Modal) */}
-        <div className="shrink-0 bg-gradient-to-r from-[#001c40] via-[#003375] to-[#002252] text-white p-5 sm:p-7 relative border-b border-white/10">
+        <div className="shrink-0 bg-gradient-to-r from-[#001c40] via-[#0B315B] to-[#071E38] text-white p-5 sm:p-7 relative border-b border-white/10">
           <button
             onClick={handleClose}
             className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center text-sm transition-colors cursor-pointer"
@@ -165,26 +167,24 @@ const BookConsultationModal = () => {
           </button>
 
           <div className="flex items-center gap-3.5 mb-2">
-            <img
-              src="/divyam_dark.jpeg"
-              alt="Divyam Fincap Services"
-              className="w-11 h-11 rounded-xl object-contain shadow-md bg-white/10 p-0.5"
-            />
+            <div className="bg-white rounded-2xl p-1.5 shadow-md shrink-0">
+              <JPALogo size="w-12 h-12" />
+            </div>
             <div>
-              <span className="font-inter text-xs font-bold uppercase tracking-widest text-blue-200 block">
-                Divyam Fincap Services
+              <span className="font-inter text-xs font-bold uppercase tracking-widest text-[#D6A63D] block">
+                Dr. Jai Prakash Arya
               </span>
-              <span className="font-inter text-[10px] text-blue-300 font-medium">
-                Integrated Financial Advisory & Wealth Management
+              <span className="font-inter text-[10px] text-blue-200 font-medium">
+                Life Coach &amp; Leadership Mentor • Learn. Grow. Lead.
               </span>
             </div>
           </div>
 
           <h3 className="font-inter text-xl sm:text-2xl font-extrabold text-white tracking-tight mt-1">
-            Book Strategic Consultation
+            Book a Mentoring Session
           </h3>
           <p className="font-inter text-xs text-blue-100 mt-0.5 max-w-lg">
-            Schedule a confidential advisory session with CA Arpit S. Kabra & Corporate Finance team.
+            Submit your mentoring enquiry for personal growth, career guidance, or leadership development.
           </p>
         </div>
 
@@ -203,17 +203,17 @@ const BookConsultationModal = () => {
               </div>
 
               <h4 className="font-inter text-2xl font-bold text-slate-900">
-                Consultation Request Received
+                Mentoring Request Received
               </h4>
 
               <p className="font-inter text-sm text-slate-600 max-w-md leading-relaxed">
-                Thank you, <strong className="text-slate-900">{formData.name}</strong>. Your consultation details have been sent to our executive team. We will review your requirements and reach out via phone/email within 24 business hours.
+                Thank you, <strong className="text-slate-900">{formData.name}</strong>. Your mentoring request has been received. Dr. Jai Prakash Arya&apos;s team will review your details and get in touch shortly.
               </p>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left w-full max-w-md text-xs space-y-1.5 text-slate-700">
-                <p><strong>Selected Service:</strong> {formData.service}</p>
+                <p><strong>Selected Focus:</strong> {formData.service}</p>
                 <p><strong>Contact:</strong> {formData.phoneCode} {formData.phone} | {formData.email}</p>
-                <p><strong>Direct Helpline:</strong> +91-9820682991</p>
+                <p><strong>Location:</strong> Almora, Uttarakhand, India</p>
               </div>
 
               <button
@@ -287,14 +287,14 @@ const BookConsultationModal = () => {
 
                 <div className="space-y-1.5">
                   <label className="font-inter text-xs font-bold text-slate-700">
-                    Company / Organization Name
+                    Institution / Organization
                   </label>
                   <input
                     type="text"
                     name="companyName"
                     value={formData.companyName}
                     onChange={handleChange}
-                    placeholder="e.g. Acme Corp Ltd"
+                    placeholder="e.g. College, School, or Organization"
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-accent focus:ring-2 focus:ring-blue-100 outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-all font-inter"
                   />
                 </div>
@@ -323,7 +323,7 @@ const BookConsultationModal = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="font-inter text-xs font-bold text-slate-700">
-                    Estimated Deal / Portfolio Size
+                    Current Stage / Profile
                   </label>
                   <select
                     name="portfolioSize"
@@ -356,16 +356,16 @@ const BookConsultationModal = () => {
 
               {/* Row 5: Message / Goals */}
               <div className="space-y-1.5">
-                <label className="font-inter text-xs font-bold text-slate-700">
-                  Brief Overview of Requirements / Financial Goals
+                <label className="font-inter text-xs font-bold text-[#0B315B]">
+                  Your Goals / Questions for Dr. Arya
                 </label>
                 <textarea
                   name="message"
                   rows="3"
                   value={formData.message}
                   onChange={handleChange}
-                  placeholder="Share a brief overview of the transaction or advisory support you are seeking..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-accent focus:ring-2 focus:ring-blue-100 outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-all font-inter resize-none"
+                  placeholder="Share your academic, career, or personal mentoring goals..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#14559A] focus:ring-2 focus:ring-blue-100 outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-all font-inter resize-none"
                 />
               </div>
 
@@ -381,14 +381,14 @@ const BookConsultationModal = () => {
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs uppercase tracking-wider hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-full border border-slate-200 text-slate-700 font-bold text-xs tracking-wide hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-7 py-3 rounded-xl bg-accent hover:bg-[#002554] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                  className="px-7 py-3 rounded-full bg-[#0B315B] hover:bg-[#14559A] text-white font-bold text-xs tracking-wide transition-all shadow-md disabled:opacity-50 flex items-center gap-2 cursor-pointer"
                 >
                   {submitting ? (
                     <>
@@ -396,7 +396,7 @@ const BookConsultationModal = () => {
                       <span>Submitting...</span>
                     </>
                   ) : (
-                    <span>Confirm Consultation Booking →</span>
+                    <span>Confirm Mentoring Request →</span>
                   )}
                 </button>
               </div>

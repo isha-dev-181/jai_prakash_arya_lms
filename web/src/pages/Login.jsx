@@ -132,8 +132,8 @@ const Login = () => {
       <div className="login-left">
         <div className="flex items-center justify-between w-full mb-8">
           <Link to="/" className="login-logo flex items-center gap-2.5">
-            <img src="/divvyam_light.jpeg" alt="Divyam Fincap Services Logo" className="w-12 h-12 rounded-lg" />
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">Divyam Fincap Services</span>
+            <img src="/jpa-logo.png" alt="Dr. Jai Prakash Arya Logo" className="w-14 h-14 rounded-xl bg-white p-1 object-contain shadow-xs" />
+            <span className="text-xl font-extrabold tracking-tight text-[#0B315B]">Dr. Jai Prakash Arya</span>
           </Link>
           <LanguageSelector />
         </div>
@@ -254,7 +254,7 @@ const Login = () => {
         </div>
 
         <div className="login-footer">
-          © 2026 DIVYAM FINCAP SERVICES. ALL RIGHTS RESERVED.
+          © 2026 DR. JAI PRAKASH ARYA. ALL RIGHTS RESERVED.
         </div>
       </div>
 
@@ -273,7 +273,7 @@ const Login = () => {
 
         <div className="testimonial-card">
           <p className="testimonial-quote">
-            "The precision of Divyam's financial curriculum isn't just educational—it's transformative. It's the benchmark for those seeking mastery in corporate credit analysis and loan underwriting."
+            "True leadership begins with self-awareness, disciplined action, and the courage to guide others with purpose and integrity."
           </p>
         </div>
 

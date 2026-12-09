@@ -94,8 +94,8 @@ const RefundModal = ({ enrollment, onClose, onRefundSuccess }) => {
     }
   };
 
-  const whatsappUrl = `https://wa.me/919820682991?text=${encodeURIComponent(
-    `Hello Divyam Fincap Services, I am inquiring about my refund request for Course Enrollment #${enrollment?._id?.slice(-8).toUpperCase()} (${enrollment?.course?.title || 'Course'}).`
+  const whatsappUrl = `https://wa.me/919412989559?text=${encodeURIComponent(
+    `Hello Dr. Jai Prakash Arya Team, I am inquiring about my refund request for Course Enrollment #${enrollment?._id?.slice(-8).toUpperCase()} (${enrollment?.course?.title || 'Course'}).`
   )}`;
 
   return createPortal(
@@ -171,7 +171,7 @@ const RefundModal = ({ enrollment, onClose, onRefundSuccess }) => {
                   <span>Request Under Institutional Review</span>
                 </div>
                 <p className="text-xs text-amber-900/80 leading-relaxed">
-                  Your refund request is currently being processed by the Divyam Fincap Services accounts desk. All claims are verified against the course access audit log within <strong>5–7 business days</strong>.
+                  Your refund request is currently being processed by the mentoring platform accounts desk. All claims are verified against the course access audit log within <strong>5–7 business days</strong>.
                 </p>
               </div>
 
@@ -217,7 +217,7 @@ const RefundModal = ({ enrollment, onClose, onRefundSuccess }) => {
                   className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition-all active:scale-95"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.969.584 1.761.812 2.796.813 3.179 0 5.767-2.587 5.768-5.766 0-3.18-2.588-5.8-5.768-6zm0 10.455c-.886 0-1.748-.238-2.502-.686l-.179-.106-1.859.488.497-1.814-.117-.187c-.495-.788-.756-1.706-.755-2.65.001-2.693 2.193-4.884 4.888-4.884 2.693 0 4.884 2.192 4.884 4.885.001 2.694-2.19 4.885-4.857 4.948z"/></svg>
-                  <span>Inquire via WhatsApp Desk (+91 9820682991)</span>
+                  <span>Inquire via WhatsApp Desk (+91-9412989559)</span>
                 </a>
               </div>
             </div>
@@ -395,7 +395,7 @@ const RefundModal = ({ enrollment, onClose, onRefundSuccess }) => {
 
         {/* MODAL FOOTER WITH HELP DESK */}
         <div className="shrink-0 px-6 py-3.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
-          <span>Need guidance? Call <strong className="text-slate-800">+91 9820682991</strong></span>
+          <span>Need guidance? Call <strong className="text-slate-800">+91-9412989559</strong></span>
           <a
             href={whatsappUrl}
             target="_blank"

@@ -133,7 +133,7 @@ const Signup = () => {
         <div className="flex items-center justify-between w-full mb-8">
           <Link to="/" className="signup-logo group flex items-center gap-2.5">
             <DivyamLogo size="w-11 h-11" rounded="rounded-xl" />
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">Divyam Fincap Services</span>
+            <span className="text-xl font-extrabold tracking-tight text-[#0B315B]">Dr. Jai Prakash Arya</span>
           </Link>
           <LanguageSelector />
         </div>
@@ -321,7 +321,7 @@ const Signup = () => {
         </div>
 
         <div className="signup-footer">
-          © 2026 DIVYAM FINCAP SERVICES. ALL RIGHTS RESERVED.
+          © 2026 DR. JAI PRAKASH ARYA. ALL RIGHTS RESERVED.
         </div>
       </div>
 
@@ -340,7 +340,7 @@ const Signup = () => {
 
         <div className="testimonial-card">
           <p className="testimonial-quote">
-            "Joining Divyam Fincap Services isn't just about learning; it's about entering an elite financial ecosystem designed for excellence in corporate lending and credit evaluation."
+            "Every step of personal growth, academic discipline, and leadership begins with structured guidance and consistent action."
           </p>
         </div>
 

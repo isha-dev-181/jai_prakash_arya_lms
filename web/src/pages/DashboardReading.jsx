@@ -43,7 +43,7 @@ const DashboardReading = () => {
 
     if (!reading) {
         return (
-            <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-8">
+            <div className="min-h-screen bg-[#F3F6FB] text-[#344054] flex items-center justify-center p-8">
                 <div className="max-w-md text-center space-y-4 bg-white border border-slate-200 p-8 rounded-2xl shadow-sm">
                     <div className="w-16 h-16 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center mx-auto text-accent">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
@@ -57,7 +57,7 @@ const DashboardReading = () => {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 relative pb-16">
+        <div className="min-h-screen bg-[#F3F6FB] text-[#344054] relative pb-16">
             <DashboardHeader />
             
             <main className="pt-24 pb-12 px-6 md:px-12">
@@ -139,7 +139,7 @@ const DashboardReading = () => {
             </main>
 
             <style>{`
-                .dashboard-reading-content a { color: #003375; text-decoration: underline; text-underline-offset: 4px; }
+                .dashboard-reading-content a { color: #0B315B; text-decoration: underline; text-underline-offset: 4px; }
                 .dashboard-reading-content strong { color: #0f172a; font-weight: 700; }
                 .dashboard-reading-content ul { list-style: disc; padding-left: 1.5rem; margin-top: 0.75rem; margin-bottom: 0.75rem; }
                 .dashboard-reading-content ol { list-style: decimal; padding-left: 1.5rem; margin-top: 0.75rem; margin-bottom: 0.75rem; }

@@ -71,7 +71,7 @@ const Purchases = () => {
                </h1>
             </div>
             <p className="max-w-md text-xs md:text-sm text-slate-600 font-normal leading-relaxed text-left md:text-right">
-               {t('purchasesLedgerSub') || 'Persistent record of intellectual acquisitions and institutional investments across the Divyam network.'}
+               {t('purchasesLedgerSub') || 'Persistent record of your course enrollments and learning purchases.'}
             </p>
           </div>
 

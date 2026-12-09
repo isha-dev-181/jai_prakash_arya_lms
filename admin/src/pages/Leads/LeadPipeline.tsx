@@ -505,7 +505,7 @@ export default function LeadPipeline() {
   return (
     <>
       <PageMeta
-        title="Lead Pipeline | Divyam Fincap Admin"
+        title="Lead Pipeline | Dr. Jai Prakash Arya Admin"
         description="Manage your sales pipeline, track leads and web capture forms."
       />
 

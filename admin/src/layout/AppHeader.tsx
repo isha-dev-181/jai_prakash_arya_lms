@@ -86,8 +86,8 @@ const AppHeader: React.FC = () => {
           <Link to="/" className="lg:hidden flex items-center bg-[#001c40] px-3 py-1.5 rounded-xl">
             <img
               className="h-7 w-auto object-contain filter brightness-105"
-              src="/logo/divyam_logo.png"
-              alt="Divyam Fincap Services"
+              src="/jpa-logo.png"
+              alt="Dr. Jai Prakash Arya"
             />
           </Link>
 

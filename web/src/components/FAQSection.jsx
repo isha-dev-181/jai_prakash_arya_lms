@@ -14,7 +14,7 @@ const faqData = {
     { id: "05", q: "Are the courses updated regularly?", a: "Systems evolve. We continuously calibrate our modules to reflect the latest in GSAP, React, and high-conversion editorial strategies." },
     { id: "06", q: "Can I interact with instructors during the courses?", a: "Direct technical calibration is available via the community forum and during scheduled live transmission sessions." },
     { id: "07", q: "Are there any prerequisites for the courses?", a: "Only a high-performance mindset. We provide the technical stack and training required to operate the Vanguard systems." },
-    { id: "08", q: "Is there a certification upon completion?", a: "Yes. Upon completing the curriculum and practical assessments, participants receive a verifiable Certificate of Completion from Divyam Fincap Services signed by CA Arpit Suresh Kabra." },
+    { id: "08", q: "Is there a certification upon completion?", a: "Yes. Upon completing the curriculum and practical assessments, participants receive a verifiable Certificate of Completion from Dr. Jai Prakash Arya LMS." },
     { id: "09", q: "Can I ask questions during live classes?", a: "Absolutely. Live sessions are designed for real-time problem solving and architectural audit of student projects." },
     { id: "10", q: "What if I miss a live class?", a: "Every session is archived within 24 hours. You can access the 'Deep Logs' at any time from your member dashboard." },
     { id: "11", q: "Can I complete the course if I buy 1 or 3 month plan?", a: "The curriculum is designed for speed. Focused architects can complete core modules in 30 days, though 3 months is recommended for full deployment." }

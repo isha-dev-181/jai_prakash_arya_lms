@@ -3,31 +3,34 @@ import React from 'react'
 const ProfessionalCredentials = () => {
   const stats = [
     {
-      metric: 'Rs. 15,000 Cr+',
-      title: 'Loan Transactions Executed'
+      metric: 'PhD',
+      title: 'Doctorate in Political Science (2020)'
     },
     {
-      metric: 'Rs. 3,000 Cr+',
-      title: 'Aggregate Revenue Overseen (in CFO Office)'
+      metric: '25+ Years',
+      title: 'Academic, Youth & Leadership Experience'
     },
     {
-      metric: 'Rs. 300 Cr+',
-      title: 'Investments Managed'
+      metric: '1993–Present',
+      title: 'Education, Institutional & Community Leadership'
     }
   ]
 
   return (
-    <section className="py-12 sm:py-16 md:py-20 bg-white relative overflow-hidden border-t border-slate-200/80">
+    <section className="py-12 sm:py-16 md:py-20 bg-white relative overflow-hidden border-t border-[#0B315B]/10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 relative z-10">
         
         {/* Section Header */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
-          <h2 className="font-inter text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-[#F3F6FB] text-[#0B315B] border border-[#0B315B]/15">
+            Verified Credentials
+          </span>
+          <h2 className="font-inter text-2xl sm:text-3xl md:text-4xl font-black text-[#0B315B] tracking-tight leading-tight">
             Professional Credentials at a Glance
           </h2>
 
-          <p className="font-inter text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
-            A factual, evidence-led summary of the trainer&apos;s professional record, presented plainly rather than promotionally, so a visitor can independently judge the credibility of the training on offer.
+          <p className="font-inter text-sm sm:text-base text-[#344054] leading-relaxed font-normal">
+            Grounded in over two decades of higher education, institutional administration, and national youth development leadership across Uttarakhand and India.
           </p>
         </div>
 
@@ -36,22 +39,22 @@ const ProfessionalCredentials = () => {
           {stats.map((stat, idx) => (
             <div 
               key={idx}
-              className="bg-slate-50 border border-slate-200/90 rounded-2xl p-6 sm:p-8 text-center space-y-2 shadow-xs"
+              className="bg-[#F3F6FB] border border-[#0B315B]/10 rounded-2xl p-6 sm:p-8 text-center space-y-2 shadow-xs hover:border-[#D6A63D]/60 transition-colors"
             >
-              <div className="font-inter text-3xl sm:text-4xl font-black text-accent tracking-tight">
+              <div className="font-inter text-3xl sm:text-4xl font-black text-[#0B315B] tracking-tight">
                 {stat.metric}
               </div>
-              <h3 className="font-inter text-sm sm:text-base font-bold text-slate-800 leading-snug">
+              <h3 className="font-inter text-sm sm:text-base font-bold text-[#344054] leading-snug">
                 {stat.title}
               </h3>
             </div>
           ))}
         </div>
 
-        {/* Prior Experience & Transaction Text Block */}
-        <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 sm:p-7 space-y-3">
-          <p className="font-inter text-sm sm:text-base text-slate-700 leading-relaxed">
-            <strong className="text-slate-900 font-bold">Prior institutional experience:</strong> IDBI Capital Market Services Ltd, Edelweiss, ICICI Bank and EPL Ltd. Have experience of executing debt transactions with PSU banks, Private Banks, Foreign Banks and NBFCs.
+        {/* Prior Experience Block */}
+        <div className="bg-[#F3F6FB] border border-[#0B315B]/10 rounded-2xl p-5 sm:p-7 space-y-2">
+          <p className="font-inter text-sm sm:text-base text-[#344054] leading-relaxed">
+            <strong className="text-[#0B315B] font-bold">Leadership &amp; Academic Journey:</strong> Assistant Professor in Political Science (Jan 2025 – Present), Lecturer &amp; Officiating Principal (Nov 2015 – Dec 2024), District Youth Coordinator at Nehru Yuva Kendra (Aug 2011 – Oct 2015), Lecturer in Political Science (Aug 2006 – Jul 2011), and community &amp; youth development roles (1993–2004).
           </p>
         </div>
 

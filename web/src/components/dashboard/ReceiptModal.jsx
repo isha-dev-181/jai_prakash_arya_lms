@@ -48,14 +48,14 @@ const ReceiptModal = ({ enrollment, onClose }) => {
           gstNumber: order?.company?.gstNumber || ''
         },
         organization: {
-          name: 'Divyam Fincap Services',
-          tagline: 'Premier Banking & Corporate Credit Intelligence',
-          founder: 'CA Arpit Suresh Kabra',
-          title: 'Founder & Lead Instructor',
-          phone: '+91 9820682991',
-          email: 'arpit.kabra@divyamfin.com',
-          website: 'learning.divyamfin.com',
-          address: 'Mumbai, Maharashtra, India',
+          name: 'Dr. Jai Prakash Arya',
+          tagline: 'Life Coach & Leadership Mentor • Learn. Grow. Lead.',
+          founder: 'Dr. Jai Prakash Arya',
+          title: 'Life Coach & Leadership Mentor',
+          phone: '+91-9412989559',
+          email: 'jpa.nyks@gmail.com',
+          website: 'Almora, Uttarakhand, India',
+          address: 'Almora, Uttarakhand, India',
           sacCode: '999293'
         },
         item: {
@@ -161,14 +161,14 @@ const ReceiptModal = ({ enrollment, onClose }) => {
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b-2 border-slate-900/10">
                 <div className="flex items-center gap-3.5">
                   <img
-                    src="/divvyam_light.jpeg"
-                    alt="Divyam Fincap Services"
+                    src="/jpa-logo.png"
+                    alt="Dr. Jai Prakash Arya"
                     className="w-14 h-14 object-contain rounded-xl border border-slate-200 p-1"
                     onError={(e) => { e.target.style.display = 'none'; }}
                   />
                   <div>
-                    <h1 className="text-xl sm:text-2xl font-black text-[#003375] tracking-tight leading-tight">
-                      DIVYAM FINCAP SERVICES
+                    <h1 className="text-xl sm:text-2xl font-black text-[#0B315B] tracking-tight leading-tight">
+                      DR. JAI PRAKASH ARYA
                     </h1>
                     <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
                       Institutional Banking & Credit Advisory
@@ -217,10 +217,10 @@ const ReceiptModal = ({ enrollment, onClose }) => {
 
                 <div className="space-y-1.5 text-left sm:text-right">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block">Issuer Information</span>
-                  <p className="text-sm font-bold text-slate-900">CA Arpit Suresh Kabra</p>
-                  <p className="text-xs text-slate-600">Founder & Lead Trainer</p>
-                  <p className="text-xs text-slate-600">WhatsApp: +91 9820682991</p>
-                  <p className="text-xs text-slate-500 font-mono">learning.divyamfin.com</p>
+                  <p className="text-sm font-bold text-[#0B315B]">Dr. Jai Prakash Arya</p>
+                  <p className="text-xs text-slate-600">Life Coach &amp; Leadership Mentor</p>
+                  <p className="text-xs text-slate-600">Phone: +91-9412989559</p>
+                  <p className="text-xs text-slate-500 font-mono">jpa.nyks@gmail.com</p>
                 </div>
               </div>
 
@@ -304,8 +304,8 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                     <span>₹{(r.financials?.sgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                   </div>
                   <div className="flex justify-between py-2.5 pt-3 border-t-2 border-slate-900 text-sm font-black text-slate-900">
-                    <span className="uppercase tracking-tight text-[#003375]">Total Amount Paid:</span>
-                    <span className="text-base text-[#003375]">₹{(r.financials?.grandTotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                    <span className="uppercase tracking-tight text-[#0B315B]">Total Amount Paid:</span>
+                    <span className="text-base text-[#0B315B]">₹{(r.financials?.grandTotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                   </div>
                 </div>
 
@@ -316,13 +316,13 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                 
                 {/* Official Verification Seal */}
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full border-2 border-[#003375] flex items-center justify-center p-1 bg-blue-50/50">
-                    <div className="w-full h-full rounded-full border border-dashed border-[#003375] flex items-center justify-center text-[8px] font-black text-[#003375] text-center uppercase tracking-tighter">
+                  <div className="w-12 h-12 rounded-full border-2 border-[#0B315B] flex items-center justify-center p-1 bg-blue-50/50">
+                    <div className="w-full h-full rounded-full border border-dashed border-[#0B315B] flex items-center justify-center text-[8px] font-black text-[#0B315B] text-center uppercase tracking-tighter">
                       DFS SEAL
                     </div>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold text-slate-900 uppercase">Divyam Fincap Services</p>
+                    <p className="text-[11px] font-bold text-[#0B315B] uppercase">Dr. Jai Prakash Arya</p>
                     <p className="text-[10px] text-slate-500">Digitally Verified & Validated Entry</p>
                   </div>
                 </div>
@@ -330,7 +330,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                 {/* Authorized Signatory */}
                 <div className="text-center sm:text-right space-y-1">
                   <div className="font-newsreader italic text-xl font-bold text-slate-900 leading-none">
-                    CA Arpit Suresh Kabra
+                    Dr. Jai Prakash Arya
                   </div>
                   <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
                     Authorized Signatory & Founder
@@ -345,7 +345,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
             </div>
           ) : (
             <div className="text-center py-16 text-slate-500 text-xs">
-              Unable to locate fee record. Please contact support at arpit.kabra@divyamfin.com
+              Unable to locate fee record. Please contact support at jpa.nyks@gmail.com
             </div>
           )}
 
@@ -354,7 +354,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
         {/* MODAL FOOTER - Hidden in Print */}
         <div className="shrink-0 px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center print:hidden">
           <p className="text-[11px] text-slate-500">
-            Helpline: <span className="font-semibold text-slate-700">+91 9820682991</span>
+            Helpline: <span className="font-semibold text-slate-700">+91-9412989559</span>
           </p>
           <div className="flex gap-2">
             <button

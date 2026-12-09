@@ -93,7 +93,7 @@ const CertificatePricingSection = ({ course }) => {
                    {course?.certificateImage ? (
                       <img
                          src={`https://api.divyamfin.com/${course.certificateImage}`}
-                         alt={course?.certificateTitle || "Divyam Fincap Services Certificate"}
+                         alt={course?.certificateTitle || "Dr. Jai Prakash Arya LMS Certificate"}
                          className="w-full h-auto rounded-xl transition-all duration-700"
                       />
                    ) : (
@@ -101,9 +101,9 @@ const CertificatePricingSection = ({ course }) => {
                          studentName={displayName}
                          courseName={courseTitle}
                          completionDate={formattedDate}
-                         serialNumber={user ? 'CERT-DIVYAM-PREVIEW' : '[Credential ID]'}
+                         serialNumber={user ? 'CERT-JPA-PREVIEW' : '[Credential ID]'}
                          certTitle={course?.certificateTitle || 'Certificate of Completion'}
-                         instructorName={course?.certificateIssuerName || 'CA Arpit Suresh Kabra'}
+                         instructorName={course?.certificateIssuerName || 'Dr. Jai Prakash Arya'}
                          instructorTitle={course?.certificateIssuerTitle || 'Founder & Lead Instructor'}
                          className="rounded-xl"
                       />
@@ -114,7 +114,7 @@ const CertificatePricingSection = ({ course }) => {
                       {course?.certificateTitle || "Verifiable Certificate of Completion"}
                    </p>
                    <span className="text-[11px] font-mono text-accent font-semibold">
-                      Divyam Fincap Services
+                      Dr. Jai Prakash Arya LMS
                    </span>
                 </div>
              </div>
@@ -165,7 +165,7 @@ const CertificatePricingSection = ({ course }) => {
               ${selectedPlanId ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'}`}>
                    <button
                       onClick={handleContinue}
-                       className="w-full relative group bg-accent hover:bg-[#00285c] px-6 md:px-12 py-6 md:py-7 flex items-center justify-center gap-4 md:gap-6 hover:scale-[1.01] active:scale-95 transition-all duration-300 rounded-full shadow-accent-soft"
+                       className="w-full relative group bg-accent hover:bg-[#14559A] px-6 md:px-12 py-6 md:py-7 flex items-center justify-center gap-4 md:gap-6 hover:scale-[1.01] active:scale-95 transition-all duration-300 rounded-full shadow-accent-soft"
                     >
                        <span className="relative z-10 font-jetbrains text-white text-[10px] md:text-xs font-black tracking-[0.3em] md:tracking-[0.6em] uppercase whitespace-nowrap">Continue to Buy</span>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="relative z-10 stroke-white group-hover:translate-x-2 transition-transform duration-500">
