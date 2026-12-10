@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { gsap } from 'gsap'
 import { submitLapaasTicket, resetSupportState } from '../redux/slices/supportSlice'
-import JPALogo from '../components/JPALogo'
 
 const Contact = () => {
   const dispatch = useDispatch()
@@ -92,46 +91,37 @@ const Contact = () => {
       name: formData.fullName.trim(),
       email: formData.email.trim(),
       phone: `${formData.code.trim()} ${formData.phoneNumber.trim()}`.trim(),
-      subject: `Enquiry - ${formData.currentProfile}`,
-      message: `Profile: ${formData.currentProfile}\nQuery: ${formData.message.trim()}`,
-      source: 'Contact Page Form',
-      extra: {
-        currentProfile: formData.currentProfile,
-        website: window.location.hostname,
-        pageUrl: window.location.href
-      }
+      category: 'general',
+      message: formData.message.trim()
+        ? `Profile: ${formData.currentProfile}\nQuery: ${formData.message.trim()}`
+        : `Profile: ${formData.currentProfile} (General Enquiry)`
     }
 
     dispatch(submitLapaasTicket(payload))
   }
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] text-[#344054] pt-32 sm:pt-36 md:pt-40 pb-16 sm:pb-24 px-4 sm:px-6 md:px-12 lg:px-20">
-      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10">
-        
-        {/* Contact Header */}
-        <div className="contact-reveal bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 md:p-12 shadow-sm space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-[#F3F6FB] border border-[#0B315B]/15 shadow-2xs">
-            <JPALogo size="w-4 h-4" rounded="rounded-xs" />
-            <span className="font-inter text-[10px] sm:text-xs font-bold text-[#0B315B] tracking-wider uppercase">
-              Mentoring &amp; Contact Desk
-            </span>
-          </div>
-
-          <h1 className="font-inter text-3xl sm:text-4xl md:text-5xl font-black text-[#0B315B] tracking-tight leading-tight">
+    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] text-[#344054] pb-16 sm:pb-24">
+      {/* Contact Header */}
+      <section className="bg-[#0B315B] text-white border-b border-[#0B315B]/20 pt-36 sm:pt-40 pb-10 sm:pb-12 mb-10 sm:mb-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 space-y-3">
+          <h1 className="font-inter text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Contact &amp; Mentoring Enquiry
           </h1>
 
-          <p className="font-inter text-sm sm:text-base md:text-[17px] text-[#344054] leading-relaxed font-normal max-w-4xl">
+          <p className="font-inter text-sm sm:text-base text-white/85 leading-relaxed font-normal max-w-4xl">
             Reach out to Dr. Jai Prakash Arya for enquiries regarding learning programs, one-on-one mentoring, student counselling, or institutional workshops.
           </p>
         </div>
+      </section>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 space-y-8 sm:space-y-10">
 
         {/* Main Grid: Form (Left) & Contact Details + Response Process (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Left Column: Enquiry Form */}
-          <div className="lg:col-span-7 contact-reveal bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 md:p-10 shadow-sm space-y-6">
+          <div className="lg:col-span-7 min-w-0 contact-reveal bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 md:p-10 shadow-sm space-y-6">
             <h2 className="font-inter text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               Enquiry Form
             </h2>
@@ -155,8 +145,8 @@ const Contact = () => {
               </div>
 
               {/* Email & Phone */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                <div className="sm:col-span-6 space-y-1.5">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div className="md:col-span-6 min-w-0 space-y-1.5">
                   <label className="font-inter text-xs font-bold text-slate-700 block">
                     Email Address *
                   </label>
@@ -167,21 +157,21 @@ const Contact = () => {
                     onChange={handleInputChange}
                     placeholder="name@example.com"
                     required
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-inter text-sm text-slate-900 focus:border-accent focus:bg-white outline-none transition-all shadow-2xs placeholder:text-slate-400"
+                    className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-inter text-sm text-slate-900 focus:border-accent focus:bg-white outline-none transition-all shadow-2xs placeholder:text-slate-400"
                   />
                 </div>
 
-                <div className="sm:col-span-6 space-y-1.5">
+                <div className="md:col-span-6 min-w-0 space-y-1.5">
                   <label className="font-inter text-xs font-bold text-slate-700 block">
                     Phone Number *
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 min-w-0">
                     <input
                       type="text"
                       name="code"
                       value={formData.code}
                       onChange={handleInputChange}
-                      className="w-16 bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-inter text-sm text-slate-900 text-center font-semibold focus:border-accent focus:bg-white outline-none transition-all shadow-2xs"
+                      className="w-16 shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-inter text-sm text-slate-900 text-center font-semibold focus:border-accent focus:bg-white outline-none transition-all shadow-2xs"
                     />
                     <input
                       type="tel"
@@ -190,7 +180,7 @@ const Contact = () => {
                       onChange={handleInputChange}
                       placeholder="98206 82991"
                       required
-                      className="flex-1 bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-inter text-sm text-slate-900 focus:border-accent focus:bg-white outline-none transition-all shadow-2xs placeholder:text-slate-400"
+                      className="flex-1 min-w-0 w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-inter text-sm text-slate-900 focus:border-accent focus:bg-white outline-none transition-all shadow-2xs placeholder:text-slate-400"
                     />
                   </div>
                 </div>

@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import JPALogo from '../components/JPALogo'
 
 const Services = () => {
   useEffect(() => {
@@ -51,23 +50,15 @@ const Services = () => {
   ]
 
   return (
-    <div className="w-full bg-[#F3F6FB] min-h-screen text-[#344054] pt-32 sm:pt-36 pb-24 font-inter selection:bg-[#0B315B] selection:text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-12 sm:space-y-16">
-        
-        {/* Hero */}
-        <section className="bg-white border border-[#0B315B]/10 rounded-3xl p-6 sm:p-10 md:p-14 shadow-sm space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F3F6FB] border border-[#0B315B]/15">
-            <JPALogo size="w-4 h-4" rounded="rounded-xs" />
-            <span className="text-xs font-bold text-[#0B315B] uppercase tracking-wider">
-              Mentoring &amp; Guidance
-            </span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0B315B] tracking-tight leading-tight">
+    <div className="w-full bg-[#F3F6FB] min-h-screen text-[#344054] pb-24 font-inter selection:bg-[#0B315B] selection:text-white">
+      {/* Hero */}
+      <section className="bg-[#0B315B] text-white border-b border-[#0B315B]/20 pt-36 sm:pt-40 pb-10 sm:pb-12 mb-10 sm:mb-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-4">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Mentoring Services by Dr. Jai Prakash Arya
           </h1>
 
-          <p className="text-base sm:text-lg text-[#344054] leading-relaxed max-w-3xl">
+          <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-3xl">
             Personalized guidance and structured mentoring for students, youth, and professionals—combining 25+ years of academic, administrative, and youth development experience.
           </p>
 
@@ -75,18 +66,21 @@ const Services = () => {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('open-book-consultation'))}
-              className="px-7 py-3.5 rounded-full bg-[#0B315B] hover:bg-[#14559A] text-white font-bold text-xs sm:text-sm tracking-wide transition-colors cursor-pointer"
+              className="px-7 py-3.5 rounded-full bg-[#D6A63D] hover:bg-[#e4b64f] text-[#0B315B] font-bold text-xs sm:text-sm tracking-wide transition-colors cursor-pointer"
             >
               Book a Mentoring Session
             </button>
             <Link
               to="/courses"
-              className="px-7 py-3.5 rounded-full bg-white border-2 border-[#D6A63D] text-[#0B315B] hover:bg-[#F3F6FB] font-bold text-xs sm:text-sm tracking-wide transition-colors"
+              className="px-7 py-3.5 rounded-full bg-white/10 border border-white/25 text-white hover:bg-white/20 font-bold text-xs sm:text-sm tracking-wide transition-colors"
             >
               Explore Learning Programs
             </Link>
           </div>
-        </section>
+        </div>
+      </section>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-12 sm:space-y-16">
 
         {/* 8 Mentoring Services Grid */}
         <section className="space-y-6">

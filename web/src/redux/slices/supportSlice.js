@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
 const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.divyamfin.com';
-const LAPAAS_TICKET_URL = import.meta.env.VITE_LAPAAS_TICKET_URL || `${BASE_URL}/lapaas-ticket`;
+const CONTACT_QUERY_URL = import.meta.env.VITE_CONTACT_QUERY_URL || `${BASE_URL}/queries/`;
 
 export const createSupportTicket = createAsyncThunk(
   'support/createTicket',
@@ -34,15 +34,16 @@ export const submitLapaasTicket = createAsyncThunk(
   'support/submitLapaasTicket',
   async (payload, { rejectWithValue }) => {
     try {
-      const response = await fetch(LAPAAS_TICKET_URL, {
+      const response = await fetch(CONTACT_QUERY_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await response.json() : {};
       if (!response.ok) {
-        throw new Error(data.error || data.message || 'Failed to submit enquiry');
+        throw new Error(data.error || data.message || `Request failed (${response.status})`);
       }
       return data;
     } catch (error) {

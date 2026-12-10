@@ -1,47 +1,47 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
-import AboutUs from './pages/AboutUs'
-import Services from './pages/Services'
-import Courses from './pages/Courses'
-import Forum from './pages/Forum'
-import Gigs from './pages/Gigs'
-import News from './pages/News'
-import NewsDetail from './pages/NewsDetail'
-import PersonalityTest from './pages/PersonalityTest'
-import CourseDetail from './pages/CourseDetail'
-import Login from './pages/Login'
-import Signup from './pages/Signup'
-import ResetPassword from './pages/ResetPassword'
-import Checkout from './pages/Checkout'
-import Dashboard from './pages/Dashboard'
-import Profile from './pages/Profile'
-import Purchases from './pages/Purchases'
-import MyCourses from './pages/MyCourses'
-import DashboardCourses from './pages/DashboardCourses'
-import DashboardPersonality from './pages/DashboardPersonality'
-import DashboardForum from './pages/DashboardForum'
-import DashboardNews from './pages/DashboardNews'
-import DashboardSupport from './pages/DashboardSupport'
-import DashboardMessages from './pages/DashboardMessages'
-import DashboardCoursePlayer from './pages/DashboardCoursePlayer'
-import DeviceApprovalPending from './pages/DeviceApprovalPending'
-import DashboardJobPosts from './pages/DashboardJobPosts'
-import JobDetail from './pages/JobDetail'
-import MyForum from './pages/MyForum'
-import MySubmissions from './pages/MySubmissions'
-import DashboardQuiz from './pages/DashboardQuiz'
-import DashboardAssignment from './pages/DashboardAssignment'
-import DashboardReading from './pages/DashboardReading'
+const AboutUs = lazy(() => import('./pages/AboutUs'))
+const Services = lazy(() => import('./pages/Services'))
+const Courses = lazy(() => import('./pages/Courses'))
+const Forum = lazy(() => import('./pages/Forum'))
+const Gigs = lazy(() => import('./pages/Gigs'))
+const News = lazy(() => import('./pages/News'))
+const NewsDetail = lazy(() => import('./pages/NewsDetail'))
+const PersonalityTest = lazy(() => import('./pages/PersonalityTest'))
+const CourseDetail = lazy(() => import('./pages/CourseDetail'))
+const Login = lazy(() => import('./pages/Login'))
+const Signup = lazy(() => import('./pages/Signup'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const Checkout = lazy(() => import('./pages/Checkout'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Purchases = lazy(() => import('./pages/Purchases'))
+const MyCourses = lazy(() => import('./pages/MyCourses'))
+const DashboardCourses = lazy(() => import('./pages/DashboardCourses'))
+const DashboardPersonality = lazy(() => import('./pages/DashboardPersonality'))
+const DashboardForum = lazy(() => import('./pages/DashboardForum'))
+const DashboardNews = lazy(() => import('./pages/DashboardNews'))
+const DashboardSupport = lazy(() => import('./pages/DashboardSupport'))
+const DashboardMessages = lazy(() => import('./pages/DashboardMessages'))
+const DashboardCoursePlayer = lazy(() => import('./pages/DashboardCoursePlayer'))
+const DeviceApprovalPending = lazy(() => import('./pages/DeviceApprovalPending'))
+const DashboardJobPosts = lazy(() => import('./pages/DashboardJobPosts'))
+const JobDetail = lazy(() => import('./pages/JobDetail'))
+const MyForum = lazy(() => import('./pages/MyForum'))
+const MySubmissions = lazy(() => import('./pages/MySubmissions'))
+const DashboardQuiz = lazy(() => import('./pages/DashboardQuiz'))
+const DashboardAssignment = lazy(() => import('./pages/DashboardAssignment'))
+const DashboardReading = lazy(() => import('./pages/DashboardReading'))
 import SessionExpiredPopup from './components/SessionExpiredPopup'
 import ProtectedRoute from './components/ProtectedRoute'
-import DashboardLiveClasses from './pages/DashboardLiveClasses'
-import Contact from './pages/Contact'
-import PrivacyPolicy from './pages/PrivacyPolicy'
-import TermsAndConditions from './pages/TermsAndConditions'
-import RefundPolicy from './pages/RefundPolicy'
+const DashboardLiveClasses = lazy(() => import('./pages/DashboardLiveClasses'))
+const Contact = lazy(() => import('./pages/Contact'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
+const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'))
+const RefundPolicy = lazy(() => import('./pages/RefundPolicy'))
 import { TrackerProvider } from './components/ActivityTracker'
 import BookConsultationModal from './components/BookConsultationModal'
 import { getBrowserDeviceId } from './utils/deviceId'
@@ -370,6 +370,13 @@ const AppContent = () => {
         className={`relative min-h-screen origin-right ${isCleanPage ? 'bg-dark' : ''} opacity-0 pointer-events-none`}
       >
         <main>
+          <Suspense
+            fallback={
+              <div className="min-h-screen bg-[#F3F6FB] flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-[#0B315B]/20 border-t-[#0B315B] rounded-full animate-spin" />
+              </div>
+            }
+          >
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Home isLoaded={isLoaded} />} />
@@ -429,6 +436,7 @@ const AppContent = () => {
             <Route path="/dashboard-home" element={<Navigate to="/dashboard" replace />} />
 
           </Routes>
+          </Suspense>
         </main>
         {!isCleanPage && <Footer />}
       </div>

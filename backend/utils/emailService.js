@@ -2,11 +2,12 @@ import nodemailer from "nodemailer";
 import dotenv from "dotenv";
 dotenv.config();
 
-const FRONTEND_URL = process.env.FRONTEND_URL || "https://learning.divyamfin.com";
-const SUPPORT_EMAIL = process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.SupportEmail || "support@divyamfin.com";
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+const SUPPORT_EMAIL = process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.SupportEmail || "support@jpaacademy.in";
+const BRAND_NAME = "Dr. Jai Prakash Arya Academy";
 
 /**
- * Shared Divyam UI email shell with inline styles (Gmail-safe) and italic display headings.
+ * Shared JPA Academy UI email shell with inline styles (Gmail-safe).
  */
 function buildEmailLayout({ title, eyebrow, heading, bodyHtml, footerNote = "This is an automated email, please do not reply." }) {
   return `<!DOCTYPE html>
@@ -14,26 +15,26 @@ function buildEmailLayout({ title, eyebrow, heading, bodyHtml, footerNote = "Thi
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} - Divyam Fincap Services</title>
+  <title>${title} - ${BRAND_NAME}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a;">
-  <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f1f5f9;">
+<body style="margin: 0; padding: 0; background-color: #F3F6FB; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0B315B;">
+  <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #F3F6FB;">
     <tr>
       <td style="padding: 36px 16px;">
-        <table role="presentation" style="width: 100%; max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);">
-          <!-- Subtle Brand Header -->
+        <table role="presentation" style="width: 100%; max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #dbe4f0; overflow: hidden; box-shadow: 0 12px 30px rgba(11, 49, 91, 0.08);">
+          <!-- Brand Header -->
           <tr>
-            <td style="padding: 22px 36px 16px 36px; border-bottom: 1px solid #e2e8f0;">
+            <td style="padding: 22px 36px 16px 36px; border-bottom: 1px solid #e2e8f0; background-color: #0B315B;">
               <table role="presentation" style="width: 100%; border-collapse: collapse;">
                 <tr>
-                  <td style="font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #0f172a;">
-                    DIVYAM <span style="color: #003375;">FINCAP</span>
+                  <td style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #ffffff;">
+                    DR. JAI PRAKASH <span style="color: #D6A63D;">ARYA</span>
                   </td>
-                  <td style="text-align: right; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #64748b;">
-                    Learning Portal
+                  <td style="text-align: right; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #D6A63D; font-weight: 700;">
+                    Learn. Grow. Lead.
                   </td>
                 </tr>
               </table>
@@ -45,10 +46,10 @@ function buildEmailLayout({ title, eyebrow, heading, bodyHtml, footerNote = "Thi
             <td style="padding: 32px 36px 36px 36px;">
               ${
                 eyebrow
-                  ? `<p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #003375;">${eyebrow}</p>`
+                  ? `<p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #14559A;">${eyebrow}</p>`
                   : ""
               }
-              <h1 style="margin: 0 0 16px 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 26px; line-height: 1.25; font-weight: 700; font-style: normal; color: #0f172a;">
+              <h1 style="margin: 0 0 16px 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 26px; line-height: 1.25; font-weight: 700; font-style: normal; color: #0B315B;">
                 ${heading}
               </h1>
               ${bodyHtml}
@@ -58,12 +59,12 @@ function buildEmailLayout({ title, eyebrow, heading, bodyHtml, footerNote = "Thi
           <!-- Footer -->
           <tr>
             <td style="background-color: #f8fafc; padding: 20px 36px; border-top: 1px solid #e2e8f0; text-align: center;">
-              <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #0f172a;">
-                Divyam Fincap Services
+              <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #0B315B;">
+                ${BRAND_NAME}
               </p>
               <p style="margin: 0; font-size: 12px; color: #64748b; line-height: 1.5;">
                 ${footerNote}<br>
-                Need help? Contact <a href="mailto:${SUPPORT_EMAIL}" style="color: #003375; text-decoration: none; font-weight: 600;">${SUPPORT_EMAIL}</a>
+                Need help? Contact <a href="mailto:${SUPPORT_EMAIL}" style="color: #14559A; text-decoration: none; font-weight: 600;">${SUPPORT_EMAIL}</a>
               </p>
             </td>
           </tr>
@@ -122,17 +123,17 @@ class EmailService {
   getFrom(type = "transactional") {
     const primaryFrom = process.env.EMAIL_FROM || process.env.SMTP_USER;
     if (primaryFrom) {
-      return `"Divyam Fincap Services" <${primaryFrom}>`;
+      return `"${BRAND_NAME}" <${primaryFrom}>`;
     }
     switch (type) {
       case "transactional":
-        return `"Divyam Fincap Services" <${process.env.TransactionalEmail || "noreply@divyamfin.com"}>`;
+        return `"${BRAND_NAME}" <${process.env.TransactionalEmail || SUPPORT_EMAIL}>`;
       case "founder":
-        return `"Divyam Fincap Services" <${process.env.FounderEmail || "sahil@divyamfin.com"}>`;
+        return `"${BRAND_NAME}" <${process.env.FounderEmail || SUPPORT_EMAIL}>`;
       case "support":
-        return `"Divyam Fincap Services" <${process.env.SupportEmail || "support@divyamfin.com"}>`;
+        return `"${BRAND_NAME}" <${process.env.SupportEmail || SUPPORT_EMAIL}>`;
       default:
-        return `"Divyam Fincap Services" <${process.env.TransactionalEmail || "noreply@divyamfin.com"}>`;
+        return `"${BRAND_NAME}" <${process.env.TransactionalEmail || SUPPORT_EMAIL}>`;
     }
   }
 
@@ -208,7 +209,7 @@ class EmailService {
             Hello <strong style="color: #0f172a;">${userName}</strong>,
           </p>
           <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #475569;">
-            We received a request to reset the password for your Divyam account. Click the button below to create a new password.
+            We received a request to reset the password for your ${BRAND_NAME} account. Click the button below to create a new password.
           </p>
 
           <table role="presentation" style="margin: 28px 0;">
@@ -318,7 +319,7 @@ class EmailService {
     const mailOptions = {
       from: this.getFrom("transactional"),
       to: email,
-      subject: "Welcome to Divyam Fincap Services – Enrollment Successful!",
+      subject: `Welcome to ${BRAND_NAME} – Enrollment Successful!`,
       html: buildEmailLayout({
         title: "Enrollment Successful",
         eyebrow: "COURSE ENROLLMENT",

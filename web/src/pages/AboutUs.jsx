@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import JPALogo from '../components/JPALogo'
 
 const AboutUs = () => {
   useEffect(() => {
@@ -78,35 +77,30 @@ const AboutUs = () => {
   ]
 
   return (
-    <div className="w-full bg-[#F3F6FB] min-h-screen text-[#344054] pt-32 sm:pt-36 pb-24 font-inter selection:bg-[#0B315B] selection:text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-12 sm:space-y-16">
-        
-        {/* 1. PROFESSIONAL INTRODUCTION */}
-        <section className="bg-white border border-[#0B315B]/10 rounded-3xl p-6 sm:p-10 md:p-14 shadow-sm space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F3F6FB] border border-[#0B315B]/15 shadow-2xs">
-            <JPALogo size="w-4 h-4" rounded="rounded-xs" />
-            <span className="text-xs font-bold text-[#0B315B] tracking-wider uppercase">
-              Learn. Grow. Lead.
-            </span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0B315B] tracking-tight leading-tight">
+    <div className="w-full bg-[#F3F6FB] min-h-screen text-[#344054] pb-24 font-inter selection:bg-[#0B315B] selection:text-white">
+      {/* 1. PROFESSIONAL INTRODUCTION HEADER */}
+      <section className="bg-[#0B315B] text-white border-b border-[#0B315B]/20 pt-36 sm:pt-40 pb-10 sm:pb-12 mb-10 sm:mb-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-4">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Dr. Jai Prakash Arya
           </h1>
-          <p className="text-base sm:text-lg font-bold text-[#14559A]">
+          <p className="text-sm sm:text-base font-bold text-[#D6A63D]">
             Life Coach &amp; Leadership Mentor | Assistant Professor of Political Science | Youth Development &amp; Socio-Political Expert
           </p>
 
-          <p className="text-base sm:text-lg text-[#344054] leading-relaxed font-normal">
+          <p className="text-sm sm:text-base text-white/85 leading-relaxed font-normal max-w-4xl">
             With over 25 years of experience spanning higher education, institutional leadership, and national youth development, Dr. Jai Prakash Arya empowers students, youth, and professionals to build confidence, achieve meaningful goals, and lead purposeful lives.
           </p>
 
-          <div className="bg-[#F3F6FB] border border-[#0B315B]/10 rounded-2xl p-5 sm:p-6">
-            <p className="text-sm sm:text-base text-[#344054] leading-relaxed">
-              <strong className="text-[#0B315B]">Career Value Proposition:</strong> Combining a PhD in Political Science, administrative leadership as Officiating Principal, and grassroots coordination with Nehru Yuva Kendra, Dr. Arya bridges academic depth with practical life coaching and leadership mentoring.
+          <div className="bg-white/10 border border-white/15 rounded-2xl p-5 sm:p-6 max-w-4xl">
+            <p className="text-sm sm:text-base text-white/90 leading-relaxed">
+              <strong className="text-[#D6A63D]">Career Value Proposition:</strong> Combining a PhD in Political Science, administrative leadership as Officiating Principal, and grassroots coordination with Nehru Yuva Kendra, Dr. Arya bridges academic depth with practical life coaching and leadership mentoring.
             </p>
           </div>
-        </section>
+        </div>
+      </section>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 space-y-12 sm:space-y-16">
 
         {/* 2. VERIFIED PROFESSIONAL EXPERIENCE */}
         <section className="bg-white border border-[#0B315B]/10 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">

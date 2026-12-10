@@ -5,7 +5,7 @@ import { registerUser, googleLoginUser, clearAuthError, sendOtp, verifyOtp } fro
 import { useGoogleLogin } from '@react-oauth/google'
 import { useLanguage } from '../context/LanguageContext'
 import LanguageSelector from '../components/LanguageSelector'
-import DivyamLogo from '../components/DivyamLogo'
+import JPALogo from '../components/JPALogo'
 import { getBrowserDeviceId } from '../utils/deviceId'
 import './Signup.css'
 
@@ -132,7 +132,7 @@ const Signup = () => {
       <div className="signup-left">
         <div className="flex items-center justify-between w-full mb-8">
           <Link to="/" className="signup-logo group flex items-center gap-2.5">
-            <DivyamLogo size="w-11 h-11" rounded="rounded-xl" />
+            <JPALogo size="w-11 h-11" rounded="rounded-xl" />
             <span className="text-xl font-extrabold tracking-tight text-[#0B315B]">Dr. Jai Prakash Arya</span>
           </Link>
           <LanguageSelector />

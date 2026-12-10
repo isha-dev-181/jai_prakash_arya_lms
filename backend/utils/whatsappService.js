@@ -62,7 +62,7 @@ export const formatLeadWhatsAppMessage = ({
 🏢 *Company:* ${company || 'N/A'}${customFieldsText}
 ⏰ *Time:* ${istDateStr}
 ━━━━━━━━━━━━━━━━━━━━
-_Divyam LMS Automated Lead Alert_`;
+_Dr. Jai Prakash Arya Academy Automated Lead Alert_`;
 
   return message;
 };

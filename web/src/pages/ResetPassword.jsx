@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { resetPassword, clearAuthError } from '../redux/slices/authSlice'
 import { useLanguage } from '../context/LanguageContext'
-import DivyamLogo from '../components/DivyamLogo'
+import JPALogo from '../components/JPALogo'
 import './ResetPassword.css'
 
 const ResetPassword = () => {
@@ -64,7 +64,7 @@ const ResetPassword = () => {
     <div className="reset-page">
       <div className="reset-page__panel">
         <Link to="/" className="reset-page__logo group flex items-center gap-2.5">
-          <DivyamLogo size="w-10 h-10" rounded="rounded-xl" />
+          <JPALogo size="w-10 h-10" rounded="rounded-xl" />
           <span className="text-xl font-extrabold tracking-tight text-[#0B315B]">Dr. Jai Prakash Arya</span>
         </Link>
 

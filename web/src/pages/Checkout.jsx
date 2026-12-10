@@ -1,683 +1,709 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import React, { useState, useEffect, useMemo } from 'react'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { gsap } from 'gsap'
 import { fetchSettings, validateCoupon, clearCoupon, fetchAllCoupons } from '../redux/slices/configSlice'
+import { fetchCourseDetail } from '../redux/slices/courseSlice'
 import { buyNow } from '../redux/slices/enrollmentSlice'
-import bannerImg from '../assets/images/banner.png'
 import CheckoutBreakdown from '../components/CheckoutBreakdown'
 import { useLanguage } from '../context/LanguageContext'
+import { API_BASE } from '../utils/apiBase'
+import sanitizeDisplay from '../utils/textSanitize'
+import { resolveCourseImage, getActivePlans, getCoursePricingSummary } from '../utils/courseMedia'
 
 const Checkout = () => {
-   const navigate = useNavigate()
-   const location = useLocation()
-   const dispatch = useDispatch()
-   const { t } = useLanguage()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const dispatch = useDispatch()
+  const { t } = useLanguage()
 
-   const searchParams = new URLSearchParams(location.search)
-   const urlCourseId = searchParams.get('course_id')
-   const urlPlanId = searchParams.get('plan_id')
-   const urlAcc = searchParams.get('acc')
-   const urlAmount = searchParams.get('amount')
+  const searchParams = new URLSearchParams(location.search)
+  const urlCourseId = searchParams.get('course_id')
+  const urlPlanId = searchParams.get('plan_id')
+  const urlAcc = searchParams.get('acc')
+  const urlAmount = searchParams.get('amount')
 
-   const selectedPlan = location.state?.plan || (urlPlanId ? { id: urlPlanId, title: 'Selected Plan', price: urlAmount ? Number(urlAmount) : 3499 } : { id: '1year', title: '1 Year', price: 3499 })
-   const course = location.state?.course || (urlCourseId ? { id: urlCourseId, _id: urlCourseId, title: 'Course Purchase' } : {})
-   const accParam = urlAcc || location.state?.acc || ''
+  const { settings, coupons, couponData, couponError, couponLoading } = useSelector((state) => state.config)
+  const { currentCourse } = useSelector((state) => state.courses)
+  const authUser = useSelector((state) => state.auth?.user)
 
-   const { settings, coupons, couponData, couponError, couponLoading } = useSelector(state => state.config)
-   const authUser = useSelector(state => state.auth?.user)
+  useEffect(() => {
+    if (!location.state?.course && urlCourseId) {
+      dispatch(fetchCourseDetail(urlCourseId))
+    }
+  }, [dispatch, location.state?.course, urlCourseId])
 
-   const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://api.divyamfin.com';
-   const BASE_API = rawBase.replace(/\/api\/v1\/?$/, '');
+  const course = useMemo(() => {
+    if (location.state?.course) return location.state.course
+    if (currentCourse && (currentCourse._id === urlCourseId || currentCourse.slug === urlCourseId)) {
+      return currentCourse
+    }
+    return urlCourseId ? { _id: urlCourseId, id: urlCourseId, title: 'Program Enrollment' } : {}
+  }, [location.state?.course, currentCourse, urlCourseId])
 
-   const [formData, setFormData] = useState(() => {
-      let savedUser = null;
-      try {
-         const lsUser = localStorage.getItem('divyam_user') || localStorage.getItem('user') || localStorage.getItem('userInfo');
-         if (lsUser) {
-            savedUser = JSON.parse(lsUser);
-         }
-      } catch (e) {
-         console.error('Error parsing user from localstorage', e);
-      }
-
+  const selectedPlan = useMemo(() => {
+    const statePlan = location.state?.selectedPlan || location.state?.plan
+    if (statePlan) {
+      const price = Number(statePlan.effectivePrice ?? statePlan.salePrice ?? statePlan.price ?? 0)
       return {
-         fullName: savedUser?.name || savedUser?.fullName || '',
-         email: savedUser?.email || '',
-         phone: savedUser?.phone || savedUser?.mobile || '',
-         company: (savedUser && (savedUser.company?.name || (typeof savedUser.company === 'string' ? savedUser.company : ''))) || '',
-         gst: savedUser?.gst || '',
-         coupon: ''
-      };
-   });
+        id: statePlan._id || statePlan.id || '',
+        _id: statePlan._id || statePlan.id || '',
+        name: statePlan.name || statePlan.title || 'Selected Plan',
+        durationLabel: statePlan.durationLabel || '',
+        price: Number.isFinite(price) ? price : 0
+      }
+    }
 
-   // If user is logged in via Redux, prefill any empty fields (don't overwrite user-typed values)
-   useEffect(() => {
-      if (!authUser) return;
-      setFormData(prev => ({
-         ...prev,
-         fullName: prev.fullName || authUser.name || authUser.fullName || '',
-         email: prev.email || authUser.email || '',
-         phone: prev.phone || authUser.phone || authUser.mobile || '',
-         company: prev.company || (authUser.company?.name ?? (typeof authUser.company === 'string' ? authUser.company : '')) || '',
-         gst: prev.gst || (authUser.company && authUser.company.gstNumber) || prev.gst || ''
-      }))
-   }, [authUser])
-   const [displayTotal, setDisplayTotal] = useState(0)
-   const [isVerified, setIsVerified] = useState(false)
-   const [showOTPModal, setShowOTPModal] = useState(false)
-   const [otp, setOtp] = useState('')
-   const [sendingOtp, setSendingOtp] = useState(false)
-   const [verifyingOtp, setVerifyingOtp] = useState(false)
-   const [otpMessage, setOtpMessage] = useState('')
-   const [showSuccessModal, setShowSuccessModal] = useState(false)
-   const checkoutRef = useRef(null)
-   const leftWingRef = useRef(null)
-   const rightWingRef = useRef(null)
-   const scanLineRef = useRef(null)
+    const activePlans = getActivePlans(course)
+    if (activePlans.length > 0) {
+      const matched = urlPlanId
+        ? activePlans.find((p) => String(p._id || p.id) === String(urlPlanId))
+        : activePlans[0]
+      const chosen = matched || activePlans[0]
+      return {
+        id: chosen._id || chosen.id || '',
+        _id: chosen._id || chosen.id || '',
+        name: chosen.name || 'Standard Plan',
+        durationLabel: chosen.durationLabel || '',
+        price: chosen.effectivePrice
+      }
+    }
 
-   const basePrice = selectedPlan.price
-   const gstRate = Number(settings?.gstRate ?? 0.18)
-   const discount = couponData ? (couponData.discountType === 'percentage' ? (basePrice * couponData.discountPercent / 100) : couponData.discountAmount) : 0
-   const discountedBase = Math.max(0, basePrice - discount)
-   const gstAmount = discountedBase * gstRate
-   const total = discountedBase + gstAmount
-   const formatCurrency = (v) => `₹${Number(v || 0).toFixed(2)}`
+    const summary = getCoursePricingSummary(course)
+    const fallbackPrice = urlAmount ? Number(urlAmount) : summary.price
+    return {
+      id: urlPlanId || '',
+      _id: urlPlanId || '',
+      name: 'Standard Access',
+      durationLabel: '',
+      price: Number.isFinite(fallbackPrice) ? fallbackPrice : 0
+    }
+  }, [location.state, course, urlPlanId, urlAmount])
 
-   useEffect(() => {
-      window.scrollTo(0, 0)
-      dispatch(fetchSettings())
-      dispatch(fetchAllCoupons())
-      dispatch(clearCoupon())
+  const accParam = urlAcc || location.state?.acc || ''
 
-      const ctx = gsap.context(() => {
-         // Entrance and loop animations remain the same...
-         const tl = gsap.timeline()
-         tl.from(leftWingRef.current, { xPercent: -100, duration: 1.5, ease: 'expo.inOut' })
-            .from(rightWingRef.current, { xPercent: 100, duration: 1.5, ease: 'expo.inOut' }, '-=1.5')
-            .from('.protocol-reveal', { y: 30, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out' }, '-=0.5')
+  const [formData, setFormData] = useState(() => {
+    let savedUser = null
+    try {
+      const lsUser =
+        localStorage.getItem('divyam_user') ||
+        localStorage.getItem('user') ||
+        localStorage.getItem('userInfo')
+      if (lsUser) savedUser = JSON.parse(lsUser)
+    } catch {
+      // ignore invalid JSON
+    }
 
-         gsap.to(scanLineRef.current, { top: '100%', duration: 3, repeat: -1, ease: 'none' })
+    return {
+      fullName: savedUser?.fullName || savedUser?.name || '',
+      email: savedUser?.email || '',
+      phone: savedUser?.phone || savedUser?.mobile || '',
+      company:
+        (savedUser && (savedUser.company?.name || (typeof savedUser.company === 'string' ? savedUser.company : ''))) ||
+        '',
+      gst: savedUser?.gst || '',
+      coupon: ''
+    }
+  })
 
-         const countObj = { val: 0 }
-         gsap.to(countObj, {
-            val: total,
-            duration: 2,
-            delay: 1,
-            ease: 'power3.out',
-            onUpdate: () => setDisplayTotal(countObj.val.toFixed(2))
-         })
-      }, checkoutRef)
+  useEffect(() => {
+    if (!authUser) return
+    setFormData((prev) => ({
+      ...prev,
+      fullName: prev.fullName || authUser.fullName || authUser.name || '',
+      email: prev.email || authUser.email || '',
+      phone: prev.phone || authUser.phone || authUser.mobile || '',
+      company:
+        prev.company ||
+        authUser.company?.name ||
+        (typeof authUser.company === 'string' ? authUser.company : '') ||
+        '',
+      gst: prev.gst || authUser.company?.gstNumber || ''
+    }))
+  }, [authUser])
 
-      return () => ctx.revert()
-   }, [total, dispatch])
+  const [isVerified, setIsVerified] = useState(false)
+  const [showOTPModal, setShowOTPModal] = useState(false)
+  const [otp, setOtp] = useState('')
+  const [sendingOtp, setSendingOtp] = useState(false)
+  const [verifyingOtp, setVerifyingOtp] = useState(false)
+  const [otpMessage, setOtpMessage] = useState('')
+  const [processingPayment, setProcessingPayment] = useState(false)
+  const [showSuccessModal, setShowSuccessModal] = useState(false)
 
-   // Load Razorpay script dynamically
-   const loadRazorpayScript = () => new Promise((resolve, reject) => {
+  const basePrice = selectedPlan.price
+  const gstRate = Number(settings?.gstRate ?? 0.18)
+  const discount = couponData
+    ? couponData.discountType === 'percentage'
+      ? (basePrice * couponData.discountPercent) / 100
+      : couponData.discountAmount
+    : 0
+  const discountedBase = Math.max(0, basePrice - discount)
+  const gstAmount = discountedBase * gstRate
+  const total = discountedBase + gstAmount
+  const formatCurrency = (v) =>
+    `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    dispatch(fetchSettings())
+    dispatch(fetchAllCoupons())
+    dispatch(clearCoupon())
+  }, [dispatch])
+
+  useEffect(() => {
+    const localUser = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('divyam_user') || '{}')
+      } catch {
+        return {}
+      }
+    })()
+    const verified = Boolean(
+      authUser?.isVerified ||
+        authUser?.verified ||
+        authUser?.emailVerified ||
+        localUser?.isVerified ||
+        localUser?.verified ||
+        localUser?.emailVerified
+    )
+    setIsVerified(verified)
+  }, [authUser])
+
+  const loadRazorpayScript = () =>
+    new Promise((resolve, reject) => {
       if (window.Razorpay) return resolve(true)
       const script = document.createElement('script')
       script.src = 'https://checkout.razorpay.com/v1/checkout.js'
       script.onload = () => resolve(true)
       script.onerror = () => reject(new Error('Razorpay SDK failed to load'))
       document.body.appendChild(script)
-   })
+    })
 
-   const handlePayment = async () => {
-      try {
-         await loadRazorpayScript()
-      } catch (e) {
-         // eslint-disable-next-line no-console
-         console.error('Razorpay SDK load error', e)
-         alert('Payment SDK failed to load')
-         return
+  const handlePayment = async () => {
+    if (!formData.fullName.trim() || !formData.email.trim()) {
+      alert('Please enter your full name and email address to proceed.')
+      return
+    }
+
+    setProcessingPayment(true)
+    try {
+      await loadRazorpayScript()
+    } catch {
+      setProcessingPayment(false)
+      alert('Payment SDK failed to load. Please check your connection and try again.')
+      return
+    }
+
+    try {
+      const payload = {
+        courseId: course._id || course.id || '',
+        guestEmail: formData.email,
+        guestName: formData.fullName,
+        couponCode: formData.coupon || '',
+        is_verify: Boolean(isVerified),
+        coursePlanId: selectedPlan.id || selectedPlan._id || ''
       }
-      // Validate / create order on backend before opening Razorpay
-      try {
-         const payload = {
-            courseId: course._id || course.id || '',
-            guestEmail: formData.email,
-            guestName: formData.fullName,
-            couponCode: formData.coupon || '',
-            is_verify: Boolean(isVerified),
-            coursePlanId: selectedPlan.id || selectedPlan._id || ''
-         }
 
-         if (accParam) payload.acc = accParam;
+      if (accParam) payload.acc = accParam
 
-         const chkRes = await fetch(`${BASE_API}/checkout/check-order`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-         })
-         const chkData = await chkRes.json()
-         if (!chkRes.ok) {
-            alert(chkData?.message || 'Order validation failed')
-            return
-         }
-
-         if (!chkData?.success || !chkData?.is_valid) {
-            alert(chkData?.data?.message || 'Order cannot be placed')
-            return
-         }
-
-         // Use returned razorpay details if present
-         const razor = chkData?.razorpay || {}
-         const rKey = razor.key || settings?.RAZORPAY_KEY_ID || settings?.settings?.RAZORPAY_KEY_ID
-         const order = razor.order || {}
-         const rAmount = (order.amount != null) ? order.amount : Math.round(total * 100)
-
-         const options = {
-            key: rKey,
-            amount: rAmount, // amount in paise expected
-            currency: razor.currency || 'INR',
-            name: selectedPlan.title || 'Dr. Jai Prakash Arya LMS',
-            description: course.title || 'Course Purchase',
-            order_id: order.id,
-            handler: async function (response) {
-               // eslint-disable-next-line no-console
-               console.log('Razorpay success', response)
-
-               try {
-                  // Dispatch buyNow to finalize enrollment on backend
-                  const buyPayload = {
-                     courseId: course._id || course.id || '',
-                     paymentId: response.razorpay_payment_id,
-                     orderId: response.razorpay_order_id,
-                     signature: response.razorpay_signature,
-                     guestEmail: formData.email,
-                     guestName: formData.fullName,
-                     paymentProvider: 'razorpay',
-                     coursePlanId: selectedPlan.id || selectedPlan._id || '',
-                     couponCode: formData.coupon || '',
-                     company: formData.company,
-                     gst: formData.gst
-                  }
-
-                  if (accParam) buyPayload.acc = accParam;
-
-                  const resultAction = await dispatch(buyNow(buyPayload)).unwrap()
-
-                  // On success (201 is handled by thunk success)
-                  setShowSuccessModal(true)
-
-               } catch (error) {
-                  // eslint-disable-next-line no-console
-                  console.error('Finalization failed', error)
-                  alert(error || 'Payment succeeded but enrollment failed. Please contact support.')
-               }
-            },
-            prefill: {
-               name: formData.fullName,
-               email: formData.email,
-               contact: formData.phone
-            },
-            notes: {
-               courseId: course._id || '',
-               planId: selectedPlan.id || ''
-            },
-            theme: { color: '#8B5CF6' }
-         }
-
-         const rzp = new window.Razorpay(options)
-         rzp.open()
-      } catch (err) {
-         // eslint-disable-next-line no-console
-         console.error('Order check failed', err)
-         alert(err?.message || 'Order creation failed')
+      const chkRes = await fetch(`${API_BASE}/checkout/check-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      const chkData = await chkRes.json()
+      if (!chkRes.ok || !chkData?.success || !chkData?.is_valid) {
+        setProcessingPayment(false)
+        alert(chkData?.message || chkData?.data?.message || 'Order cannot be placed')
+        return
       }
-   }
 
-   const handleChange = (e) => {
-      const { name, value } = e.target;
-      setFormData({ ...formData, [name]: value });
+      const razor = chkData?.razorpay || {}
+      const rKey = razor.key || settings?.RAZORPAY_KEY_ID || settings?.settings?.RAZORPAY_KEY_ID
+      const order = razor.order || {}
+      const rAmount = order.amount != null ? order.amount : Math.round(total * 100)
 
-      // Auto-validate if it's the coupon dropdown
-      if (name === 'coupon' && value) {
-         dispatch(validateCoupon(value));
-      } else if (name === 'coupon' && !value) {
-         dispatch(clearCoupon());
+      const options = {
+        key: rKey,
+        amount: rAmount,
+        currency: razor.currency || 'INR',
+        name: 'Dr. Jai Prakash Arya Academy',
+        description: course.title || 'Program Enrollment',
+        order_id: order.id,
+        handler: async function (response) {
+          try {
+            const buyPayload = {
+              courseId: course._id || course.id || '',
+              paymentId: response.razorpay_payment_id,
+              orderId: response.razorpay_order_id,
+              signature: response.razorpay_signature,
+              guestEmail: formData.email,
+              guestName: formData.fullName,
+              paymentProvider: 'razorpay',
+              coursePlanId: selectedPlan.id || selectedPlan._id || '',
+              couponCode: formData.coupon || '',
+              company: formData.company,
+              gst: formData.gst
+            }
+
+            if (accParam) buyPayload.acc = accParam
+            await dispatch(buyNow(buyPayload)).unwrap()
+            setShowSuccessModal(true)
+          } catch (error) {
+            alert(error || 'Payment succeeded but enrollment failed. Please contact support.')
+          } finally {
+            setProcessingPayment(false)
+          }
+        },
+        modal: {
+          ondismiss: () => setProcessingPayment(false)
+        },
+        prefill: {
+          name: formData.fullName,
+          email: formData.email,
+          contact: formData.phone
+        },
+        notes: {
+          courseId: course._id || '',
+          planId: selectedPlan.id || ''
+        },
+        theme: { color: '#0B315B' }
       }
-   }
 
-   const handleApplyCoupon = () => {
-      if (formData.coupon) {
-         dispatch(validateCoupon(formData.coupon))
+      const rzp = new window.Razorpay(options)
+      rzp.open()
+    } catch (err) {
+      setProcessingPayment(false)
+      alert(err?.message || 'Order creation failed')
+    }
+  }
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+
+    if (name === 'coupon' && value) {
+      dispatch(validateCoupon(value))
+    } else if (name === 'coupon' && !value) {
+      dispatch(clearCoupon())
+    }
+  }
+
+  const handleApplyCoupon = () => {
+    if (formData.coupon) {
+      dispatch(validateCoupon(formData.coupon))
+    }
+  }
+
+  const sendOtp = async () => {
+    if (!formData.email) {
+      setOtpMessage('Please enter an email address first')
+      return
+    }
+    setSendingOtp(true)
+    setOtpMessage('')
+    try {
+      const res = await fetch(`${API_BASE}/sendotp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email })
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data?.message || 'Failed to send OTP')
+      if (data?.is_verify) {
+        setIsVerified(true)
+        setOtpMessage('Email already verified')
+        setShowOTPModal(false)
+      } else {
+        setOtpMessage(data?.message || 'OTP sent — check your inbox')
+        setShowOTPModal(true)
       }
-   }
+    } catch (err) {
+      setOtpMessage(err.message || 'Network error')
+    } finally {
+      setSendingOtp(false)
+    }
+  }
 
-   // Keep track of verified status from auth or localStorage
-   useEffect(() => {
-      const localUser = (() => {
-         try {
-            return JSON.parse(localStorage.getItem('divyam_user') || '{}')
-         } catch { return {} }
-      })()
-      const verified = Boolean(
-         authUser?.isVerified || authUser?.verified || authUser?.emailVerified ||
-         localUser?.isVerified || localUser?.verified || localUser?.emailVerified
-      )
-      setIsVerified(verified)
-   }, [authUser])
-
-   const sendOtp = async () => {
-      if (!formData.email) {
-         setOtpMessage('Please enter an email to verify')
-         return
+  const verifyOtp = async () => {
+    if (!otp) {
+      setOtpMessage('Enter the OTP')
+      return
+    }
+    setVerifyingOtp(true)
+    setOtpMessage('')
+    try {
+      const res = await fetch(`${API_BASE}/verifyotp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email, otp })
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data?.message || 'OTP verification failed')
+      setIsVerified(true)
+      if (data?.data?.user) {
+        try {
+          localStorage.setItem('divyam_user', JSON.stringify(data.data.user))
+        } catch {
+          // ignore
+        }
       }
-      setSendingOtp(true)
-      setOtpMessage('')
-      try {
-         const res = await fetch(`${BASE_API}/sendotp`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: formData.email })
-         })
-         const data = await res.json()
-         if (!res.ok) throw new Error(data?.message || 'Failed to send OTP')
-         // If backend reports the email is already verified, mark verified and don't open modal
-         if (data?.is_verify) {
-            setIsVerified(true)
-            // Ignore backend message when already verified to avoid showing "OTP sent" text
-            setOtpMessage('Already verified')
-            setShowOTPModal(false)
-         } else {
-            setOtpMessage(data?.message || 'OTP sent — check your email')
-            setShowOTPModal(true)
-         }
-      } catch (err) {
-         setOtpMessage(err.message || 'Network error')
-      } finally {
-         setSendingOtp(false)
-      }
-   }
+      setOtpMessage('Email verified')
+      setShowOTPModal(false)
+      setOtp('')
+    } catch (err) {
+      setOtpMessage(err.message || 'Verification failed')
+    } finally {
+      setVerifyingOtp(false)
+    }
+  }
 
-   const verifyOtp = async () => {
-      if (!otp) {
-         setOtpMessage('Enter the OTP')
-         return
-      }
-      setVerifyingOtp(true)
-      setOtpMessage('')
-      try {
-         const res = await fetch(`${BASE_API}/verifyotp`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: formData.email, otp })
-         })
-         const data = await res.json()
-         if (!res.ok) throw new Error(data?.message || 'OTP verification failed')
-         // Mark verified locally — backend may return updated user object
-         setIsVerified(true)
-         // If backend returned updated user, persist it
-         if (data?.data?.user) {
-            try { localStorage.setItem('divyam_user', JSON.stringify(data.data.user)) } catch { }
-         }
-         setOtpMessage('Email verified')
-         setShowOTPModal(false)
-         setOtp('')
-      } catch (err) {
-         setOtpMessage(err.message || 'Verification failed')
-      } finally {
-         setVerifyingOtp(false)
-      }
-   }
+  const courseBanner = resolveCourseImage(course)
 
-   return (
-      <div ref={checkoutRef} className="min-h-screen bg-dark flex flex-col lg:flex-row relative selection:bg-accent/40 selection:text-white">
-
-         {/* GLOBAL BACK BUTTON */}
-         <button
+  return (
+    <div className="min-h-screen bg-[#F3F6FB] text-[#344054] pt-28 sm:pt-32 pb-20 font-inter selection:bg-[#0B315B] selection:text-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 space-y-8">
+        {/* Top Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="fixed top-4 left-4 sm:top-10 sm:left-10 z-50 flex items-center gap-3 group px-4 py-2 bg-dark/40 backdrop-blur-md border border-white/10 hover:border-accent transition-all duration-500"
-         >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-accent stroke-accent group-hover:-translate-x-1 transition-transform">
-               <path d="M19 12H5M12 19l-7-7 7-7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#0B315B]/15 text-xs font-bold text-[#0B315B] hover:border-[#14559A] transition-colors cursor-pointer shadow-2xs"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d="M19 12H5M12 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span className="font-jetbrains text-[9px] text-normal/60 group-hover:text-accent tracking-[0.3em] font-black uppercase">Return to Archive</span>
-         </button>
-         <div ref={leftWingRef} className="lg:w-[45%] h-[65vh] min-h-[520px] lg:h-screen lg:sticky top-0 bg-black overflow-hidden relative border-r border-white/5">
+            <span>Back to Program</span>
+          </button>
 
-            {/* Course Banner Wrap */}
-            <div className="absolute inset-0 opacity-100 group">
-               <img src={bannerImg} alt="Course Banner" className="w-full h-full object-cover scale-110 animate-pulse-slow" />
-               <div className="absolute inset-0 bg-gradient-to-r from-black via-black/40 to-transparent" />
-               <div className="absolute inset-0 bg-gradient-to-b from-dark/20 via-transparent to-dark" />
-            </div>
+          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white text-[#0B315B] border border-[#0B315B]/12">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            256-Bit SSL Encrypted Checkout
+          </span>
+        </div>
 
-            {/* Cinematic Scanning Overlay */}
-            <div ref={scanLineRef} className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent z-10 opacity-40 shadow-[0_0_15px_rgba(139, 92, 246,0.5)]" />
-            <div className="absolute inset-0 pointer-events-none z-10 p-6 sm:p-12 flex flex-col justify-between">
+        {/* Page Title */}
+        <div className="space-y-2">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#D6A63D]">Program Enrollment</span>
+          <h1 className="text-3xl sm:text-4xl font-black text-[#0B315B] tracking-tight">
+            Complete Your Registration
+          </h1>
+          <p className="text-sm text-[#344054]">
+            Review your selected program plan and fill in your details below to get instant access.
+          </p>
+        </div>
 
-               {/* Top Identity Block */}
-               <div className="space-y-4 sm:space-y-6">
-                  <div className="flex gap-4 items-center opacity-40">
-                     <span className="font-jetbrains text-[8px] tracking-[0.5em] uppercase font-black">System Identity</span>
-                     <div className="h-[1px] w-24 bg-white/20" />
-                     <span className="font-jetbrains text-[8px] tracking-[0.3em] uppercase">VGD-0044-ACTV</span>
-                  </div>
-                  {authUser?.company?.name && (
-                     <div className="mt-2">
-                        <span className="font-jetbrains text-[10px] text-normal/60 uppercase tracking-[0.2em]">{authUser.company.name}</span>
-                     </div>
-                  )}
+        {/* Main 2-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Enrollment Form */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              handlePayment()
+            }}
+            className="lg:col-span-7 space-y-6"
+          >
+            {/* Section 1: Learner Identity */}
+            <div className="bg-white border border-[#0B315B]/10 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 rounded-full bg-[#0B315B] text-[#D6A63D] font-black text-xs flex items-center justify-center shrink-0">
+                  01
+                </span>
+                <h2 className="text-lg font-extrabold text-[#0B315B]">Learner Details</h2>
+              </div>
 
-                  <h2 className="font-newsreader italic text-[clamp(2.5rem,5vw,4.5rem)] text-normal leading-tight font-extralight tracking-tighter">
-                     MVP <br /> Engineering.
-                  </h2>
-
-                  <div className="inline-flex items-center gap-3 bg-accent/5 border border-accent/20 px-6 py-2">
-                     <div className="w-2 h-2 bg-accent rounded-full animate-pulse" />
-                     <span className="font-jetbrains text-[9px] text-accent tracking-[0.2em] font-black uppercase">PROTOCOL ACTIVE</span>
-                  </div>
-               </div>
-
-               {/* Bottom Total Block */}
-               <div className="space-y-6 sm:space-y-10">
-                  <div className="space-y-4">
-                     <p className="font-montserrat text-[14px] text-description uppercase tracking-[0.5em] font-black">Activation Total</p>
-                     <div className="flex items-baseline gap-4">
-                        <span className="font-newsreader italic text-[clamp(3rem,8vw,7rem)] text-accent tracking-tighter leading-none drop-shadow-[0_0_20px_rgba(139, 92, 246,0.3)]">
-                           ₹{displayTotal}
-                        </span>
-                        <span className="font-jetbrains text-xs text-accent/40 mb-4">INR</span>
-                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-12 max-w-sm pt-6 sm:pt-8 border-t border-white/10">
-                     <div className="hidden sm:block">
-                        <CheckoutBreakdown
-                           compact
-                           basePrice={basePrice}
-                           discount={discount}
-                           gstRate={gstRate}
-                           couponData={couponData}
-                           className="mt-8"
-                        />
-                     </div>
-                     <div className="sm:col-span-1">
-                        <p className="font-jetbrains text-[7px] text-description/80 uppercase tracking-[0.3em] mb-3">Access Tier</p>
-                        <p className="font-jetbrains text-[9px] text-normal uppercase tracking-widest leading-none font-black">{selectedPlan.title} PERSISTENCE</p>
-                     </div>
-                  </div>
-               </div>
-
-               {/* Corner Brackets */}
-               <div className="absolute top-4 left-4 sm:top-8 sm:left-8 w-6 h-6 border-l border-t border-white/20" />
-               <div className="absolute top-4 right-4 sm:top-8 sm:right-8 w-6 h-6 border-r border-t border-white/20" />
-               <div className="absolute bottom-4 left-4 sm:bottom-8 sm:left-8 w-6 h-6 border-l border-b border-white/20" />
-               <div className="absolute bottom-4 right-4 sm:bottom-8 sm:right-8 w-6 h-6 border-r border-b border-white/20" />
-            </div>
-         </div>
-
-         {/* -------------------- RIGHT WING: SCROLLABLE FORM -------------------- */}
-         <div ref={rightWingRef} className="lg:flex-1 bg-dark pt-8 md:pt-14 px-6">
-            {/* <div ref={rightWingRef} className="lg:flex-1 bg-dark pt-32 lg:pt-52 pb-32 px-6 md:px-20 lg:px-24"> */}
-            <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-12 items-start scroll-mt-24">
-               <div className="lg:col-span-2 space-y-12 lg:space-y-24">
-
-                  {/* Protocol Head */}
-                  <div className="space-y-4 protocol-reveal">
-                     <h1 className="font-newsreader italic text-6xl text-normal font-extralight tracking-tighter">Activation Form.</h1>
-                     <div className="w-16 h-[1px] bg-accent" />
-                  </div>
-
-                  <form className="space-y-10 lg:space-y-16">
-
-                     {/* 01: IDENTITY IDENTIFIER */}
-                     <div className="space-y-10 protocol-reveal">
-                        <div className="flex items-center gap-6 group">
-                           <span className="font-montserrat text-[14px] text-accent font-black border border-accent/30 w-10 h-10 flex items-center justify-center rounded-full group-hover:bg-accent group-hover:text-dark transition-all duration-500">01</span>
-                           <h3 className="font-newsreader italic text-3xl text-normal">Carrier Identity</h3>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                           <div className="space-y-3">
-                              <label className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-[0.4em] mb-2 font-black">Full Legal Identity</label>
-                              <input
-                                 type="text" name="fullName" placeholder={t('enterName')}
-                                 value={formData.fullName}
-                                 className="w-full bg-white/[0.03] border border-white/10 p-7 font-jetbrains text-xs text-normal focus:border-accent focus:bg-white/[0.05] transition-all outline-none focus:ring-1 focus:ring-accent/40"
-                                 onChange={handleChange}
-                              />
-                              <div className="mt-3 flex items-center gap-3">
-                                 {isVerified ? (
-                                    <span className="text-green-400 font-jetbrains text-xs uppercase tracking-wider">Verified</span>
-                                 ) : (
-                                    <button
-                                       type="button"
-                                       onClick={sendOtp}
-                                       disabled={sendingOtp || !formData.email}
-                                       className={`px-4 py-2 text-sm font-jetbrains border rounded ${sendingOtp || !formData.email ? 'opacity-50 cursor-not-allowed' : 'bg-accent text-dark'}`}
-                                    >
-                                       {sendingOtp ? 'Sending...' : 'Verify Email'}
-                                    </button>
-                                 )}
-                                 {otpMessage && <span className="text-[11px] text-normal/70">{otpMessage}</span>}
-                              </div>
-
-
-
-
-
-
-                           </div>
-                           <div className="space-y-3">
-                              <label className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-[0.4em] font-black">Digital Dispatch (Email)</label>
-                              <input
-                                 type="email" name="email" placeholder="EMAIL@PROTOCOL.ARCH"
-                                 value={formData.email}
-                                 disabled={isVerified}
-                                 className={`w-full bg-white/[0.03] border border-white/10 p-7 font-jetbrains text-xs text-normal focus:border-accent focus:bg-white/[0.05] transition-all outline-none focus:ring-1 focus:ring-accent/40 ${isVerified ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                 onChange={handleChange}
-                              />
-                           </div>
-                        </div>
-                     </div>
-
-                     {/* 02: COMMS & ENTITY */}
-                     <div className="space-y-10 protocol-reveal">
-                        <div className="flex items-center gap-6 group">
-                           <span className="font-montserrat text-[14px] text-accent font-black border border-accent/30 w-10 h-10 flex items-center justify-center rounded-full group-hover:bg-accent group-hover:text-dark transition-all duration-500">02</span>
-                           <h3 className="font-newsreader italic text-3xl text-normal">Comms & Business</h3>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                           <div className="space-y-3">
-                              <label className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-[0.4em] font-black">Signal Connection (Phone)</label>
-                              <div className="flex">
-                                 <div className="bg-accent/10 border border-white/10 border-r-0 p-7 font-jetbrains text-xs text-accent">+91</div>
-                                 <input
-                                    type="tel" name="phone" placeholder={t('phoneNumber')}
-                                    value={formData.phone}
-                                    className="flex-1 bg-white/[0.03] border border-white/10 p-7 font-jetbrains text-xs text-normal focus:border-accent outline-none transition-all"
-                                    onChange={handleChange}
-                                 />
-                              </div>
-                           </div>
-                           <div className="space-y-3">
-                              <label className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-[0.4em] font-black">Commercial Agency</label>
-                              <input
-                                 type="text" name="company" placeholder="BRAND / FIRM"
-                                 value={formData.company}
-                                 className="w-full bg-white/[0.03] border border-white/10 p-7 font-jetbrains text-xs text-normal focus:border-accent outline-none transition-all"
-                                 onChange={handleChange}
-                              />
-                           </div>
-                        </div>
-                     </div>
-
-                     {/* 03: TAX & INCENTIVES */}
-                     <div className="space-y-10 protocol-reveal">
-                        <div className="flex items-center gap-6 group">
-                           <span className="font-montserrat text-[14px] text-accent font-black border border-accent/30 w-10 h-10 flex items-center justify-center rounded-full group-hover:bg-accent group-hover:text-dark transition-all duration-500">03</span>
-                           <h3 className="font-newsreader italic text-3xl text-normal">Tax Codes & Coupons</h3>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                           <div className="space-y-3">
-                              <label className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-[0.4em] font-black">GST Identifier</label>
-                              <input
-                                 type="text" name="gst" placeholder="GSTN"
-                                 value={formData.gst}
-                                 className="w-full bg-white/[0.03] border border-white/10 p-7 font-jetbrains text-xs text-normal focus:border-accent outline-none transition-all"
-                                 onChange={handleChange}
-                              />
-                           </div>
-                           <div className="space-y-3">
-                              <label className="font-jetbrains text-[9px] text-normal/40 uppercase tracking-[0.4em] font-black">Promotional Dispatch</label>
-                              <div className="flex gap-2">
-                                 <select
-                                    name="coupon"
-                                    className="flex-1 bg-white/[0.03] border border-white/10 p-7 font-jetbrains text-xs text-normal focus:border-accent outline-none transition-all appearance-none"
-                                    onChange={handleChange}
-                                    value={formData.coupon}
-                                 >
-                                    <option value="" className="bg-dark text-normal/40">SELECT COUPON</option>
-                                    {Array.isArray(coupons) && coupons.map(c => (
-                                       <option key={c._id} value={c.code} className="bg-dark text-normal">
-                                          {c.code} - {c.discountType === 'percentage' ? `${c.discountPercent}% OFF` : `₹${c.discountAmount} OFF`}
-                                       </option>
-                                    ))}
-                                 </select>
-                                 <button
-                                    type="button"
-                                    onClick={handleApplyCoupon}
-                                    disabled={couponLoading || !formData.coupon}
-                                    className={`bg-accent/15 border border-accent/30 px-8 font-jetbrains text-[9px] text-accent font-black uppercase hover:bg-accent hover:text-dark transition-all duration-500 ${(couponLoading || !formData.coupon) ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                 >
-                                    {couponLoading ? 'Verifying...' : 'Apply'}
-                                 </button>
-                              </div>
-                              {couponError && <p className="font-jetbrains text-[8px] text-red-500 uppercase tracking-widest mt-2">{couponError}</p>}
-                              {couponData && <p className="font-jetbrains text-[8px] text-accent uppercase tracking-widest mt-2">Protocol Applied: -₹{discount}</p>}
-                           </div>
-                        </div>
-                     </div>
-
-                     {/* COMPLETE ACTIVATION CTA */}
-                     <div className="pt-10 protocol-reveal grid gap-4">
-
-                        <button onClick={handlePayment} type="button" className="w-full group relative bg-accent py-9 flex items-center justify-center gap-6 hover:scale-[1.01] active:scale-[0.98] transition-all duration-700 overflow-hidden shadow-[0_0_30px_rgba(139, 92, 246,0.1)]">
-                           <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 skew-x-12" />
-                           <span className="relative z-10 font-jetbrains text-dark text-sm font-black tracking-[0.8em] uppercase">Pay Now</span>
-                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="relative z-10 text-dark stroke-dark group-hover:translate-x-3 transition-transform duration-700">
-                              <path d="M5 12h14M12 5l7 7-7 7" strokeWidth="4" />
-                           </svg>
-                        </button>
-
-                        <div className="mt-6">
-                           <div className="mt-2 flex justify-between items-center opacity-30 px-2">
-                              <p className="font-jetbrains text-[8px] uppercase tracking-[0.4em]">SSL ENCRYPTED 256-BIT</p>
-                              <p className="font-jetbrains text-[8px] uppercase tracking-[0.4em]">Activation Protocol v1.4</p>
-                           </div>
-                        </div>
-                     </div>
-
-                  </form>
-
-                  {/* Mobile: show breakdown lower on small screens (placed after form) */}
-                  <div className="lg:hidden mt-8 px-2">
-                     <CheckoutBreakdown
-                        basePrice={basePrice}
-                        discount={discount}
-                        gstRate={gstRate}
-                        couponData={couponData}
-                     />
-                     <div className="mt-4 text-center">
-                        <div className="text-sm text-normal/70">Quick total</div>
-                        <div className="font-newsreader italic text-2xl text-accent mt-1">{formatCurrency(total)}</div>
-                     </div>
-                  </div>
-
-               </div>
-
-               {/* RIGHT SIDEBAR: sticky breakdown */}
-               <aside className="hidden lg:block lg:col-span-1">
-                  <div className="sticky top-28">
-                     <CheckoutBreakdown
-                        basePrice={basePrice}
-                        discount={discount}
-                        gstRate={gstRate}
-                        couponData={couponData}
-                     />
-                     <div className="mt-6 p-4 text-center">
-                        <div className="text-sm text-normal/70">Quick total</div>
-                        <div className="font-newsreader italic text-3xl text-accent mt-2">{formatCurrency(total)}</div>
-                     </div>
-                  </div>
-               </aside>
-            </div>
-         </div>
-
-         {showOTPModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-               <div className="bg-dark p-6 rounded max-w-sm w-full">
-                  <h3 className="font-newsreader text-xl text-normal mb-4">Verify OTP</h3>
-                  <p className="text-sm text-normal/70 mb-2">Enter the OTP sent to {formData.email}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0B315B]">Full Name *</label>
                   <input
-                     value={otp}
-                     onChange={e => setOtp(e.target.value)}
-                     placeholder="Enter OTP"
-                     className="w-full p-3 bg-white/[0.03] border border-white/10 mb-4 font-jetbrains text-sm"
+                    type="text"
+                    name="fullName"
+                    required
+                    placeholder={t('enterName') || 'Enter your full name'}
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8FAFD] border border-[#0B315B]/15 rounded-xl px-4 py-3 text-sm text-[#0B315B] placeholder:text-slate-400 focus:border-[#14559A] focus:bg-white outline-none transition-all"
                   />
-                  <div className="flex gap-3 justify-end">
-                     <button type="button" onClick={() => { setShowOTPModal(false); setOtp(''); setOtpMessage('') }} className="px-4 py-2 border">Cancel</button>
-                     <button type="button" onClick={verifyOtp} disabled={verifyingOtp} className={`px-4 py-2 bg-accent text-dark ${verifyingOtp ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                        {verifyingOtp ? 'Verifying...' : 'Verify'}
-                     </button>
-                  </div>
-                  {otpMessage && <p className="mt-3 text-sm text-normal/70">{otpMessage}</p>}
-               </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0B315B]">Email Address *</label>
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="you@example.com"
+                    value={formData.email}
+                    disabled={isVerified}
+                    onChange={handleChange}
+                    className={`w-full bg-[#F8FAFD] border border-[#0B315B]/15 rounded-xl px-4 py-3 text-sm text-[#0B315B] placeholder:text-slate-400 focus:border-[#14559A] focus:bg-white outline-none transition-all ${
+                      isVerified ? 'opacity-70 cursor-not-allowed' : ''
+                    }`}
+                  />
+                </div>
+              </div>
+
+              {/* Email Verification */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                {isVerified ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                    ✓ Email Verified
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={sendOtp}
+                    disabled={sendingOtp || !formData.email}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold border border-[#0B315B]/20 bg-[#F3F6FB] text-[#0B315B] hover:bg-[#0B315B] hover:text-white transition-colors cursor-pointer ${
+                      sendingOtp || !formData.email ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                  >
+                    {sendingOtp ? 'Sending OTP...' : 'Verify Email via OTP'}
+                  </button>
+                )}
+                {otpMessage && <span className="text-xs text-[#14559A] font-medium">{otpMessage}</span>}
+              </div>
             </div>
-         )}
 
-         {/* SUCCESS MODAL */}
-         {showSuccessModal && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
-               <div className="bg-dark border border-accent/20 p-8 md:p-12 max-w-lg w-full relative overflow-hidden shadow-[0_0_50px_rgba(139, 92, 246,0.15)] group">
-                  {/* Decorative background elements */}
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                  <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/5 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2" />
+            {/* Section 2: Contact & Organization */}
+            <div className="bg-white border border-[#0B315B]/10 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 rounded-full bg-[#0B315B] text-[#D6A63D] font-black text-xs flex items-center justify-center shrink-0">
+                  02
+                </span>
+                <h2 className="text-lg font-extrabold text-[#0B315B]">Contact Information</h2>
+              </div>
 
-                  {/* Content */}
-                  <div className="relative z-10 flex flex-col items-center text-center space-y-6">
-                     {/* Success Icon */}
-                     <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center border border-accent/30 relative">
-                        <div className="absolute inset-0 rounded-full border border-accent animate-ping opacity-20" />
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" className="text-accent stroke-accent">
-                           <path d="M20 6L9 17l-5-5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                     </div>
-
-                     <div className="space-y-2">
-                        <p className="font-jetbrains text-[10px] text-accent uppercase tracking-[0.4em] font-black">Transaction Verified</p>
-                        <h3 className="font-newsreader italic text-3xl md:text-4xl text-normal tracking-tight">Activation Complete.</h3>
-                        <p className="font-jetbrains text-[11px] text-normal/60 uppercase tracking-widest mt-2">
-                           Your credentials are now securely bound to the system.
-                        </p>
-                     </div>
-
-                     {/* CTA */}
-                     <button
-                        onClick={() => navigate('/dashboard/my-courses')}
-                        className="mt-4 w-full bg-accent text-dark py-5 font-jetbrains text-xs font-black uppercase tracking-[0.4em] hover:scale-[1.02] transition-transform duration-300 flex justify-center items-center gap-3"
-                     >
-                        Enter Dashboard
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                           <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
-                     </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0B315B]">Phone Number</label>
+                  <div className="flex">
+                    <span className="inline-flex items-center px-3.5 rounded-l-xl bg-[#EEF4FC] border border-r-0 border-[#0B315B]/15 text-xs font-bold text-[#0B315B]">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      name="phone"
+                      placeholder={t('phoneNumber') || '10-digit mobile number'}
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="flex-1 bg-[#F8FAFD] border border-[#0B315B]/15 rounded-r-xl px-4 py-3 text-sm text-[#0B315B] placeholder:text-slate-400 focus:border-[#14559A] focus:bg-white outline-none transition-all"
+                    />
                   </div>
+                </div>
 
-                  {/* Border accents */}
-                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-50" />
-                  <div className="absolute bottom-0 left-0 w-full h-[1px] bg-accent/20" />
-               </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0B315B]">Institution / Organization (Optional)</label>
+                  <input
+                    type="text"
+                    name="company"
+                    placeholder="College, university, or organization"
+                    value={formData.company}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8FAFD] border border-[#0B315B]/15 rounded-xl px-4 py-3 text-sm text-[#0B315B] placeholder:text-slate-400 focus:border-[#14559A] focus:bg-white outline-none transition-all"
+                  />
+                </div>
+              </div>
             </div>
-         )}
 
+            {/* Section 3: GST & Coupon */}
+            <div className="bg-white border border-[#0B315B]/10 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 rounded-full bg-[#0B315B] text-[#D6A63D] font-black text-xs flex items-center justify-center shrink-0">
+                  03
+                </span>
+                <h2 className="text-lg font-extrabold text-[#0B315B]">Promotional Coupon &amp; Tax</h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0B315B]">GSTIN (Optional)</label>
+                  <input
+                    type="text"
+                    name="gst"
+                    placeholder="Enter GST number if applicable"
+                    value={formData.gst}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8FAFD] border border-[#0B315B]/15 rounded-xl px-4 py-3 text-sm text-[#0B315B] placeholder:text-slate-400 focus:border-[#14559A] focus:bg-white outline-none transition-all"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0B315B]">Promotional Coupon</label>
+                  <div className="flex gap-2">
+                    <select
+                      name="coupon"
+                      value={formData.coupon}
+                      onChange={handleChange}
+                      className="flex-1 bg-[#F8FAFD] border border-[#0B315B]/15 rounded-xl px-3.5 py-3 text-sm text-[#0B315B] focus:border-[#14559A] focus:bg-white outline-none transition-all"
+                    >
+                      <option value="">Select Coupon</option>
+                      {Array.isArray(coupons) &&
+                        coupons.map((c) => (
+                          <option key={c._id} value={c.code}>
+                            {c.code} — {c.discountType === 'percentage' ? `${c.discountPercent}% OFF` : `₹${c.discountAmount} OFF`}
+                          </option>
+                        ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      disabled={couponLoading || !formData.coupon}
+                      className={`px-4 py-3 rounded-xl bg-[#0B315B] text-white text-xs font-bold hover:bg-[#14559A] transition-colors cursor-pointer ${
+                        couponLoading || !formData.coupon ? 'opacity-50 cursor-not-allowed' : ''
+                      }`}
+                    >
+                      {couponLoading ? '...' : 'Apply'}
+                    </button>
+                  </div>
+                  {couponError && <p className="text-xs text-red-600 font-medium pt-1">{couponError}</p>}
+                  {couponData && (
+                    <p className="text-xs text-emerald-700 font-bold pt-1">
+                      Coupon applied: −{formatCurrency(discount)}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Pay Now CTA */}
+            <button
+              type="submit"
+              disabled={processingPayment}
+              className={`w-full py-4 px-6 rounded-full bg-[#0B315B] hover:bg-[#14559A] text-white font-extrabold text-sm sm:text-base tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
+                processingPayment ? 'opacity-60 cursor-not-allowed' : ''
+              }`}
+            >
+              <span>{processingPayment ? 'Processing...' : `Pay ${formatCurrency(total)} & Enroll Now`}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </form>
+
+          {/* Right Column: Sticky Course Summary & Breakdown */}
+          <aside className="lg:col-span-5 space-y-5 lg:sticky lg:top-28">
+            <div className="bg-white border border-[#0B315B]/10 rounded-3xl overflow-hidden shadow-xs">
+              <div className="aspect-[16/9] bg-[#EBF1F8] relative overflow-hidden">
+                <img
+                  src={courseBanner}
+                  alt={sanitizeDisplay(course.title || 'Program')}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null
+                    e.currentTarget.src = '/images/programs-workshop.jpg'
+                  }}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B315B]/65 via-transparent to-transparent" />
+                <div className="absolute bottom-3.5 left-4 right-4 text-white">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D6A63D] text-[#0B315B] mb-1.5">
+                    {sanitizeDisplay(selectedPlan.name)}
+                    {selectedPlan.durationLabel ? ` • ${selectedPlan.durationLabel}` : ''}
+                  </span>
+                  <h3 className="text-base sm:text-lg font-extrabold leading-snug line-clamp-2">
+                    {sanitizeDisplay(course.title || 'Program Enrollment')}
+                  </h3>
+                </div>
+              </div>
+              <div className="p-5 flex items-center justify-between text-xs text-[#344054]">
+                {(course.instructorId?.fullName || course.instructorId?.name || course.instructor?.name) ? (
+                  <span>
+                    Instructor:{' '}
+                    <strong className="text-[#0B315B]">
+                      {sanitizeDisplay(course.instructorId?.fullName || course.instructorId?.name || course.instructor?.name)}
+                    </strong>
+                  </span>
+                ) : (
+                  <span />
+                )}
+                <Link to="/courses" className="font-bold text-[#14559A] hover:underline">
+                  Change Program
+                </Link>
+              </div>
+            </div>
+
+            <CheckoutBreakdown
+              basePrice={basePrice}
+              discount={discount}
+              gstRate={gstRate}
+              couponData={couponData}
+            />
+          </aside>
+        </div>
       </div>
-   )
+
+      {/* OTP Verification Modal */}
+      {showOTPModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B315B]/50 backdrop-blur-xs px-4">
+          <div className="bg-white border border-[#0B315B]/15 rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl space-y-4">
+            <h3 className="text-xl font-black text-[#0B315B]">Verify Email OTP</h3>
+            <p className="text-xs sm:text-sm text-[#344054]">
+              Enter the verification code sent to <strong className="text-[#0B315B]">{formData.email}</strong>
+            </p>
+            <input
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              placeholder="Enter 6-digit OTP"
+              className="w-full px-4 py-3 rounded-xl bg-[#F8FAFD] border border-[#0B315B]/15 text-sm text-[#0B315B] outline-none focus:border-[#14559A]"
+            />
+            {otpMessage && <p className="text-xs text-[#14559A] font-medium">{otpMessage}</p>}
+            <div className="flex gap-3 justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowOTPModal(false)
+                  setOtp('')
+                  setOtpMessage('')
+                }}
+                className="px-4 py-2 rounded-xl border border-[#0B315B]/20 text-xs font-bold text-[#344054] hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={verifyOtp}
+                disabled={verifyingOtp}
+                className={`px-5 py-2 rounded-xl bg-[#0B315B] text-white text-xs font-bold hover:bg-[#14559A] cursor-pointer ${
+                  verifyingOtp ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+              >
+                {verifyingOtp ? 'Verifying...' : 'Verify'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Enrollment Success Modal */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B315B]/60 backdrop-blur-xs px-4">
+          <div className="bg-white border border-[#0B315B]/15 rounded-3xl p-8 sm:p-10 max-w-md w-full text-center shadow-2xl space-y-5">
+            <div className="w-16 h-16 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#D6A63D]">
+                Enrollment Confirmed
+              </span>
+              <h3 className="text-2xl font-black text-[#0B315B]">Welcome to the Program!</h3>
+              <p className="text-sm text-[#344054]">
+                Your enrollment in <strong>{sanitizeDisplay(course.title)}</strong> is active. You can start learning right away.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard/my-courses')}
+              className="w-full py-3.5 px-6 rounded-full bg-[#0B315B] hover:bg-[#14559A] text-white text-sm font-bold transition-colors cursor-pointer"
+            >
+              Go to My Courses →
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default Checkout

@@ -40,7 +40,7 @@ function getWelcomeEmailHTML(name, email) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to Divyam Fincap Services</title>
+    <title>Welcome to Dr. Jai Prakash Arya Academy</title>
     <style>
         * {
             margin: 0;
@@ -219,14 +219,14 @@ function getWelcomeEmailHTML(name, email) {
 <body>
     <div class="email-container">
         <div class="header">
-            <div class="logo">DIVYAM FINCAP SERVICES</div>
-            <div class="tagline">Solopreneur Course</div>
+            <div class="logo">DR. JAI PRAKASH ARYA ACADEMY</div>
+            <div class="tagline">Learn. Grow. Lead.</div>
         </div>
         
         <div class="content">
             <div class="greeting">Hi ${name},</div>
             
-            <p class="message-text">Thank you so much for joining us and purchasing the Solopreneur course! I'm really excited to have you on board, and I just wanted to share a few tips to get the best out of it.</p>
+            <p class="message-text">Thank you so much for joining Dr. Jai Prakash Arya Academy! We are excited to have you on board and support your personal, academic, and leadership journey.</p>
             
             <div class="highlight-box">
                 <p class="highlight-text">We've designed this course so that you can practice live as you go. Think of it less like a Netflix binge and more like a hands-on journey: watch a bit, understand it, practice, and if you run into any problems, our community is right there to help you out.</p>
@@ -245,24 +245,24 @@ function getWelcomeEmailHTML(name, email) {
             
             <div class="download-section">
                 <div class="download-title">Ready to Start Learning?</div>
-                <div class="download-subtitle">Download the Divyam app and access your course anywhere</div>
+                <div class="download-subtitle">Access your learning portal anytime from the web app</div>
                <div class="download-buttons">
-  <a href="https://learning.divyamfin.com/login" class="download-btn" target="_blank">🌐 Web App</a>
+  <a href="${process.env.FRONTEND_URL || "http://localhost:5173"}/login" class="download-btn" target="_blank">🌐 Open Learning Portal</a>
 </div>
 
             </div>
             
-            <p class="message-text">I hope this course not only meets but exceeds your expectations. Thanks again for supporting us, and if you need anything, just let me know!</p>
+            <p class="message-text">We hope this program exceeds your expectations. If you need any guidance, feel free to reach out to our mentoring desk!</p>
             
             <div class="signature">
                 <p class="signature-text">Happy learning!</p>
-                <p class="signature-name">Arpit Kabra</p>
+                <p class="signature-name">Dr. Jai Prakash Arya</p>
             </div>
         </div>
         
         <div class="footer">
             <p class="support-info">Need help? Contact us at</p>
-            <a href="mailto:support@divyamfincap.com" class="support-email">support@divyamfincap.com</a>
+            <a href="mailto:${process.env.SUPPORT_EMAIL || "support@jpaacademy.in"}" class="support-email">${process.env.SUPPORT_EMAIL || "support@jpaacademy.in"}</a>
         </div>
     </div>
 </body>
@@ -271,7 +271,7 @@ function getWelcomeEmailHTML(name, email) {
 }
 
 async function sendWelcomeEmail({ name, email }) {
-  const subject = "Welcome to Divyam Fincap Services - Let's Start Your Journey!";
+  const subject = "Welcome to Dr. Jai Prakash Arya Academy - Let's Start Your Journey!";
   const html = getWelcomeEmailHTML(name, email);
   
   await emailService.getTransporter("transactional").sendMail({
