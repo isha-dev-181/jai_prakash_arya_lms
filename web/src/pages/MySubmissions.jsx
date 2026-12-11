@@ -95,7 +95,7 @@ const MySubmissions = () => {
 
    if (selectedSub) {
       return (
-         <div ref={containerRef} className="min-h-screen bg-slate-50 relative pb-16">
+         <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] font-inter relative pb-16">
             <DashboardHeader />
 
             <main className="pt-24 pb-12 px-6 md:px-12">
@@ -117,7 +117,7 @@ const MySubmissions = () => {
                            </h1>
                         </div>
                         <div className="flex items-center gap-3">
-                           <span className={`px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${getStatusBadge(selectedSub.status)}`}>
+                           <span className={`px-3.5 py-1 rounded-full text-xs font-bold border ${getStatusBadge(selectedSub.status)}`}>
                               {selectedSub.status || 'SUBMITTED'}
                            </span>
                            <div className="flex items-center gap-2 px-3.5 py-1 bg-white border border-slate-200 rounded-full shadow-sm text-xs font-semibold text-slate-700">
@@ -223,7 +223,7 @@ const MySubmissions = () => {
                               </div>
                               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                                  <span className="text-slate-500 font-medium">Status:</span>
-                                 <span className="text-accent font-bold uppercase">{selectedSub.status || 'Submitted'}</span>
+                                 <span className="text-[#0B315B] font-bold capitalize">{selectedSub.status || 'Submitted'}</span>
                               </div>
                               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                                  <span className="text-slate-500 font-medium">Score:</span>
@@ -252,7 +252,7 @@ const MySubmissions = () => {
    }
 
    return (
-      <div ref={containerRef} className="min-h-screen bg-slate-50 relative pb-16">
+      <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] font-inter relative pb-16">
          <DashboardHeader />
 
          <main className="pt-24 pb-12 px-6 md:px-12">
@@ -297,7 +297,7 @@ const MySubmissions = () => {
 
                               <div className="flex flex-col gap-3 flex-1">
                                  <div className="flex items-center gap-3">
-                                    <span className={`text-[10px] font-bold tracking-wider px-3 py-0.5 border rounded-full uppercase ${getStatusBadge(sub.status)}`}>
+                                    <span className={`text-xs font-bold px-3 py-0.5 border rounded-full capitalize ${getStatusBadge(sub.status)}`}>
                                        {sub.status || 'SUBMITTED'}
                                     </span>
                                     <span className="text-xs text-slate-500 font-medium">{formatDate(sub.submittedAt)}</span>
@@ -316,7 +316,7 @@ const MySubmissions = () => {
                               <div className="flex items-center gap-8 self-end md:self-auto">
                                  {/* Score */}
                                  <div className="flex flex-col items-end gap-0.5">
-                                    <span className="text-xs text-slate-500 font-semibold uppercase">{t('performance') || 'Score'}</span>
+                                    <span className="text-xs text-slate-500 font-semibold">{t('performance') || 'Score'}</span>
                                     <div className="flex items-baseline gap-1">
                                        <span className="text-2xl font-extrabold text-slate-900">{sub.scoreGiven !== undefined ? sub.scoreGiven : '--'}</span>
                                        {sub.assignmentId?.maxScore && (

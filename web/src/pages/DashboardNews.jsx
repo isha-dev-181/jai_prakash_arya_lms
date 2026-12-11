@@ -28,7 +28,7 @@ const NewsCard = ({ article, variant = 'standard' }) => {
         </div>
         
         <div className="relative z-10 h-full p-6 md:p-10 flex flex-col justify-end text-white">
-          <span className="text-[11px] font-bold text-blue-300 tracking-wider uppercase mb-2 inline-block">
+          <span className="text-[11px] font-bold text-blue-300 tracking-wider mb-2 inline-block">
             {article.category}
           </span>
           <h2 className="text-2xl md:text-4xl font-extrabold leading-tight transition-colors group-hover:text-blue-200 mb-4 max-w-[90%]">
@@ -59,7 +59,7 @@ const NewsCard = ({ article, variant = 'standard' }) => {
           />
         </div>
         <div className="flex flex-col gap-2.5">
-          <span className="text-[10px] font-bold text-accent tracking-wider uppercase">
+          <span className="text-[10px] font-bold text-accent tracking-wider ">
             {article.category}
           </span>
           <h3 className="text-base md:text-lg font-bold text-slate-900 group-hover:text-accent transition-colors line-clamp-2 leading-snug">
@@ -90,7 +90,7 @@ const DashboardNews = () => {
   // Map API data to standard structure
   const formattedArticles = newsList.map(n => ({
     id: n.slug || n._id,
-    category: n.categories?.[0]?.toUpperCase() || 'GENERAL',
+    category: n.categories?.[0] || 'General',
     title: n.title,
     description: n.summary?.replace(/<[^>]*>?/gm, '')?.replace('[&hellip;]', '...'),
     date: new Date(n.publishedAt || n.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -141,13 +141,13 @@ const DashboardNews = () => {
   }, [loading, formattedArticles.length])
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-slate-50 pb-20">
+    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] font-inter pb-20">
       <DashboardHeader />
       
       <main className="pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto space-y-10">
         {/* Header Area */}
         <div className="space-y-2 news-dash-reveal">
-           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold uppercase tracking-wider">
+           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold tracking-wider">
              <span>Market & Financial Updates</span>
            </div>
            <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
@@ -166,11 +166,11 @@ const DashboardNews = () => {
                  <div className="w-12 h-12 bg-blue-50 text-accent rounded-xl flex items-center justify-center">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                  </div>
-                 <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Market Verified Intelligence</h4>
+                 <h4 className="text-sm font-bold text-slate-900 tracking-wide">Market Verified Intelligence</h4>
                  <p className="text-xs text-slate-600 leading-relaxed">Verified daily updates and analysis curated by leading industry professionals.</p>
               </div>
               <div className="bg-blue-50/70 border border-blue-200/80 p-6 md:p-8 rounded-2xl h-full flex flex-col justify-center space-y-2 news-dash-reveal">
-                 <span className="text-[11px] font-bold text-accent uppercase tracking-wider">Industry Watch</span>
+                 <span className="text-[11px] font-bold text-accent tracking-wider">Industry Watch</span>
                  <p className="text-base md:text-lg font-bold text-slate-900 leading-snug">Explore in-depth market commentaries and macro analysis.</p>
               </div>
            </div>
@@ -188,7 +188,7 @@ const DashboardNews = () => {
             {loading ? (
                 <DashboardLoading />
             ) : currentPage < totalPages ? (
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider animate-pulse">Loading more blogs...</span>
+                <span className="text-xs font-bold text-slate-400 tracking-wider animate-pulse">Loading more blogs...</span>
             ) : (
                 <div className="flex items-center gap-4 text-xs font-semibold text-slate-400">
                     <div className="h-[1px] w-12 bg-slate-200" />

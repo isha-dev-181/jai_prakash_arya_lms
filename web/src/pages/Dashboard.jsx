@@ -40,29 +40,29 @@ const Dashboard = () => {
 
    if (error && !data) {
       return (
-         <div className="min-h-screen bg-[#F3F6FB] text-[#344054]">
-            <DashboardHeader />
-            <main className="pt-32 pb-16 px-4 max-w-lg mx-auto text-center space-y-6">
-               <p className="font-montserrat text-slate-700">
-                  We could not load your dashboard. {typeof error === 'string' ? error : 'Please try again.'}
-               </p>
-               <button
-                  type="button"
-                  onClick={loadDashboard}
-                  className="px-6 py-3 bg-[#0B315B] hover:bg-[#14559A] text-white rounded-xl font-semibold text-sm uppercase tracking-wide"
-               >
-                  Retry
-               </button>
-            </main>
-         </div>
+      <div className="min-h-screen bg-[#F3F6FB] text-[#344054] font-inter">
+         <DashboardHeader />
+         <main className="pt-32 pb-16 px-4 max-w-lg mx-auto text-center space-y-6">
+            <p className="font-inter text-[#344054]">
+               We could not load your dashboard. {typeof error === 'string' ? error : 'Please try again.'}
+            </p>
+            <button
+               type="button"
+               onClick={loadDashboard}
+               className="px-6 py-3 bg-[#0B315B] hover:bg-[#14559A] text-white rounded-xl font-semibold text-sm tracking-wide transition-colors"
+            >
+               Retry
+            </button>
+         </main>
+      </div>
       )
    }
 
    return (
-      <div className="min-h-screen bg-[#F3F6FB] text-[#344054] selection:bg-amber-100 selection:text-amber-900">
+      <div className="min-h-screen bg-[#F3F6FB] text-[#344054] selection:bg-[#0B315B] selection:text-white font-inter">
          <DashboardHeader />
 
-         <main className="pt-24 pb-16 px-4 lg:px-8 max-w-[1600px] mx-auto relative z-10">
+         <main className="pt-24 pb-16 px-4 sm:px-6 md:px-10 max-w-7xl mx-auto relative z-10">
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 auto-rows-min relative z-10">
                

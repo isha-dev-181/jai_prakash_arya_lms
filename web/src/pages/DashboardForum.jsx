@@ -406,7 +406,7 @@ const DashboardForum = () => {
                 <button
                   onClick={handlePostReply}
                   disabled={!replyText.trim()}
-                  className="bg-accent hover:bg-accent/90 text-white font-bold px-5 py-2 text-xs uppercase tracking-wider rounded-xl disabled:opacity-50 transition-all shadow-sm"
+                  className="bg-accent hover:bg-accent/90 text-white font-bold px-5 py-2 text-xs tracking-wider rounded-xl disabled:opacity-50 transition-all shadow-sm"
                 >
                   {t('publishButton') || 'Post Reply'}
                 </button>
@@ -419,7 +419,7 @@ const DashboardForum = () => {
   }
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-slate-50 pb-20">
+    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] font-inter pb-20">
       <DashboardHeader />
 
       <main className="pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto space-y-10">
@@ -427,7 +427,7 @@ const DashboardForum = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 forum-dash-reveal">
           {stats.map((stat) => (
             <div key={stat.label} className="bg-white border border-slate-200/80 p-6 rounded-2xl flex flex-col gap-1 shadow-sm">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{stat.label}</span>
+              <span className="text-xs font-semibold text-slate-500 tracking-wider">{stat.label}</span>
               <span className="text-3xl font-extrabold text-slate-900">{stat.value}</span>
             </div>
           ))}
@@ -463,7 +463,7 @@ const DashboardForum = () => {
             <div className="forum-dash-reveal">
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="w-full bg-accent hover:bg-accent/90 text-white p-6 font-bold text-xs uppercase tracking-wider transition-all shadow-sm flex flex-col items-center gap-3 rounded-2xl"
+                className="w-full bg-accent hover:bg-accent/90 text-white p-6 font-bold text-xs tracking-wider transition-all shadow-sm flex flex-col items-center gap-3 rounded-2xl"
               >
                 <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M12 5v14M5 12h14" /></svg>
@@ -475,7 +475,7 @@ const DashboardForum = () => {
 
             {/* Tags */}
             <div className="bg-white border border-slate-200/80 p-6 rounded-2xl shadow-sm space-y-4 forum-dash-reveal">
-              <h4 className="text-xs font-bold text-slate-900 tracking-wider uppercase">{t('popularTags') || 'Trending Topics'}</h4>
+              <h4 className="text-xs font-bold text-slate-900 tracking-wider ">{t('popularTags') || 'Trending Topics'}</h4>
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag) => (
                   <button key={tag} className="px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-600 hover:text-accent hover:border-accent text-xs font-semibold rounded-xl transition-all">
@@ -487,7 +487,7 @@ const DashboardForum = () => {
 
             {/* Community Info */}
             <div className="bg-blue-50/70 border border-blue-200/80 p-6 rounded-2xl space-y-2 forum-dash-reveal">
-              <h4 className="text-xs font-bold text-accent uppercase tracking-wider">{t('intelligenceNetwork') || 'Community Guidelines'}</h4>
+              <h4 className="text-xs font-bold text-accent tracking-wider">{t('intelligenceNetwork') || 'Community Guidelines'}</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Be respectful and constructive. Share actionable financial strategies, code snippets, and career questions.
               </p>
@@ -524,7 +524,7 @@ const DashboardForum = () => {
         <div className="fixed inset-0 z-[20000] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 md:p-12">
           <button
             onClick={() => setFullImageUrl(null)}
-            className="absolute top-6 left-6 flex items-center gap-2 text-white text-xs font-bold uppercase tracking-wider bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl transition-all"
+            className="absolute top-6 left-6 flex items-center gap-2 text-white text-xs font-bold tracking-wider bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl transition-all"
           >
             ← Close Preview
           </button>

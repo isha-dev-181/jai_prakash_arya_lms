@@ -84,33 +84,33 @@ const MyCourses = () => {
   }, [loading, activeFilter])
 
   return (
-    <div className="min-h-screen bg-slate-50 relative pb-16">
+    <div className="min-h-screen bg-[#F3F6FB] text-[#344054] relative pb-16 font-inter">
       <DashboardHeader />
       
       <main className="pt-24 pb-12 px-6 md:px-12">
-        <div className="max-w-[1600px] mx-auto space-y-10">
+        <div className="max-w-7xl mx-auto space-y-10">
           
           {/* CURRICULUM HEADER */}
           <div className="flex flex-col md:flex-row md:items-end justify-between items-start gap-8 curriculum-header opacity-0 invisible">
             <div className="space-y-2">
-               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-accent text-xs font-semibold">
+               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#0B315B]/15 text-[#0B315B] text-xs font-semibold">
                   <span>{t('continuingEducation') || 'Continuing Education'}</span>
                </div>
-               <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+               <h1 className="text-3xl md:text-4xl font-extrabold text-[#0B315B] tracking-tight leading-tight">
                    {t('myCurriculum') || 'My Curriculum'}
                </h1>
             </div>
             
             <div className="flex gap-8 md:gap-16 items-center self-end md:self-auto">
                <div className="text-right group relative">
-                  <p className="text-xs text-slate-500 uppercase tracking-wider mb-1 font-bold">{t('activeCoursesLabel') || 'Active Courses'}</p>
-                  <p className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-none">
+                  <p className="text-xs text-slate-500 mb-1 font-bold">{t('activeCoursesLabel') || 'Active Courses'}</p>
+                  <p className="text-3xl md:text-4xl font-extrabold text-[#0B315B] leading-none">
                      {activeCount < 10 ? `0${activeCount}` : activeCount}
                   </p>
                </div>
                <div className="text-right group relative">
-                  <p className="text-xs text-slate-500 uppercase tracking-wider mb-1 font-bold">{t('completionRateLabel') || 'Completion Rate'}</p>
-                  <p className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-none">{avgProgress}<span className="text-accent">%</span></p>
+                  <p className="text-xs text-slate-500 mb-1 font-bold">{t('completionRateLabel') || 'Completion Rate'}</p>
+                  <p className="text-3xl md:text-4xl font-extrabold text-[#0B315B] leading-none">{avgProgress}<span className="text-[#14559A]">%</span></p>
                </div>
             </div>
           </div>
@@ -126,7 +126,7 @@ const MyCourses = () => {
                   />
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent transition-colors"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 </div>
-                <button className="bg-accent hover:bg-blue-800 text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all rounded-r-xl cursor-pointer">
+                <button className="bg-[#0B315B] hover:bg-[#14559A] text-white px-5 py-2.5 text-xs font-semibold transition-all rounded-r-xl cursor-pointer">
                   {t('searchBtn') || 'Search'}
                 </button>
              </div>
@@ -142,7 +142,7 @@ const MyCourses = () => {
                       <button 
                         key={id}
                         onClick={() => setActiveFilter(id)}
-                        className={`text-xs font-bold uppercase tracking-wider transition-all relative px-4 py-2.5 rounded-xl whitespace-nowrap cursor-pointer
+                        className={`text-xs font-bold transition-all relative px-4 py-2.5 rounded-xl whitespace-nowrap cursor-pointer
                           ${activeFilter === id ? 'text-white bg-accent shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}`}
                       >
                          {label}
@@ -171,7 +171,7 @@ const MyCourses = () => {
                    <div className="w-16 h-16 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400">
                       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 2v20M17 5H9.5a4.5 4.5 0 000 9h5a4.5 4.5 0 010 9H6" /></svg>
                    </div>
-                   <p className="text-xs text-slate-600 font-bold uppercase tracking-wider">No Active Modules Found in Archive</p>
+                   <p className="text-xs text-slate-600 font-bold">No Active Modules Found in Archive</p>
                 </div>
              )}
 
@@ -200,7 +200,7 @@ const MyCourses = () => {
                          {/* Status and Price Badges */}
                          <div className="flex items-center gap-2 flex-wrap">
                             <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-                               <span className="text-[11px] text-accent font-bold uppercase tracking-wider leading-none">
+                               <span className="text-xs text-[#0B315B] font-bold leading-none">
                                   {(item.iscompleted || Math.round(Math.max(item.progressPercentage || 0, item.course?.overallProgress || 0)) >= 100) ? 'Completed' : 'In Progress'}
                                </span>
                             </div>
@@ -210,7 +210,7 @@ const MyCourses = () => {
                                const priceText = numPrice > 0 ? `₹${numPrice.toLocaleString('en-IN')}` : 'FREE';
                                return (
                                   <div className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-                                     <span className="text-[11px] text-emerald-800 font-bold uppercase tracking-wider leading-none">
+                                     <span className="text-xs text-emerald-800 font-bold leading-none">
                                         Price: {priceText}
                                      </span>
                                   </div>
@@ -250,7 +250,7 @@ const MyCourses = () => {
   
                       {/* Progress Area */}
                       <div className="space-y-2 pt-2 mt-auto">
-                         <div className="flex justify-between items-center text-xs font-semibold uppercase tracking-wider">
+                         <div className="flex justify-between items-center text-xs font-semibold">
                             <span className="text-slate-500">Progress</span>
                             <span className="text-slate-900 font-bold">{Math.round(Math.max(item.progressPercentage || 0, item.course?.overallProgress || 0))}%</span>
                          </div>
@@ -278,14 +278,14 @@ const MyCourses = () => {
                                      href={`${API_BASE}/certificates/${certId}/view`}
                                      target="_blank"
                                      rel="noreferrer"
-                                     className="py-2.5 px-3 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 hover:border-emerald-600 text-[11px] font-bold uppercase tracking-wider transition-all rounded-xl text-center flex items-center justify-center gap-1.5"
+                                     className="py-2.5 px-3 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-bold transition-all rounded-xl text-center flex items-center justify-center gap-1.5"
                                    >
                                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
                                      <span>Certificate</span>
                                    </a>
                                    <a
                                      href={`${API_BASE}/certificates/${certId}/pdf`}
-                                     className="py-2.5 px-3 bg-slate-50 hover:bg-slate-800 text-slate-700 hover:text-white border border-slate-200 hover:border-slate-800 text-[11px] font-bold uppercase tracking-wider transition-all rounded-xl text-center flex items-center justify-center gap-1.5"
+                                     className="py-2.5 px-3 bg-slate-50 hover:bg-[#0B315B] text-[#344054] hover:text-white border border-slate-200 hover:border-[#0B315B] text-xs font-bold transition-all rounded-xl text-center flex items-center justify-center gap-1.5"
                                    >
                                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                      <span>Download</span>
@@ -298,7 +298,7 @@ const MyCourses = () => {
                                    type="button"
                                    onClick={() => handleClaimCertificate(targetCourseId)}
                                    disabled={claimingCourseId === targetCourseId}
-                                   className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider transition-all rounded-xl shadow-sm text-center cursor-pointer flex items-center justify-center gap-2"
+                                   className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold transition-all rounded-xl shadow-sm text-center cursor-pointer flex items-center justify-center gap-2"
                                  >
                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
                                    <span>{claimingCourseId === targetCourseId ? 'Generating Certificate...' : 'Get Certificate'}</span>
@@ -307,7 +307,7 @@ const MyCourses = () => {
 
                                <button 
                                   onClick={() => navigate(`/dashboard/course/${targetCourseId}`)}
-                                  className="w-full py-3 bg-accent hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider transition-all rounded-xl shadow-sm text-center cursor-pointer"
+                                  className="w-full py-3 bg-[#0B315B] hover:bg-[#14559A] text-white text-xs font-bold transition-all rounded-xl shadow-sm text-center cursor-pointer"
                                >
                                   Continue Learning
                                </button>

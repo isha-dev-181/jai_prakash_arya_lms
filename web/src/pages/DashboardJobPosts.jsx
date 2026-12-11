@@ -41,14 +41,14 @@ const DashboardJobPosts = () => {
   }, [loading, myJobs.length])
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-slate-50 relative pb-20">
+    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] font-inter relative pb-20">
       <DashboardHeader />
       
       <main className="pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto space-y-10">
         {/* Page Header Area */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 job-dash-reveal">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold tracking-wider">
               <span>Recruitment Hub</span>
             </div>
             <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">{t('jobPostings') || 'Job Postings'}</h1>
@@ -57,7 +57,7 @@ const DashboardJobPosts = () => {
           
           <button 
             onClick={() => setIsModalOpen(true)}
-            className="bg-accent hover:bg-accent/90 text-white px-6 py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all"
+            className="bg-accent hover:bg-accent/90 text-white px-6 py-3.5 rounded-xl text-xs font-bold tracking-wider flex items-center gap-2 shadow-sm transition-all"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14"/></svg>
             {t('createNewPost') || 'Create New Post'}
@@ -67,15 +67,15 @@ const DashboardJobPosts = () => {
         {/* Stats Protocol */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 job-dash-reveal">
           <div className="bg-white border border-slate-200/80 p-6 rounded-2xl flex flex-col gap-1 shadow-sm">
-             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('totalPostsLabel') || 'Total Posts'}</span>
+             <span className="text-xs font-semibold text-slate-500 tracking-wider">{t('totalPostsLabel') || 'Total Posts'}</span>
              <span className="text-3xl font-extrabold text-slate-900">{total || myJobs?.length || 0}</span>
           </div>
           <div className="bg-white border border-slate-200/80 p-6 rounded-2xl flex flex-col gap-1 shadow-sm">
-             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('activeLeadsLabel') || 'Active Leads'}</span>
+             <span className="text-xs font-semibold text-slate-500 tracking-wider">{t('activeLeadsLabel') || 'Active Leads'}</span>
              <span className="text-3xl font-extrabold text-slate-900">0</span>
           </div>
           <div className="bg-white border border-slate-200/80 p-6 rounded-2xl flex flex-col gap-1 shadow-sm">
-             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('totalProposalsLabel') || 'Total Proposals'}</span>
+             <span className="text-xs font-semibold text-slate-500 tracking-wider">{t('totalProposalsLabel') || 'Total Proposals'}</span>
              <span className="text-3xl font-extrabold text-slate-900">0</span>
           </div>
         </div>
@@ -83,7 +83,7 @@ const DashboardJobPosts = () => {
         {/* Main Content Area */}
         <div className="space-y-6">
           <div className="flex items-center gap-4 job-dash-reveal">
-            <h2 className="text-base font-bold text-slate-900 uppercase tracking-wider">{t('myPublications') || 'My Publications'}</h2>
+            <h2 className="text-base font-bold text-slate-900 tracking-wider">{t('myPublications') || 'My Publications'}</h2>
             <div className="h-[1px] flex-1 bg-slate-200" />
           </div>
 

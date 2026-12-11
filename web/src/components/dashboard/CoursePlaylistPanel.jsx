@@ -63,7 +63,7 @@ const CoursePlaylistPanel = ({
                     </p>
                 </div>
                 <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-400">
                         <span>Course progress</span>
                         <span className="text-slate-800 tabular-nums">
                             {Math.round(headerStats.coursePct)}%

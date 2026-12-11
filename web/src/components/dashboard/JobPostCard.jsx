@@ -31,7 +31,7 @@ const JobPostCard = ({ job }) => {
               {getInitials(job.createdBy?.fullName)}
             </div>
             <div>
-              <span className="text-[11px] font-bold text-accent tracking-wider uppercase block">
+              <span className="text-[11px] font-bold text-accent tracking-wider block">
                 {job.category?.replace('-', ' ')}
               </span>
               <span className="text-sm font-semibold text-slate-900">
@@ -39,7 +39,7 @@ const JobPostCard = ({ job }) => {
               </span>
             </div>
           </div>
-          <div className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase ${
+          <div className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${
             job.isAdminApproved 
               ? 'border border-emerald-200 text-emerald-700 bg-emerald-50' 
               : 'border border-amber-200 text-amber-700 bg-amber-50'
@@ -72,15 +72,15 @@ const JobPostCard = ({ job }) => {
       <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-100 mt-6">
         <div className="flex items-center gap-6">
           <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Budget</span>
+            <span className="text-[10px] text-slate-400 font-bold tracking-wider block">Budget</span>
             <span className="text-xs font-bold text-slate-900">{formatBudget(job.budget)}</span>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Duration</span>
+            <span className="text-[10px] text-slate-400 font-bold tracking-wider block">Duration</span>
             <span className="text-xs font-bold text-slate-900">{job.estimatedDuration?.value} {job.estimatedDuration?.unit || 'months'}</span>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Mode</span>
+            <span className="text-[10px] text-slate-400 font-bold tracking-wider block">Mode</span>
             <span className="text-xs font-bold text-slate-900 capitalize">{job.mode}</span>
           </div>
         </div>

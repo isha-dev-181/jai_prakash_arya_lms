@@ -12,7 +12,7 @@ import {
   Newspaper,
   MessagesSquare,
   GraduationCap,
-  UserPlus,
+  // UserPlus,
   FileCheck2,
   HelpCircle,
   LifeBuoy,
@@ -124,12 +124,12 @@ const navItems: NavItem[] = [
     path: "/students/all",
     permKey: "students",
   },
-  {
-    icon: <UserPlus className={iconClass} strokeWidth={iconStroke} />,
-    name: "Add Reporter",
-    path: "/reporters/add",
-    permKey: "reporters",
-  },
+  // {
+  //   icon: <UserPlus className={iconClass} strokeWidth={iconStroke} />,
+  //   name: "Add Reporter",
+  //   path: "/reporters/add",
+  //   permKey: "reporters",
+  // },
   {
     icon: <FileCheck2 className={iconClass} strokeWidth={iconStroke} />,
     name: "Assignment Submissions",

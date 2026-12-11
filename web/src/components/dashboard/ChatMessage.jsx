@@ -111,7 +111,7 @@ const CustomAudioPlayer = ({ src }) => {
 
             {/* Bottom Row: Timestamp offset to start right under the track slider */}
             <div className="flex justify-between pl-11 pr-9 -mt-1.5">
-                <span className="font-montserrat text-[9px] text-white/50 tracking-wider">
+                <span className="font-inter text-[9px] text-white/50 tracking-wider">
                     {formatTime(currentTime)} / {formatTime(duration)}
                 </span>
             </div>
@@ -272,10 +272,10 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
         <div className={`w-full flex flex-col ${isSent ? 'items-end' : 'items-start'} mb-2 group`}>
             {/* Meta Info */}
             <div className="flex items-center gap-3 mb-1 px-1">
-                {!isSent && <span className="font-montserrat text-[8.5px] text-amber-700 uppercase font-bold tracking-widest">{senderName}</span>}
-                <span className="font-montserrat text-[8.5px] text-slate-500 uppercase tracking-widest">{time}</span>
+                {!isSent && <span className="font-inter text-[8.5px] text-amber-700 font-bold tracking-widest">{senderName}</span>}
+                <span className="font-inter text-[8.5px] text-slate-500 tracking-widest">{time}</span>
                 {isSent && (
-                    <span className="font-montserrat text-[8.5px] text-slate-600 uppercase font-bold tracking-widest">
+                    <span className="font-inter text-[8.5px] text-slate-600 font-bold tracking-widest">
                         {(msg._id?.startsWith?.('temp-') || msg.id?.startsWith?.('temp-')) && msg.status === 'sending' ? 'Sending...' : 'You'}
                     </span>
                 )}
@@ -298,11 +298,11 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                                 <div className="w-7 h-7 rounded-full bg-red-100 flex items-center justify-center text-red-600 shrink-0">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                                 </div>
-                                <h3 className="font-montserrat font-bold text-xs tracking-wider uppercase text-slate-900">Delete?</h3>
+                                <h3 className="font-inter font-bold text-xs tracking-wider text-slate-900">Delete?</h3>
                             </div>
                             
                             {/* Alert Content */}
-                            <p className="font-montserrat text-[10px] text-slate-600 leading-relaxed mb-4">
+                            <p className="font-inter text-[10px] text-slate-600 leading-relaxed mb-4">
                                 Are you sure? This is permanent.
                             </p>
                             
@@ -310,7 +310,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                             <div className="flex justify-end gap-2">
                                 <button 
                                     onClick={(e) => { e.stopPropagation(); setShowDeleteConfirm(false); }}
-                                    className="px-3 py-1.5 text-[9px] uppercase font-montserrat tracking-widest text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 rounded-lg transition-all font-bold cursor-pointer"
+                                    className="px-3 py-1.5 text-[9px] font-inter tracking-widest text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 rounded-lg transition-all font-bold cursor-pointer"
                                 >
                                     Cancel
                                 </button>
@@ -321,7 +321,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                                         const mid = msg._id || msg.id;
                                         if (mid) dispatch(deleteMessage(mid));
                                     }}
-                                    className="px-3 py-1.5 text-[9px] uppercase font-montserrat tracking-widest text-white bg-red-600 hover:bg-red-700 rounded-lg transition-all font-black shadow-sm cursor-pointer"
+                                    className="px-3 py-1.5 text-[9px] font-inter tracking-widest text-white bg-red-600 hover:bg-red-700 rounded-lg transition-all font-black shadow-sm cursor-pointer"
                                 >
                                     Delete
                                 </button>
@@ -350,12 +350,12 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
  
                 {/* Reply Context */}
                 {repliedContent && (
-                    <div className="mb-2 p-2 bg-amber-50 border-l-2 border-amber-500 rounded-r-md text-[10px] font-montserrat flex items-center justify-between gap-3 overflow-hidden select-none">
+                    <div className="mb-2 p-2 bg-amber-50 border-l-2 border-amber-500 rounded-r-md text-[10px] font-inter flex items-center justify-between gap-3 overflow-hidden select-none">
                         <div className="min-w-0 flex-1">
-                            <span className="block font-bold text-[8px] uppercase tracking-wider text-amber-800 mb-0.5">
+                            <span className="block font-bold text-[8px] tracking-wider text-amber-800 mb-0.5">
                                 {repliedContent.name}
                             </span>
-                            <p className="text-[9.5px] text-slate-700 truncate font-montserrat leading-tight">
+                            <p className="text-[9.5px] text-slate-700 truncate font-inter leading-tight">
                                 {repliedContent.mediaText && <span className="text-slate-900 font-medium mr-1.5">{repliedContent.mediaText}</span>}
                                 {repliedContent.text}
                             </p>
@@ -370,7 +370,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
 
                 {/* Text Content */}
                 {(text || msg.message) && (
-                    <p className={`font-montserrat text-[11px] md:text-[12px] leading-normal break-all break-words whitespace-pre-wrap ${isSent ? 'text-slate-950 font-medium' : 'text-slate-900'}`}>
+                    <p className={`font-inter text-[11px] md:text-[12px] leading-normal break-all break-words whitespace-pre-wrap ${isSent ? 'text-slate-950 font-medium' : 'text-slate-900'}`}>
                         {text || msg.message}
                     </p>
                 )}
@@ -389,7 +389,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                                     className="w-full max-h-[160px] md:max-h-[180px] object-cover transition-transform duration-750 group-hover/img:scale-105"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover/img:opacity-100 transition-opacity p-4 flex flex-col justify-end pointer-events-none">
-                                    <p className="font-montserrat text-xs text-white truncate">{imageAttachments[0].name}</p>
+                                    <p className="font-inter text-xs text-white truncate">{imageAttachments[0].name}</p>
                                 </div>
                             </div>
                         ) : imageAttachments.length === 2 ? (
@@ -408,7 +408,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                                                 className="w-full h-full object-cover transition-transform duration-750 group-hover/img:scale-105"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover/img:opacity-100 transition-opacity p-3 flex flex-col justify-end pointer-events-none">
-                                                <p className="font-montserrat text-[10px] text-white truncate">{img.name}</p>
+                                                <p className="font-inter text-[10px] text-white truncate">{img.name}</p>
                                             </div>
                                         </div>
                                     );
@@ -426,7 +426,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                                         className="w-full h-full object-cover transition-transform duration-750 group-hover/img:scale-105"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover/img:opacity-100 transition-opacity p-3 flex flex-col justify-end pointer-events-none">
-                                        <p className="font-montserrat text-[10px] text-white truncate">{imageAttachments[0].name}</p>
+                                        <p className="font-inter text-[10px] text-white truncate">{imageAttachments[0].name}</p>
                                     </div>
                                 </div>
                                 {imageAttachments.slice(1, 3).map((img, idx) => {
@@ -443,7 +443,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                                                 className="w-full h-full object-cover transition-transform duration-750 group-hover/img:scale-105"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover/img:opacity-100 transition-opacity p-3 flex flex-col justify-end pointer-events-none">
-                                                <p className="font-montserrat text-[10px] text-white truncate">{img.name}</p>
+                                                <p className="font-inter text-[10px] text-white truncate">{img.name}</p>
                                             </div>
                                         </div>
                                     );
@@ -467,11 +467,11 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                                                 className="w-full h-full object-cover transition-transform duration-750 group-hover/img:scale-105"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover/img:opacity-100 transition-opacity p-3 flex flex-col justify-end pointer-events-none">
-                                                <p className="font-montserrat text-[10px] text-white truncate">{img.name}</p>
+                                                <p className="font-inter text-[10px] text-white truncate">{img.name}</p>
                                             </div>
                                             {isLast && hasMore && (
                                                 <div className="absolute inset-0 bg-black/70 flex items-center justify-center hover:bg-black/60 transition-colors">
-                                                    <span className="font-montserrat text-xl font-bold text-accent">+{imageAttachments.length - 4}</span>
+                                                    <span className="font-inter text-xl font-bold text-accent">+{imageAttachments.length - 4}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -508,8 +508,8 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
                                     </div>
                                     <div className="flex-1 min-w-0 pr-2">
-                                        <p className="font-montserrat text-[10px] text-white/90 truncate font-bold uppercase tracking-tight">{file.name}</p>
-                                        <p className="font-montserrat text-[8px] text-white/40 tracking-wider mt-0.5">{file.size}</p>
+                                        <p className="font-inter text-[10px] text-white/90 truncate font-bold tracking-tight">{file.name}</p>
+                                        <p className="font-inter text-[8px] text-white/40 tracking-wider mt-0.5">{file.size}</p>
                                     </div>
                                 </div>
                             );
@@ -523,7 +523,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
                 <div className="fixed inset-0 z-[9999] bg-black/95 flex flex-col justify-between select-none animate-in fade-in duration-200" onClick={() => setActiveImageIndex(null)}>
                     {/* Top controls bar */}
                     <div className="w-full flex items-center justify-between p-4 bg-gradient-to-b from-black/80 to-transparent z-10" onClick={e => e.stopPropagation()}>
-                        <span className="font-montserrat text-xs md:text-sm text-white/70 font-semibold uppercase tracking-wider">
+                        <span className="font-inter text-xs md:text-sm text-white/70 font-semibold tracking-wider">
                             Image {activeImageIndex + 1} of {imageAttachments.length}
                         </span>
                         <button 
@@ -578,7 +578,7 @@ const ChatMessage = ({ msg, isSent, onReply }) => {
 
                     {/* Bottom Info bar */}
                     <div className="w-full text-center p-4 bg-gradient-to-t from-black/80 to-transparent z-10" onClick={e => e.stopPropagation()}>
-                        <p className="font-montserrat text-xs text-white/50 truncate max-w-xl mx-auto">
+                        <p className="font-inter text-xs text-white/50 truncate max-w-xl mx-auto">
                             {imageAttachments[activeImageIndex].name || 'Image Attachment'}
                         </p>
                     </div>

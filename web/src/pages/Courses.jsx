@@ -6,7 +6,7 @@ import ProgramCourseCard from '../components/ProgramCourseCard'
 const Courses = () => {
   const dispatch = useDispatch()
   const { courses, loading } = useSelector((state) => state.courses)
-  const [activeFilter, setActiveFilter] = useState('ALL')
+  const [activeFilter, setActiveFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
@@ -22,13 +22,13 @@ const Courses = () => {
       const cat = c.categoryId?.name || c.category?.name || (typeof c.category === 'string' ? c.category : '')
       if (cat && cat.trim()) unique.add(cat.trim())
     })
-    return ['ALL', ...Array.from(unique)]
+    return ['All', ...Array.from(unique)]
   }, [courseList])
 
   const filteredCourses = useMemo(() => {
     return courseList.filter((c) => {
       const catName = (c.categoryId?.name || c.category?.name || (typeof c.category === 'string' ? c.category : '')).toLowerCase()
-      const matchesCat = activeFilter === 'ALL' || catName === activeFilter.toLowerCase()
+      const matchesCat = activeFilter === 'All' || catName === activeFilter.toLowerCase()
       const q = searchQuery.trim().toLowerCase()
       const matchesQuery =
         !q ||
@@ -67,7 +67,7 @@ const Courses = () => {
             aria-label="Search programs"
             className="w-full md:max-w-sm bg-white border border-[#0B315B]/15 rounded-xl px-4 py-2.5 text-sm text-[#0B315B] placeholder:text-slate-400 focus:border-[#14559A] outline-none shadow-2xs"
           />
-          <span className="font-inter text-xs font-bold uppercase tracking-wider text-[#14559A]">
+          <span className="font-inter text-xs font-bold tracking-wide text-[#14559A]">
             {filteredCourses.length} {filteredCourses.length === 1 ? 'Program' : 'Programs'} Available
           </span>
         </div>

@@ -515,20 +515,20 @@ const DashboardMessages = () => {
                     <div className="p-6 space-y-5">
                         <div className="flex items-center justify-between">
                             <h1 className="text-xl md:text-2xl font-bold text-slate-900">{t('messagesTitle') || 'Messages'}</h1>
-                            <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider">{t('activeChats') || 'Active chats:'} {rooms.length}</div>
+                            <div className="text-[11px] text-slate-500 font-semibold tracking-wider">{t('activeChats') || 'Active chats:'} {rooms.length}</div>
                         </div>
 
                         {/* Tabs */}
                         <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
                             <button
                                 onClick={() => setActiveTab('chats')}
-                                className={`flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${activeTab === 'chats' ? 'bg-accent text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'}`}
+                                className={`flex-1 py-2 rounded-lg text-xs font-bold tracking-wider transition-all cursor-pointer ${activeTab === 'chats' ? 'bg-accent text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'}`}
                             >
                                 {t('chatsTab') || 'CHATS'}
                             </button>
                             <button
                                 onClick={() => setActiveTab('groups')}
-                                className={`flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${activeTab === 'groups' ? 'bg-accent text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'}`}
+                                className={`flex-1 py-2 rounded-lg text-xs font-bold tracking-wider transition-all cursor-pointer ${activeTab === 'groups' ? 'bg-accent text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'}`}
                             >
                                 {t('groupsTab') || 'GROUPS'}
                             </button>
@@ -550,13 +550,13 @@ const DashboardMessages = () => {
                         <div className="flex border-b border-slate-200 mt-2">
                             <button
                                 onClick={() => setFilterTab('all')}
-                                className={`flex-1 pb-2.5 text-center text-xs uppercase tracking-wider transition-all border-b-2 cursor-pointer ${filterTab === 'all' ? 'border-accent text-accent font-bold' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
+                                className={`flex-1 pb-2.5 text-center text-xs tracking-wider transition-all border-b-2 cursor-pointer ${filterTab === 'all' ? 'border-accent text-accent font-bold' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
                             >
                                 {t('allFilter') || 'ALL'}
                             </button>
                             <button
                                 onClick={() => setFilterTab('unread')}
-                                className={`flex-1 pb-2.5 text-center text-xs uppercase tracking-wider transition-all border-b-2 cursor-pointer ${filterTab === 'unread' ? 'border-accent text-accent font-bold' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
+                                className={`flex-1 pb-2.5 text-center text-xs tracking-wider transition-all border-b-2 cursor-pointer ${filterTab === 'unread' ? 'border-accent text-accent font-bold' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
                             >
                                 {t('unreadFilter') || 'UNREAD'} {sidebarChats.filter(c => c.unread > 0).length > 0 && `(${sidebarChats.filter(c => c.unread > 0).length})`}
                             </button>
@@ -578,7 +578,7 @@ const DashboardMessages = () => {
                                 <p className="text-xs text-red-500/80 leading-relaxed mb-3">{chatState.error}</p>
                                 <button
                                     onClick={() => dispatch(fetchChatRooms())}
-                                    className="w-full py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
+                                    className="w-full py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-xs font-bold tracking-wider transition-all"
                                 >
                                     {t('retryBtn') || 'RETRY'}
                                 </button>
@@ -591,7 +591,7 @@ const DashboardMessages = () => {
                                 <p className="text-xs text-amber-600 leading-relaxed mb-3">{chatState.socketError}</p>
                                 <button
                                     onClick={() => dispatch(connectSocket())}
-                                    className="w-full py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
+                                    className="w-full py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-xs font-bold tracking-wider transition-all"
                                 >
                                     {t('reconnectBtn') || 'RECONNECT'}
                                 </button>
@@ -638,7 +638,7 @@ const DashboardMessages = () => {
 
                     {/* Notification Toast */}
                     {chatState.notification && (
-                        <div className={`absolute top-0 left-0 right-0 z-50 px-4 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-between animate-in slide-in-from-top-2 duration-300 ${chatState.notification.type === 'success' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>
+                        <div className={`absolute top-0 left-0 right-0 z-50 px-4 py-3 text-xs font-bold tracking-wider flex items-center justify-between animate-in slide-in-from-top-2 duration-300 ${chatState.notification.type === 'success' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>
                             <span>{chatState.notification.message}</span>
                             <button onClick={() => dispatch(clearNotification())} className="p-1 hover:opacity-70 transition-opacity">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6L6 18M6 6l12 12" /></svg>
@@ -671,7 +671,7 @@ const DashboardMessages = () => {
                                         <div className={`w-2 h-2 rounded-full animate-pulse ${chatState.socketConnected ? 'bg-green-500' :
                                             chatState.socketLoading ? 'bg-amber-500' : 'bg-red-500'
                                             }`} />
-                                        <span className={`text-[10px] uppercase tracking-wider font-bold ${chatState.socketConnected ? 'text-green-700' :
+                                        <span className={`text-[10px] tracking-wider font-bold ${chatState.socketConnected ? 'text-green-700' :
                                             chatState.socketLoading ? 'text-amber-700' : 'text-red-600'
                                             }`}>
                                             {chatState.socketConnected ? (t('online') || 'Online') :
@@ -687,10 +687,10 @@ const DashboardMessages = () => {
                                 <div className="relative">
                                     <button
                                         onClick={() => setShowParticipants(!showParticipants)}
-                                        className="flex items-center gap-2 text-slate-700 hover:text-slate-950 transition-colors px-4 py-2 hover:bg-slate-100 rounded-xl border border-slate-200 font-jetbrains text-xs font-bold uppercase tracking-wider"
+                                        className="flex items-center gap-2 text-slate-700 hover:text-slate-950 transition-colors px-4 py-2 hover:bg-slate-100 rounded-xl border border-slate-200 font-inter text-xs font-bold tracking-wider"
                                     >
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                                        <span className="font-jetbrains text-xs uppercase font-bold tracking-wider">{t('participants') || 'PARTICIPANTS'}</span>
+                                        <span className="font-inter text-xs font-bold tracking-wider">{t('participants') || 'PARTICIPANTS'}</span>
                                     </button>
                                     {showParticipants && (
                                         <>
@@ -698,7 +698,7 @@ const DashboardMessages = () => {
                                             <div className="absolute right-0 top-full mt-2 w-72 bg-[#151515] border border-white/10 shadow-2xl z-50">
                                                 <div className="p-3 border-b border-white/5 space-y-2">
                                                     <div className="flex items-center justify-between">
-                                                        <span className="font-montserrat text-xs text-accent uppercase tracking-wider font-bold">Participants ({(selectedRoom?.participants || []).length})</span>
+                                                        <span className="font-inter text-xs text-accent tracking-wider font-bold">Participants ({(selectedRoom?.participants || []).length})</span>
                                                     </div>
                                                     <div className="relative">
                                                         <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/30" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
@@ -707,7 +707,7 @@ const DashboardMessages = () => {
                                                             value={participantSearch}
                                                             onChange={(e) => { setParticipantSearch(e.target.value); setShowAllParticipants(true); }}
                                                             placeholder="Search participants..."
-                                                            className="w-full bg-white/[0.05] border border-white/10 rounded-none py-1.5 pl-8 pr-2 outline-none font-montserrat text-[11px] text-white placeholder:text-white/30"
+                                                            className="w-full bg-white/[0.05] border border-white/10 rounded-none py-1.5 pl-8 pr-2 outline-none font-inter text-[11px] text-white placeholder:text-white/30"
                                                         />
                                                     </div>
                                                 </div>
@@ -725,7 +725,7 @@ const DashboardMessages = () => {
                                                                     <div className="w-8 h-8 rounded-none bg-accent/10 flex items-center justify-center text-accent border border-accent/20 text-xs font-bold shrink-0">
                                                                         {(p.fullName || p.name || '?').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                                                                     </div>
-                                                                    <span className="font-montserrat text-xs text-white/80 truncate">{p.fullName || p.name || p.email || 'Unknown'}</span>
+                                                                    <span className="font-inter text-xs text-white/80 truncate">{p.fullName || p.name || p.email || 'Unknown'}</span>
                                                                 </div>
                                                                 {p._id !== authUser?._id && (
                                                                     <button
@@ -746,7 +746,7 @@ const DashboardMessages = () => {
                                                     {!showAllParticipants && (selectedRoom?.participants || []).length > 5 && (
                                                         <button
                                                             onClick={() => setShowAllParticipants(true)}
-                                                            className="w-full py-2.5 text-center font-montserrat text-[11px] text-accent hover:bg-white/[0.02] uppercase tracking-wider transition-all border-t border-white/5"
+                                                            className="w-full py-2.5 text-center font-inter text-[11px] text-accent hover:bg-white/[0.02] tracking-wider transition-all border-t border-white/5"
                                                         >
                                                             Show all ({(selectedRoom?.participants || []).length})
                                                         </button>
@@ -759,7 +759,7 @@ const DashboardMessages = () => {
                             )}
                             <button className="hidden md:flex items-center gap-2 text-red-500/30 hover:text-red-500 transition-colors group px-4 py-2 hover:bg-red-500/5 rounded-none border border-white/5">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
-                                <span className="font-montserrat text-xs uppercase font-bold tracking-wider">Clear Chat</span>
+                                <span className="font-inter text-xs font-bold tracking-wider">Clear Chat</span>
                             </button>
                         </div>
                     </div>
@@ -791,7 +791,7 @@ const DashboardMessages = () => {
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 9V4l1 1V2H7v3l1-1v5L6 12v2h5v7l1 1 1-1v-7h5v-2l-2-3z" /></svg>
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <p className="font-montserrat text-xs text-white/80 truncate">
+                                        <p className="font-inter text-xs text-white/80 truncate">
                                             {messagesForSelected.filter(m => m.isPinned).pop().message || 'Pinned Message'}
                                         </p>
                                     </div>
@@ -853,8 +853,8 @@ const DashboardMessages = () => {
                                 <div className="w-16 h-16 bg-white/5 rounded-none flex items-center justify-center mb-4 border border-white/5">
                                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
                                 </div>
-                                <p className="font-montserrat text-sm text-normal">Select a conversation to start messaging</p>
-                                <p className="font-montserrat text-[11px] text-white/50 mt-1.5">Your messages are secure</p>
+                                <p className="font-inter text-sm text-normal">Select a conversation to start messaging</p>
+                                <p className="font-inter text-[11px] text-white/50 mt-1.5">Your messages are secure</p>
                             </div>
                         )}
                     </div>
@@ -862,7 +862,7 @@ const DashboardMessages = () => {
                     {/* Typing Indicator */}
                     <div className="px-6 md:px-10">
                         {(chatState.typingUsers && chatState.typingUsers[selectedChat] && chatState.typingUsers[selectedChat].length > 0) && (
-                            <div className="text-[11px] text-accent font-montserrat italic mb-2">{
+                            <div className="text-[11px] text-accent font-inter mb-2">{
                                 (() => {
                                     const ids = chatState.typingUsers[selectedChat];
                                     const room = rooms.find(r => r._id === selectedChat) || {};
@@ -883,8 +883,8 @@ const DashboardMessages = () => {
                                 <div className="flex items-center gap-3 overflow-hidden">
                                     <div className="w-1 bg-amber-500 h-6 rounded-full" />
                                     <div className="min-w-0">
-                                        <p className="text-[10px] text-amber-800 font-bold uppercase font-jetbrains">Replying to {replyingTo.senderName || 'Message'}</p>
-                                        <p className="text-[11px] text-slate-600 truncate font-jetbrains">{replyingTo.message || replyingTo.text || 'Attachment'}</p>
+                                        <p className="text-[10px] text-amber-800 font-bold font-inter">Replying to {replyingTo.senderName || 'Message'}</p>
+                                        <p className="text-[11px] text-slate-600 truncate font-inter">{replyingTo.message || replyingTo.text || 'Attachment'}</p>
                                     </div>
                                 </div>
                                 <button onClick={() => setReplyingTo(null)} className="p-2 hover:bg-slate-200/60 rounded-full text-slate-400 hover:text-slate-700 transition-all">
@@ -897,7 +897,7 @@ const DashboardMessages = () => {
                             <div className="flex flex-wrap gap-2 mb-3 animate-reveal-message">
                                 {attachments.map((file, i) => (
                                     <div key={i} className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 flex items-center gap-2">
-                                        <span className="font-jetbrains text-[11px] text-amber-900 font-bold uppercase truncate max-w-[100px]">{file.name}</span>
+                                        <span className="font-inter text-[11px] text-amber-900 font-bold truncate max-w-[100px]">{file.name}</span>
                                         <button onClick={() => setAttachments(prev => prev.filter((_, idx) => idx !== i))} className="text-amber-600 hover:text-red-600 transition-colors">
                                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6L6 18M6 6l12 12" /></svg>
                                         </button>
@@ -911,7 +911,7 @@ const DashboardMessages = () => {
                             {showEmojiPicker && (
                                 <div className="absolute bottom-full mb-4 left-0 bg-white border border-slate-200 rounded-2xl p-3 shadow-2xl w-72 md:w-85 z-50">
                                     <div className="flex justify-between items-center mb-3 pb-2 border-b border-slate-100">
-                                        <span className="font-jetbrains text-[11px] text-amber-800 uppercase tracking-wider font-bold">Select Emoji</span>
+                                        <span className="font-inter text-[11px] text-amber-800 tracking-wider font-bold">Select Emoji</span>
                                         <button onClick={() => setShowEmojiPicker(false)} className="text-slate-400 hover:text-slate-700 transition-colors">
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6L6 18M6 6l12 12" /></svg>
                                         </button>
@@ -941,7 +941,7 @@ const DashboardMessages = () => {
 
                                     <div className="flex items-center gap-2">
                                         <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-sm" />
-                                        <span className="font-jetbrains text-xs font-bold text-slate-900 min-w-[35px]">{formatTime(recordingTime)}</span>
+                                        <span className="font-inter text-xs font-bold text-slate-900 min-w-[35px]">{formatTime(recordingTime)}</span>
                                     </div>
 
                                     {/* Waveform Visualization */}
@@ -994,7 +994,7 @@ const DashboardMessages = () => {
                                         onChange={handleInputChange}
                                         onKeyPress={(e) => e.key === 'Enter' && (handleSendMessage(), (() => { clearTimeout(typingTimeoutRef.current); import('../services/socketService').then(m => { try { m.default.socket && m.default.socket.emit('typing_stop', { roomId: selectedChat }) } catch (e) { } }).catch(() => { }); })())}
                                         placeholder={t('typeMessage') || 'Type a message...'}
-                                        className="flex-1 bg-transparent py-2 outline-none font-jetbrains text-xs text-slate-900 placeholder:text-slate-400"
+                                        className="flex-1 bg-transparent py-2 outline-none font-inter text-xs text-slate-900 placeholder:text-slate-400"
                                     />
 
                                     <div className="flex items-center gap-1 md:gap-1.5 pr-1">

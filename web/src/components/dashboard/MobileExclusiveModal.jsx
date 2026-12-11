@@ -54,10 +54,10 @@ const MobileExclusiveModal = ({ isOpen, onClose }) => {
 
                 {/* Text Content */}
                 <div className="space-y-4">
-                    <h2 className="font-newsreader italic text-3xl md:text-4xl text-normal font-extralight tracking-tight">
+                    <h2 className="font-inter text-3xl md:text-4xl text-normal font-extralight tracking-tight">
                         Mobile Exclusive <span className="text-accent">Content</span>
                     </h2>
-                    <p className="font-jetbrains text-[11px] text-description/80 uppercase tracking-widest leading-[2]">
+                    <p className="font-inter text-[11px] text-description/80 tracking-widest leading-[2]">
                         This tactical transmission is restricted to mobile architecture. 
                         <span className="block mt-2 text-accent/80 font-black decoration-accent/20 underline underline-offset-4">Download our app now to continue!</span>
                     </p>
@@ -65,7 +65,7 @@ const MobileExclusiveModal = ({ isOpen, onClose }) => {
 
                 {/* Actions */}
                 <div className="space-y-6 pt-4">
-                    <button className="w-full bg-accent text-dark py-5 rounded-2xl font-montserrat text-[14px] font-black uppercase tracking-[0.4em] flex items-center justify-center gap-3 hover:scale-[1.03] active:scale-95 transition-all shadow-[0_15px_40px_rgba(139, 92, 246,0.15)] group/btn relative overflow-hidden">
+                    <button className="w-full bg-accent text-dark py-5 rounded-2xl font-inter text-[14px] font-black tracking-[0.4em] flex items-center justify-center gap-3 hover:scale-[1.03] active:scale-95 transition-all shadow-[0_15px_40px_rgba(139, 92, 246,0.15)] group/btn relative overflow-hidden">
                         <div className="absolute inset-0 bg-white/20 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-in-out skew-x-12" />
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
                         Download App
@@ -73,7 +73,7 @@ const MobileExclusiveModal = ({ isOpen, onClose }) => {
                     
                     <button 
                         onClick={handleClose}
-                        className="font-jetbrains text-[9px] text-description/30 uppercase tracking-[0.6em] hover:text-accent transition-colors font-black block mx-auto underline underline-offset-8 decoration-white/5 hover:decoration-accent/20"
+                        className="font-inter text-[9px] text-description/30 tracking-[0.6em] hover:text-accent transition-colors font-black block mx-auto underline underline-offset-8 decoration-white/5 hover:decoration-accent/20"
                     >
                         Close Dispatch
                     </button>
@@ -81,7 +81,7 @@ const MobileExclusiveModal = ({ isOpen, onClose }) => {
 
                 {/* Security Tag */}
                 <div className="pt-4 border-t border-white/5 opacity-20">
-                    <p className="font-jetbrains text-[7px] uppercase tracking-[0.8em]">End of Transmission // Protocol 7-B</p>
+                    <p className="font-inter text-[7px] tracking-[0.8em]">End of Transmission // Protocol 7-B</p>
                 </div>
             </div>
         </div>

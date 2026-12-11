@@ -301,19 +301,19 @@ const DashboardLiveClasses = () => {
                                 {/* Information Chips */}
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2 border-y border-slate-100 py-5">
                                     <div className="space-y-1">
-                                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Start Time</p>
+                                        <p className="text-xs font-semibold text-slate-500 tracking-wider">Start Time</p>
                                         <p className="text-base font-bold text-slate-900">
                                             {new Date(activeMeeting.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         </p>
                                     </div>
                                     <div className="space-y-1">
-                                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Duration</p>
+                                        <p className="text-xs font-semibold text-slate-500 tracking-wider">Duration</p>
                                         <p className="text-base font-bold text-slate-900">
                                             {activeMeeting.duration || 60} Minutes
                                         </p>
                                     </div>
                                     <div className="space-y-1 col-span-2 sm:col-span-1">
-                                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Meeting ID / Passcode</p>
+                                        <p className="text-xs font-semibold text-slate-500 tracking-wider">Meeting ID / Passcode</p>
                                         <p className="text-sm font-semibold text-slate-800 font-mono">
                                             {activeMeeting.id} <span className="text-slate-400">/</span> <span className="text-accent">{activeMeeting.password || 'None'}</span>
                                         </p>

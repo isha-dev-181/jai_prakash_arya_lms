@@ -225,17 +225,6 @@ const IndustryChallengeSection = () => {
               ))}
             </div>
 
-            {/* Floating mentoring icon badge */}
-            <div className="hidden sm:flex absolute -top-3 -left-3 z-20 w-13 h-13 rounded-full bg-white border border-[#0B315B]/10 shadow-lg items-center justify-center">
-              <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">
-                <circle cx="12" cy="8" r="2.8" className="stroke-[#0B315B]" strokeWidth="1.8" />
-                <path d="M7 18.5a5 5 0 0110 0" className="stroke-[#0B315B]" strokeWidth="1.8" strokeLinecap="round" />
-                <circle cx="6" cy="10" r="2" className="stroke-[#14559A]" strokeWidth="1.6" />
-                <circle cx="18" cy="10" r="2" className="stroke-[#14559A]" strokeWidth="1.6" />
-                <path d="M4.5 5.5l1.5 1.2M19.5 5.5L18 6.7" className="stroke-[#D6A63D]" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </div>
-
             <div className="relative z-10 rounded-3xl overflow-hidden shadow-xl border-4 border-white aspect-[16/10] bg-white">
               <img
                 src="/images/mentoring-session.jpg"

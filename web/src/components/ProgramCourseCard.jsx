@@ -46,7 +46,7 @@ const ProgramCourseCard = ({ course, className = '' }) => {
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0B315B]/10 to-[#14559A]/15 text-xs font-bold uppercase tracking-wider text-[#0B315B]/50">
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0B315B]/10 to-[#14559A]/15 text-xs font-bold tracking-wide text-[#0B315B]/50">
               No Banner
             </div>
           )}
@@ -54,14 +54,14 @@ const ProgramCourseCard = ({ course, className = '' }) => {
 
           {/* Top-left Category Pill (only when present on course) */}
           {categoryName && (
-            <span className="absolute top-3.5 left-3.5 max-w-[70%] truncate px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/95 text-[#0B315B] shadow-xs backdrop-blur-xs">
+            <span className="absolute top-3.5 left-3.5 max-w-[70%] truncate px-3 py-1 rounded-full text-[10px] font-bold tracking-wide bg-white/95 text-[#0B315B] shadow-xs backdrop-blur-xs">
               {sanitizeDisplay(categoryName)}
             </span>
           )}
 
           {/* Top-right Live / Featured Badge (only when enabled on course) */}
           {(course.isLive || course.isFeatured) && (
-            <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#0B315B] text-[#D6A63D] shadow-xs">
+            <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide bg-[#0B315B] text-[#D6A63D] shadow-xs">
               {course.isLive ? 'Live' : 'Featured'}
             </span>
           )}

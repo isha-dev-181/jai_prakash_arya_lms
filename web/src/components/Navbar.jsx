@@ -279,7 +279,7 @@ const Navbar = ({ isLoaded }) => {
                 <span className="font-inter text-sm md:text-base font-black tracking-tight text-[#0B315B] leading-tight whitespace-nowrap">
                   Dr. Jai Prakash Arya
                 </span>
-                <span className="font-inter text-[9px] text-[#D6A63D] font-bold uppercase tracking-[0.14em] leading-none">
+                <span className="font-inter text-[9px] text-[#D6A63D] font-bold tracking-[0.12em] leading-none">
                   Learn. Grow. Lead.
                 </span>
               </div>
@@ -361,7 +361,7 @@ const Navbar = ({ isLoaded }) => {
                 <span className="font-inter text-base sm:text-lg font-black tracking-tight text-[#0B315B] leading-tight">
                   Dr. Jai Prakash Arya
                 </span>
-                <span className="font-inter text-[10px] text-[#D6A63D] font-bold uppercase tracking-[0.14em] leading-none">
+                <span className="font-inter text-[10px] text-[#D6A63D] font-bold tracking-[0.12em] leading-none">
                   Learn. Grow. Lead.
                 </span>
               </div>
@@ -434,8 +434,8 @@ const Navbar = ({ isLoaded }) => {
                   ))}
                 </div>
                 <div className="flex flex-col gap-1.5 items-center text-center w-full">
-                  <p className="font-jetbrains text-[9px] tracking-[0.25em] text-[#D6A63D] uppercase whitespace-normal font-bold">Learn. Grow. Lead.</p>
-                  <p className="font-jetbrains text-[8px] tracking-[0.1em] text-slate-500 uppercase whitespace-normal font-semibold">© 2026 Dr. Jai Prakash Arya</p>
+                  <p className="font-inter text-[10px] tracking-[0.15em] text-[#D6A63D] whitespace-normal font-bold">Learn. Grow. Lead.</p>
+                  <p className="font-inter text-[10px] tracking-wide text-slate-500 whitespace-normal font-semibold">© 2026 Dr. Jai Prakash Arya</p>
                 </div>
               </div>
             </div>

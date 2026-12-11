@@ -126,7 +126,7 @@ const CreateTopicModal = ({ isOpen, onClose, onSubmit }) => {
           {/* Section: Title Input */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <label className="text-xs font-bold text-slate-700 tracking-wider">
                 Topic Title <span className="text-red-500">*</span>
               </label>
               <span className="text-[11px] text-slate-400 font-medium">{title.length}/100</span>
@@ -143,7 +143,7 @@ const CreateTopicModal = ({ isOpen, onClose, onSubmit }) => {
           {/* Section: Content Editor */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <label className="text-xs font-bold text-slate-700 tracking-wider">
                 Discussion Details <span className="text-red-500">*</span>
               </label>
               <span className="text-[11px] text-slate-400 font-medium">{content.length}/2000</span>
@@ -158,7 +158,7 @@ const CreateTopicModal = ({ isOpen, onClose, onSubmit }) => {
 
           {/* Section: Dynamic Tags Selector */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <label className="text-xs font-bold text-slate-700 tracking-wider">
               Tags <span className="text-slate-400 font-normal normal-case">(Select up to 5)</span>
             </label>
             <div className="flex flex-wrap gap-2 pt-1">
@@ -181,7 +181,7 @@ const CreateTopicModal = ({ isOpen, onClose, onSubmit }) => {
 
           {/* Section: File Attachment */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <label className="text-xs font-bold text-slate-700 tracking-wider">
               Attachments <span className="text-slate-400 font-normal normal-case">(Optional)</span>
             </label>
 

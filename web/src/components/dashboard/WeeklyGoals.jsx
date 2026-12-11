@@ -20,11 +20,11 @@ const WeeklyGoals = () => {
   const offset = circumference - (percentage / 100) * circumference
 
   return (
-    <div className="p-8 border border-slate-200/80 bg-white rounded-2xl shadow-sm flex flex-col items-center justify-between space-y-6 h-full relative overflow-hidden">
+    <div className="p-8 border border-[#0B315B]/10 bg-white rounded-3xl shadow-xs flex flex-col items-center justify-between space-y-6 h-full relative overflow-hidden font-inter">
       
       <div className="text-center space-y-1">
-         <h3 className="font-newsreader italic text-3xl text-slate-900 font-bold tracking-tight">{t('weeklyGoalsTitle')}</h3>
-         <p className="font-jetbrains text-xs text-amber-800 uppercase tracking-widest font-black italic">{t('focusConsistency')}</p>
+         <h3 className="font-inter text-2xl text-[#0B315B] font-extrabold tracking-tight">{t('weeklyGoalsTitle')}</h3>
+         <p className="font-inter text-xs text-[#14559A] font-semibold">{t('focusConsistency')}</p>
       </div>
 
       <div className="relative w-40 h-40 flex items-center justify-center my-2">
@@ -41,27 +41,27 @@ const WeeklyGoals = () => {
               strokeDasharray={circumference}
               strokeDashoffset={offset}
               strokeLinecap="round"
-              className="text-amber-500 transition-all duration-1000 ease-out"
+              className="text-[#0B315B] transition-all duration-1000 ease-out"
             />
          </svg>
          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-jetbrains text-3xl font-black text-slate-900 tracking-tighter">{percentage}%</span>
-            <span className="font-jetbrains text-[8px] text-slate-500 uppercase tracking-widest font-bold mt-1">{t('completed')}</span>
+            <span className="font-inter text-3xl font-extrabold text-[#0B315B] tracking-tight">{percentage}%</span>
+            <span className="font-inter text-xs text-slate-500 font-semibold mt-0.5">{t('completed')}</span>
          </div>
       </div>
 
-      <div className="w-full grid grid-cols-2 gap-3 text-center border-t border-slate-100 pt-4">
+      <div className="w-full grid grid-cols-2 gap-3 text-center border-t border-[#0B315B]/10 pt-4">
          <div>
-            <span className="font-jetbrains text-[9px] text-slate-500 uppercase tracking-widest block font-bold mb-0.5">{t('enrolledCourses')}</span>
-            <span className="font-jetbrains text-lg font-black text-slate-900">{enrolledCourses}</span>
+            <span className="font-inter text-xs text-slate-500 block font-semibold mb-0.5">{t('enrolledCourses')}</span>
+            <span className="font-inter text-lg font-extrabold text-[#0B315B]">{enrolledCourses}</span>
          </div>
          <div>
-            <span className="font-jetbrains text-[9px] text-slate-500 uppercase tracking-widest block font-bold mb-0.5">{t('completed')}</span>
-            <span className="font-jetbrains text-lg font-black text-amber-700">{completedCourses}</span>
+            <span className="font-inter text-xs text-slate-500 block font-semibold mb-0.5">{t('completed')}</span>
+            <span className="font-inter text-lg font-extrabold text-[#14559A]">{completedCourses}</span>
          </div>
       </div>
       
-      <button className="font-jetbrains text-xs text-amber-800 font-black uppercase tracking-wider hover:text-amber-900 transition-colors pt-1">
+      <button className="font-inter text-xs text-[#0B315B] font-bold hover:text-[#14559A] transition-colors pt-1">
         Edit Goals
       </button>
     </div>

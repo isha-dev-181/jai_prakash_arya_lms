@@ -11,8 +11,13 @@ const CourseCard = ({ item, className = '', variant = 'course' }) => {
       {/* Image Wrapper */}
       <div className="relative overflow-hidden mb-5 aspect-[16/10] bg-slate-100 rounded-xl shrink-0">
         <img 
-          src={item.image} 
+          src={item.image || '/herocard.png'} 
           alt={sanitizeDisplay(item.title)}
+          onError={(e) => {
+            if (e.currentTarget.dataset.fallbackApplied) return
+            e.currentTarget.dataset.fallbackApplied = '1'
+            e.currentTarget.src = '/herocard.png'
+          }}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         {item.isNew && (

@@ -119,7 +119,7 @@ const DashboardAssignment = () => {
 
     if (detailLoading) {
         return (
-            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center space-y-4">
+            <div className="min-h-screen bg-[#F3F6FB] font-inter flex flex-col items-center justify-center space-y-4">
                 <div className="w-10 h-10 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
             </div>
         );
@@ -284,7 +284,7 @@ const DashboardAssignment = () => {
 
                                     <div className="space-y-5">
                                         <div className="space-y-2">
-                                            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                            <label className="text-xs font-bold text-slate-700">
                                                 Written Response
                                             </label>
                                             <textarea 
@@ -296,7 +296,7 @@ const DashboardAssignment = () => {
                                         </div>
 
                                         <div className="space-y-2">
-                                            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                            <label className="text-xs font-bold text-slate-700">
                                                 File Attachments (Optional)
                                             </label>
                                             <div 
@@ -397,7 +397,7 @@ const DashboardAssignment = () => {
 
                                                     {sub.feedback && (
                                                         <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
-                                                            <p className="text-xs font-bold text-accent uppercase tracking-wider">Instructor Feedback</p>
+                                                            <p className="text-xs font-bold text-[#0B315B]">Instructor Feedback</p>
                                                             <p className="text-sm text-slate-700">{sub.feedback}</p>
                                                         </div>
                                                     )}

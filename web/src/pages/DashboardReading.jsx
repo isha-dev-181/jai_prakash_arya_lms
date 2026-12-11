@@ -35,7 +35,7 @@ const DashboardReading = () => {
 
     if (detailLoading) {
         return (
-            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center space-y-4">
+            <div className="min-h-screen bg-[#F3F6FB] font-inter flex flex-col items-center justify-center space-y-4">
                 <div className="w-12 h-12 border-4 border-blue-100 border-t-accent rounded-full animate-spin" />
             </div>
         );
@@ -50,7 +50,7 @@ const DashboardReading = () => {
                     </div>
                     <h2 className="text-2xl font-bold text-slate-900">Reading Material Not Found</h2>
                     <p className="text-xs text-slate-500">The requested reading session could not be loaded.</p>
-                    <Link to="/dashboard/my-courses" className="inline-block px-6 py-2.5 bg-accent hover:bg-blue-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition-all">Back to Courses</Link>
+                    <Link to="/dashboard/my-courses" className="inline-block px-6 py-2.5 bg-[#0B315B] hover:bg-[#14559A] text-white rounded-xl text-xs font-semibold transition-all">Back to Courses</Link>
                 </div>
             </div>
         );
@@ -88,7 +88,7 @@ const DashboardReading = () => {
                     <article className="space-y-8">
                         {reading.summary && (
                             <div className="p-6 bg-blue-50/60 border border-blue-200 rounded-2xl space-y-2">
-                                <h3 className="text-xs font-bold text-accent uppercase tracking-wider">Summary</h3>
+                                <h3 className="text-xs font-bold text-[#0B315B]">Summary</h3>
                                 <div className="text-sm text-slate-700 leading-relaxed font-normal">
                                     {reading.summary}
                                 </div>
@@ -106,7 +106,7 @@ const DashboardReading = () => {
                     {/* Resources & Attachments */}
                     {reading.attachments && reading.attachments.length > 0 && (
                         <div className="pt-8 space-y-4 border-t border-slate-200/80">
-                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Resource Attachments</h3>
+                            <h3 className="text-xs font-bold text-slate-500">Resource Attachments</h3>
                             
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 {reading.attachments.map((file, index) => (

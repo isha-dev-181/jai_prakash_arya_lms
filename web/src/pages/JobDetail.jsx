@@ -37,7 +37,7 @@ const JobDetail = () => {
 
   if (loading || !currentJob) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F3F6FB] font-inter flex items-center justify-center">
         <div className="w-10 h-10 border-3 border-accent/20 border-t-accent rounded-full animate-spin" />
       </div>
     )
@@ -54,7 +54,7 @@ const JobDetail = () => {
   const isOwner = user?._id === currentJob?.createdBy?._id
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-slate-50 pb-20">
+    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] font-inter pb-20">
       <DashboardHeader />
 
       <main className="pt-28 pb-16 px-4 md:px-8 max-w-7xl mx-auto space-y-8">
@@ -76,10 +76,10 @@ const JobDetail = () => {
           <div className="lg:col-span-8 space-y-8">
             <div className="bg-white rounded-2xl border border-slate-200/80 p-8 shadow-sm space-y-6 job-detail-reveal">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="px-3 py-1 bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold uppercase tracking-wider rounded-lg">
+                <span className="px-3 py-1 bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold tracking-wider rounded-lg">
                   {currentJob.category?.replace('-', ' ')}
                 </span>
-                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
+                <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                   currentJob.isAdminApproved 
                     ? 'border border-emerald-200 text-emerald-700 bg-emerald-50' 
                     : 'border border-amber-200 text-amber-700 bg-amber-50'
@@ -98,7 +98,7 @@ const JobDetail = () => {
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/80 p-8 shadow-sm space-y-4 job-detail-reveal">
-              <h3 className="text-base font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-slate-900 tracking-wide border-b border-slate-100 pb-3">
                 Job Description
               </h3>
               <div className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
@@ -108,7 +108,7 @@ const JobDetail = () => {
 
             {/* Required Skills */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-8 shadow-sm space-y-4 job-detail-reveal">
-               <h3 className="text-base font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-3">
+               <h3 className="text-base font-bold text-slate-900 tracking-wide border-b border-slate-100 pb-3">
                  Required Skill Set
                </h3>
                
@@ -128,7 +128,7 @@ const JobDetail = () => {
           {/* Sidebar Summary */}
           <div className="lg:col-span-4 space-y-6">
             <div className="bg-white rounded-2xl border border-slate-200/80 p-6 md:p-8 shadow-sm space-y-6 job-detail-reveal">
-              <h3 className="text-base font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-slate-900 tracking-wide border-b border-slate-100 pb-3">
                 Job Summary
               </h3>
 
@@ -168,12 +168,12 @@ const JobDetail = () => {
                 {isOwner ? (
                   <button 
                     onClick={() => setIsEditModalOpen(true)}
-                    className="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
+                    className="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 py-3.5 rounded-xl text-xs font-bold tracking-wider transition-all"
                   >
                     Edit Job Post
                   </button>
                 ) : (
-                  <button className="w-full bg-accent hover:bg-accent/90 text-white py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all">
+                  <button className="w-full bg-accent hover:bg-accent/90 text-white py-3.5 rounded-xl text-xs font-bold tracking-wider shadow-sm transition-all">
                     Apply for this position
                   </button>
                 )}

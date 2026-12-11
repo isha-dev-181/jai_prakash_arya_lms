@@ -146,7 +146,7 @@ const RefundModal = ({ enrollment, onClose, onRefundSuccess }) => {
           {/* COURSE CONTEXT CARD */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected Program</span>
+              <span className="text-[10px] font-bold tracking-wider text-slate-400">Selected Program</span>
               <p className="text-sm font-extrabold text-slate-900 leading-snug">
                 {enrollment?.course?.title || 'Corporate Loan & Credit Analysis Mastery Course'}
               </p>
@@ -155,7 +155,7 @@ const RefundModal = ({ enrollment, onClose, onRefundSuccess }) => {
               </p>
             </div>
             <div className="text-right">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Amount</span>
+              <span className="text-[10px] font-bold tracking-wider text-slate-400">Amount</span>
               <p className="text-base font-black text-slate-900">
                 {pricePaid > 0 ? `₹${pricePaid.toLocaleString()}` : 'FREE (₹0)'}
               </p>
@@ -166,7 +166,7 @@ const RefundModal = ({ enrollment, onClose, onRefundSuccess }) => {
           {currentStatus === 'requested' && (
             <div className="space-y-5 py-2">
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 space-y-3">
-                <div className="flex items-center gap-2 text-amber-800 text-xs font-bold uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-amber-800 text-xs font-bold tracking-wider">
                   <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
                   <span>Request Under Institutional Review</span>
                 </div>

@@ -54,7 +54,7 @@ const Purchases = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 relative pb-16">
+    <div className="min-h-screen bg-[#F3F6FB] font-inter relative pb-16">
       <DashboardHeader />
       
       <main className="pt-24 pb-12 px-6 md:px-12">
@@ -86,11 +86,11 @@ const Purchases = () => {
                   
                   {/* Table Header Bar */}
                   <div className="grid grid-cols-12 px-6 py-4 border-b border-slate-200/80 bg-slate-50 z-20">
-                     <div className="col-span-2 text-xs text-slate-700 uppercase tracking-wider font-bold">ID</div>
-                     <div className="col-span-5 text-xs text-slate-700 uppercase tracking-wider font-bold">{t('moduleArchive') || 'Course Name'}</div>
-                     <div className="col-span-2 text-xs text-slate-700 uppercase tracking-wider font-bold text-center">{t('acquisition') || 'Date'}</div>
-                     <div className="col-span-1 text-xs text-slate-700 uppercase tracking-wider font-bold text-right">{t('amount') || 'Amount'}</div>
-                     <div className="col-span-2 text-xs text-slate-700 uppercase tracking-wider font-bold text-right">{t('actions') || 'Actions'}</div>
+                     <div className="col-span-2 text-xs text-slate-700 tracking-wider font-bold">ID</div>
+                     <div className="col-span-5 text-xs text-slate-700 tracking-wider font-bold">{t('moduleArchive') || 'Course Name'}</div>
+                     <div className="col-span-2 text-xs text-slate-700 tracking-wider font-bold text-center">{t('acquisition') || 'Date'}</div>
+                     <div className="col-span-1 text-xs text-slate-700 tracking-wider font-bold text-right">{t('amount') || 'Amount'}</div>
+                     <div className="col-span-2 text-xs text-slate-700 tracking-wider font-bold text-right">{t('actions') || 'Actions'}</div>
                   </div>
 
                   {/* Loading Overlay */}
@@ -103,7 +103,7 @@ const Purchases = () => {
                   {/* Error State */}
                   {error && (
                      <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
-                        <div className="text-xs text-red-600 uppercase tracking-wider font-bold">Sync Error: {error}</div>
+                        <div className="text-xs text-red-600 tracking-wider font-bold">Sync Error: {error}</div>
                      </div>
                   )}
 
@@ -113,7 +113,7 @@ const Purchases = () => {
                         <div className="w-14 h-14 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400">
                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 2v20M17 5H9.5a4.5 4.5 0 000 9h5a4.5 4.5 0 010 9H6" /></svg>
                         </div>
-                        <p className="text-xs text-slate-600 font-bold uppercase tracking-wider">No Intellectual Acquisitions Found</p>
+                        <p className="text-xs text-slate-600 font-bold tracking-wider">No Intellectual Acquisitions Found</p>
                      </div>
                   )}
 
@@ -121,7 +121,7 @@ const Purchases = () => {
                   {currentItems.map((item, i) => (
                      <div key={item._id || i} className="ledger-row grid grid-cols-12 items-center px-6 py-5 bg-white hover:bg-blue-50/30 transition-colors group border-b border-slate-100 last:border-0 relative">
                         {/* Enrollment ID */}
-                        <div className="col-span-2 text-xs text-slate-500 font-semibold uppercase">
+                        <div className="col-span-2 text-xs text-slate-500 font-semibold ">
                            #{item._id?.slice(-8).toUpperCase() || 'P-0000'}
                         </div>
 
@@ -135,7 +135,7 @@ const Purchases = () => {
                                 item.status === 'active' || item.status === 'COMPLETED'
                                   ? 'border-blue-200 bg-blue-50 text-accent' 
                                   : 'border-slate-200 bg-slate-100 text-slate-700'
-                              }`}>{item.status?.toUpperCase() || 'PENDING'}</span>
+                              }`}>{item.status ? item.status.charAt(0).toUpperCase() + item.status.slice(1).toLowerCase() : 'Pending'}</span>
                               
                               {item.iscompleted && (
                                 <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1.5">
@@ -224,7 +224,7 @@ const Purchases = () => {
                    <button 
                      onClick={() => currentPage > 1 && paginate(currentPage - 1)}
                      disabled={currentPage === 1}
-                     className={`text-xs font-semibold uppercase tracking-wider px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${currentPage === 1 ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-300 bg-white text-slate-700 hover:bg-accent hover:border-accent hover:text-white'}`}
+                     className={`text-xs font-semibold tracking-wider px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${currentPage === 1 ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-300 bg-white text-slate-700 hover:bg-accent hover:border-accent hover:text-white'}`}
                    >
                      Prev
                    </button>
@@ -248,7 +248,7 @@ const Purchases = () => {
                    <button 
                      onClick={() => currentPage < totalPages && paginate(currentPage + 1)}
                      disabled={currentPage === totalPages}
-                     className={`text-xs font-semibold uppercase tracking-wider px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${currentPage === totalPages ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-300 bg-white text-slate-700 hover:bg-accent hover:border-accent hover:text-white'}`}
+                     className={`text-xs font-semibold tracking-wider px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${currentPage === totalPages ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-300 bg-white text-slate-700 hover:bg-accent hover:border-accent hover:text-white'}`}
                    >
                      Next
                    </button>

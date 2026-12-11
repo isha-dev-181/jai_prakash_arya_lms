@@ -101,10 +101,10 @@ const DashboardPersonality = () => {
 
   if (loading && !results) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F3F6FB] font-inter flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-3 border-accent/20 border-t-accent rounded-full animate-spin" />
-          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Loading Profile...</span>
+          <span className="text-xs font-bold text-slate-600 tracking-wider">Loading Profile...</span>
         </div>
       </div>
     )
@@ -127,7 +127,7 @@ const DashboardPersonality = () => {
              </div>
              <Link 
               to="/personality-test"
-              className="inline-block px-8 py-3.5 bg-accent hover:bg-accent/90 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-sm transition-all"
+              className="inline-block px-8 py-3.5 bg-accent hover:bg-accent/90 text-white font-bold text-xs tracking-wider rounded-xl shadow-sm transition-all"
              >
               {t('startAssessment') || 'Take Personality Test'}
              </Link>
@@ -176,7 +176,7 @@ const DashboardPersonality = () => {
     },
     recommendedCourses: resultsObj?.suitableCourses?.map(c => ({
         id: c._id,
-        category: c.categoryId?.name?.toUpperCase() || "SKILL",
+        category: c.categoryId?.name || "Skill",
         title: c.title,
         description: c.description,
         image: c.thumbnail ? (c.thumbnail.startsWith('http') ? c.thumbnail : `https://api.divyamfin.com/${c.thumbnail}`) : "/news_placeholder.png"
@@ -193,11 +193,11 @@ const DashboardPersonality = () => {
             <div className="w-36 h-36 bg-accent rounded-3xl flex items-center justify-center text-white shadow-sm shrink-0">
                <div className="text-center">
                  <span className="block text-4xl font-extrabold tracking-tight leading-none mb-1">{displayData.type}</span>
-                 <span className="block text-[10px] font-bold tracking-wider text-blue-200 uppercase">Personality</span>
+                 <span className="block text-[10px] font-bold tracking-wider text-blue-200 ">Personality</span>
                </div>
             </div>
             <div className="text-center md:text-left space-y-4 flex-1">
-               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold uppercase tracking-wider">
+               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-accent text-xs font-bold tracking-wider">
                  <span>Assessment Result</span>
                </div>
                <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
@@ -208,7 +208,7 @@ const DashboardPersonality = () => {
                </p>
                <div className="flex flex-wrap justify-center md:justify-start gap-2 pt-2">
                  {displayData.tags.map((tag, i) => (
-                     <span key={i} className="px-4 py-1.5 border border-slate-200 rounded-full text-xs font-semibold text-slate-700 bg-slate-50 uppercase">
+                     <span key={i} className="px-4 py-1.5 border border-slate-200 rounded-full text-xs font-semibold text-slate-700 bg-slate-50 ">
                          {tag}
                      </span>
                  ))}
@@ -253,7 +253,7 @@ const DashboardPersonality = () => {
                         <button
                             key={tabKey}
                             onClick={() => setActiveTab(tabKey)}
-                            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all capitalize
+                            className={`px-4 py-2 text-xs font-bold tracking-wider rounded-xl transition-all capitalize
                                 ${activeTab === tabKey ? 'bg-accent text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
                         >
                             {tabKey}
@@ -304,7 +304,7 @@ const DashboardPersonality = () => {
                </Link>
                <Link 
                   to="/dashboard"
-                  className="px-8 py-3 bg-accent hover:bg-accent/90 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm transition-all"
+                  className="px-8 py-3 bg-accent hover:bg-accent/90 text-white text-xs font-bold tracking-wider rounded-xl shadow-sm transition-all"
                >
                   {t('systemOverview') || 'Go to Dashboard'}
                </Link>

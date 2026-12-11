@@ -121,7 +121,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 bg-slate-900 text-white print:hidden border-b border-slate-800 z-10">
           <div className="flex items-center gap-2.5">
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs font-bold tracking-wider uppercase text-slate-300">Official Fee Receipt & Tax Invoice</span>
+            <span className="text-xs font-bold tracking-wider text-slate-300">Official Fee Receipt & Tax Invoice</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <button
@@ -152,7 +152,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
           {loading ? (
             <div className="py-24 text-center space-y-3">
               <div className="w-10 h-10 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Generating Official Fee Receipt...</p>
+              <p className="text-xs font-bold text-slate-500 tracking-wider">Generating Official Fee Receipt...</p>
             </div>
           ) : r ? (
             <div className="space-y-7">
@@ -170,7 +170,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                     <h1 className="text-xl sm:text-2xl font-black text-[#0B315B] tracking-tight leading-tight">
                       DR. JAI PRAKASH ARYA
                     </h1>
-                    <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
+                    <p className="text-[11px] font-semibold text-slate-500 tracking-widest">
                       Institutional Banking & Credit Advisory
                     </p>
                     <p className="text-[10px] text-slate-400">
@@ -180,7 +180,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                 </div>
 
                 <div className="text-left sm:text-right space-y-1">
-                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase border ${
+                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black tracking-wider border ${
                     r.status === 'REFUNDED'
                       ? (r.financials?.grandTotal === 0 ? 'bg-purple-50 border-purple-200 text-purple-700' : 'bg-red-50 border-red-200 text-red-700')
                       : (r.financials?.grandTotal === 0 ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700')
@@ -204,7 +204,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
               {/* 2. BILLED TO & ISSUED BY GRID */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div className="space-y-1.5">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block">Student Particulars</span>
+                  <span className="text-[10px] font-bold tracking-wider text-slate-500 block">Student Particulars</span>
                   <p className="text-sm font-extrabold text-slate-900">{r.student?.name || 'Verified Scholar'}</p>
                   <p className="text-xs text-slate-600 font-medium">{r.student?.email || 'N/A'}</p>
                   {r.student?.phone && <p className="text-xs text-slate-600 font-medium">Contact: {r.student.phone}</p>}
@@ -216,7 +216,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                 </div>
 
                 <div className="space-y-1.5 text-left sm:text-right">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block">Issuer Information</span>
+                  <span className="text-[10px] font-bold tracking-wider text-slate-500 block">Issuer Information</span>
                   <p className="text-sm font-bold text-[#0B315B]">Dr. Jai Prakash Arya</p>
                   <p className="text-xs text-slate-600">Life Coach &amp; Leadership Mentor</p>
                   <p className="text-xs text-slate-600">Phone: +91-9412989559</p>
@@ -228,7 +228,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
               <div className="overflow-hidden rounded-xl border border-slate-200">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-100/80 text-[11px] uppercase tracking-wider text-slate-700 font-bold border-b border-slate-200">
+                    <tr className="bg-slate-100/80 text-[11px] tracking-wider text-slate-700 font-bold border-b border-slate-200">
                       <th className="py-3 px-4">#</th>
                       <th className="py-3 px-4">Program Description</th>
                       <th className="py-3 px-4 text-center">SAC</th>
@@ -264,7 +264,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                 <div className="sm:col-span-6 space-y-2 p-4 rounded-xl bg-slate-50/80 border border-slate-200/60 text-xs text-slate-600">
                   <div className="flex justify-between">
                     <span className="font-medium text-slate-500">Payment Gateway:</span>
-                    <span className="font-bold text-slate-800 uppercase">{r.paymentMethod || 'ONLINE'}</span>
+                    <span className="font-bold text-slate-800 ">{r.paymentMethod || 'ONLINE'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="font-medium text-slate-500">Transaction Ref:</span>
@@ -304,7 +304,7 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                     <span>₹{(r.financials?.sgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                   </div>
                   <div className="flex justify-between py-2.5 pt-3 border-t-2 border-slate-900 text-sm font-black text-slate-900">
-                    <span className="uppercase tracking-tight text-[#0B315B]">Total Amount Paid:</span>
+                    <span className=" tracking-tight text-[#0B315B]">Total Amount Paid:</span>
                     <span className="text-base text-[#0B315B]">₹{(r.financials?.grandTotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                   </div>
                 </div>
@@ -317,22 +317,22 @@ const ReceiptModal = ({ enrollment, onClose }) => {
                 {/* Official Verification Seal */}
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-full border-2 border-[#0B315B] flex items-center justify-center p-1 bg-blue-50/50">
-                    <div className="w-full h-full rounded-full border border-dashed border-[#0B315B] flex items-center justify-center text-[8px] font-black text-[#0B315B] text-center uppercase tracking-tighter">
+                    <div className="w-full h-full rounded-full border border-dashed border-[#0B315B] flex items-center justify-center text-[8px] font-black text-[#0B315B] text-center tracking-tighter">
                       DFS SEAL
                     </div>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold text-[#0B315B] uppercase">Dr. Jai Prakash Arya</p>
+                    <p className="text-[11px] font-bold text-[#0B315B] ">Dr. Jai Prakash Arya</p>
                     <p className="text-[10px] text-slate-500">Digitally Verified & Validated Entry</p>
                   </div>
                 </div>
 
                 {/* Authorized Signatory */}
                 <div className="text-center sm:text-right space-y-1">
-                  <div className="font-newsreader italic text-xl font-bold text-slate-900 leading-none">
+                  <div className="font-inter text-xl font-bold text-slate-900 leading-none">
                     Dr. Jai Prakash Arya
                   </div>
-                  <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
+                  <p className="text-[10px] tracking-wider font-bold text-slate-500">
                     Authorized Signatory & Founder
                   </p>
                   <p className="text-[9px] text-slate-400">

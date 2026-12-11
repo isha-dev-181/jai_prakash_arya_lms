@@ -155,9 +155,9 @@ const translations = {
     myPublications: 'MY PUBLICATIONS',
 
     // Floating Navbar Popups
-    recentDispatches: 'RECENT DISPATCHES',
-    markAllRead: 'MARK ALL READ',
-    viewAllAlerts: 'VIEW ALL ALERTS',
+    recentDispatches: 'Recent Dispatches',
+    markAllRead: 'Mark All Read',
+    viewAllAlerts: 'View All Alerts',
     protocolXPAcquired: 'Protocol XP Acquired',
     xpDesc: '+250 for Color Theory Basic',
     moduleUploaded: 'Module Uploaded',
@@ -165,7 +165,7 @@ const translations = {
     communitySignal: 'Community Signal',
     communitySignalDesc: 'Marcus R. replied to your thread',
     rankCarrier: 'RANK CARRIER',
-    identityProfile: 'IDENTITY PROFILE',
+    identityProfile: 'Identity Profile',
     systemSettings: 'SYSTEM SETTINGS',
     accessKeys: 'ACCESS KEYS',
 
@@ -378,7 +378,7 @@ const translations = {
     phoneNumber: 'PHONE NUMBER',
 
     // News & Dossier
-    backToNews: 'BACK TO ALL BLOGS',
+    backToNews: 'Back to All Blogs',
     scrollToUnlock: 'SCROLL TO UNLOCK ARCHIVE',
     endOfArchive: 'END OF INTELLIGENCE DOSSIER',
     prevDispatch: 'PREVIOUS DISPATCH',
@@ -390,7 +390,7 @@ const translations = {
     postReply: 'POST A REPLY',
     forumStats: 'FORUM STATS',
     popularDiscourse: 'POPULAR DISCOURSE',
-    backToForum: 'BACK TO FORUM',
+    backToForum: 'Back to Forum',
 
     // Catalog & Fallbacks
     failedToLoad: 'FAILED TO LOAD COURSES',

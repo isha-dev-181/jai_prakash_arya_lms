@@ -9,6 +9,7 @@ import ConfirmModal from '../profile/ConfirmModal'
 import { useTheme } from '../../context/ThemeContext'
 import { useLanguage } from '../../context/LanguageContext'
 import LanguageSelector from '../LanguageSelector'
+import JPALogo from '../JPALogo'
 
 const DashboardHeader = () => {
   const location = useLocation()
@@ -19,28 +20,36 @@ const DashboardHeader = () => {
   const { t } = useLanguage()
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
+  const [showAllAlertsModal, setShowAllAlertsModal] = useState(false)
+  const [notificationsRead, setNotificationsRead] = useState(false)
   const [showProfileMenu, setShowProfileMenu] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
+  const alertsList = [
+    { title: t('protocolXPAcquired'), desc: t('xpDesc'), tech: 'System', path: '/dashboard' },
+    { title: t('moduleUploaded'), desc: t('moduleUploadedDesc'), tech: 'Curator', path: '/dashboard/my-courses' },
+    { title: t('communitySignal'), desc: t('communitySignalDesc'), tech: 'Comms', path: '/dashboard/forum' }
+  ]
+
   const navItems = [
-    { key: 'dashboard', name: (t('dashboard') || 'DASHBOARD').toUpperCase(), path: '/dashboard' },
-    { key: 'liveClasses', name: (t('liveClasses') || 'LIVE CLASSES').toUpperCase(), path: '/dashboard/live-classes' },
-    { key: 'profile', name: (t('profile') || 'PROFILE').toUpperCase(), path: '/dashboard/profile' },
+    { key: 'dashboard', name: t('dashboard') || 'Dashboard', path: '/dashboard' },
+    { key: 'liveClasses', name: t('liveClasses') || 'Live Classes', path: '/dashboard/live-classes' },
+    { key: 'profile', name: t('profile') || 'Profile', path: '/dashboard/profile' },
     {
       key: 'myActivity',
-      name: (t('myActivity') || 'MY ACTIVITY').toUpperCase(),
+      name: t('myActivity') || 'My Activity',
       path: '#',
       subItems: [
-        { key: 'myForum', name: (t('myForum') || 'MY FORUM').toUpperCase(), path: '/dashboard/my-forum' },
-        { key: 'mySubmissions', name: (t('mySubmissions') || 'MY SUBMISSIONS').toUpperCase(), path: '/dashboard/my-submissions' },
+        { key: 'myForum', name: t('myForum') || 'My Forum', path: '/dashboard/my-forum' },
+        { key: 'mySubmissions', name: t('mySubmissions') || 'My Submissions', path: '/dashboard/my-submissions' },
       ]
     },
-    { key: 'myPurchases', name: (t('myPurchases') || 'MY PURCHASES').toUpperCase(), path: '/dashboard/purchases' },
-    { key: 'myCourses', name: (t('myCourses') || 'MY COURSES').toUpperCase(), path: '/dashboard/my-courses' },
-    { key: 'allCourses', name: (t('allCourses') || 'ALL COURSES').toUpperCase(), path: '/dashboard/courses' },
-    { key: 'forum', name: (t('forum') || 'FORUM').toUpperCase(), path: '/dashboard/forum' },
-    { key: 'news', name: (t('news') || 'BLOGS').toUpperCase(), path: '/dashboard/news' },
-    { key: 'jobPostings', name: (t('jobPostings') || 'JOB POSTINGS').toUpperCase(), path: '/dashboard/job-posts' },
+    { key: 'myPurchases', name: t('myPurchases') || 'My Purchases', path: '/dashboard/purchases' },
+    { key: 'myCourses', name: t('myCourses') || 'My Courses', path: '/dashboard/my-courses' },
+    { key: 'allCourses', name: t('allCourses') || 'All Courses', path: '/dashboard/courses' },
+    { key: 'forum', name: t('forum') || 'Forum', path: '/dashboard/forum' },
+    { key: 'news', name: t('news') || 'Blogs', path: '/dashboard/news' },
+    // { key: 'jobPostings', name: t('jobPostings') || 'Job Postings', path: '/dashboard/job-posts' },
   ]
 
   const menuRef = useRef(null)
@@ -132,8 +141,7 @@ const DashboardHeader = () => {
 
         <div className="dash-menu-item absolute top-0 left-0 w-full p-6 flex items-center justify-between z-20">
           <div className="flex items-center gap-2.5">
-            <img src="/jpa-logo.png" alt="Dr. Jai Prakash Arya Logo" className="h-10 w-10 object-contain rounded-lg bg-white p-0.5" />
-            {/* <span className="font-newsreader italic text-xl font-bold tracking-tight text-slate-900">Divyam Fincap Services</span> */}
+            <JPALogo variant="icon" size="w-10 h-10" />
           </div>
           <button
             onClick={toggleMenu}
@@ -170,7 +178,7 @@ const DashboardHeader = () => {
                           key={si}
                           to={sub.path}
                           onClick={toggleMenu}
-                          className="font-jetbrains text-[8px] text-slate-600 hover:text-accent tracking-[0.4em] uppercase transition-all flex items-center gap-2"
+                          className="font-inter text-xs text-slate-600 hover:text-[#0B315B] font-semibold transition-all flex items-center gap-2"
                         >
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m9 18 6-6-6-6" /></svg>
                           {sub.name}
@@ -185,14 +193,14 @@ const DashboardHeader = () => {
 
           <div className="dash-menu-item w-full max-w-4xl mt-20 pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left pb-20">
             <div className="space-y-1">
-              <p className="font-jetbrains text-[9px] tracking-[0.6em] text-slate-600 uppercase italic">Where Ambition Meets Execution</p>
+              <p className="font-inter text-xs tracking-wide text-slate-600 font-medium">Where Ambition Meets Execution</p>
             </div>
             <button
               onClick={() => setShowLogoutConfirm(true)}
-              className="px-8 py-4 border border-red-500/20 bg-red-50 text-red-600 font-jetbrains text-[9px] tracking-[0.4em] uppercase hover:bg-red-600 hover:text-white transition-all rounded-xl flex items-center gap-3 group/logout"
+              className="px-6 py-3 border border-red-500/20 bg-red-50 text-red-600 font-inter text-xs font-semibold hover:bg-red-600 hover:text-white transition-all rounded-xl flex items-center gap-3 group/logout"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="transition-transform group-hover/logout:translate-x-1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
-              LOG OUT
+              Log Out
             </button>
           </div>
         </div>
@@ -202,7 +210,7 @@ const DashboardHeader = () => {
   )
 
   return (
-    <header className="fixed top-0 left-0 w-full z-[8000] bg-white/80 backdrop-blur-xl border-b border-slate-200/80 px-4 py-3.5 flex items-center justify-between shadow-sm">
+    <header className="fixed top-0 left-0 w-full z-[8000] bg-white/98 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-2.5 flex items-center justify-between shadow-xs font-inter">
       <ConfirmModal
         isOpen={showLogoutConfirm}
         onClose={() => setShowLogoutConfirm(false)}
@@ -215,12 +223,11 @@ const DashboardHeader = () => {
 
       <div className="flex items-center gap-6">
         {/* DASHBOARD LOGO */}
-        <Link to="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity text-slate-900">
-          <img src="/jpa-logo.png" alt="Dr. Jai Prakash Arya Logo" className="h-10 w-10 object-contain rounded-lg bg-white p-0.5" />
-          {/* <span className="font-newsreader italic text-xl font-bold tracking-tight text-slate-900 hidden sm:block">Divyam Fincap Services</span> */}
+        <Link to="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity text-[#0B315B] shrink-0">
+          <JPALogo variant="icon" size="w-10 h-10" />
         </Link>
 
-        <nav className="hidden [@media(min-width:1300px)]:flex items-center gap-6">
+        <nav className="hidden [@media(min-width:1300px)]:flex items-center gap-1">
           {navItems.map((item) => {
             const isActive = item.path === '/dashboard'
               ? location.pathname === '/dashboard'
@@ -228,10 +235,10 @@ const DashboardHeader = () => {
 
             if (item.subItems) {
               return (
-                <div key={item.name} className="relative group/nav py-2">
+                <div key={item.name} className="relative group/nav py-1">
                   <button
-                    className={`text-xs tracking-wide font-bold transition-all duration-200 flex items-center gap-1
-                         ${isActive ? 'text-accent' : 'text-slate-700 hover:text-slate-900'}`}
+                    className={`px-3.5 py-2 rounded-full font-inter text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap
+                         ${isActive ? 'bg-[#0B315B] text-white shadow-xs' : 'text-[#344054] hover:text-[#0B315B] hover:bg-[#F3F6FB]'}`}
                   >
                     {item.name}
                     <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="group-hover/nav:rotate-180 transition-transform"><path d="m6 9 6 6 6-6" /></svg>
@@ -239,14 +246,14 @@ const DashboardHeader = () => {
 
                   {/* Dropdown Menu */}
                   <div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible transition-all duration-200 translate-y-1 group-hover/nav:translate-y-0 z-[9000]">
-                    <div className="bg-white border border-slate-200 rounded-xl p-4 min-w-[200px] shadow-xl flex flex-col gap-2.5">
+                    <div className="bg-white border border-[#0B315B]/10 rounded-2xl p-3 min-w-[200px] shadow-xl flex flex-col gap-1.5">
                       {item.subItems.map((sub) => (
                         <Link
                           key={sub.name}
                           to={sub.path}
-                          className="text-xs text-slate-700 hover:text-accent font-semibold uppercase tracking-wider transition-all flex items-center gap-2.5 group/sub"
+                          className="font-inter text-xs text-[#344054] hover:text-[#0B315B] hover:bg-[#F3F6FB] px-3 py-2 rounded-xl font-semibold transition-all flex items-center gap-2.5 group/sub"
                         >
-                          <div className="w-1.5 h-1.5 rounded-full bg-accent opacity-0 group-hover/sub:opacity-100 transition-opacity" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#0B315B] opacity-0 group-hover/sub:opacity-100 transition-opacity" />
                           {sub.name}
                         </Link>
                       ))}
@@ -260,13 +267,10 @@ const DashboardHeader = () => {
               <Link
                 key={item.name}
                 to={item.path}
-                className={`text-xs tracking-wide font-bold transition-all duration-200 relative py-2
-                     ${isActive ? 'text-accent' : 'text-slate-700 hover:text-slate-900'}`}
+                className={`px-3.5 py-2 rounded-full font-inter text-xs font-semibold transition-all duration-200 whitespace-nowrap
+                     ${isActive ? 'bg-[#0B315B] text-white shadow-xs' : 'text-[#344054] hover:text-[#0B315B] hover:bg-[#F3F6FB]'}`}
               >
                 {item.name}
-                {isActive && (
-                  <div className="absolute bottom-0 left-0 w-full h-[2px] bg-accent shadow-sm" />
-                )}
               </Link>
             )
           })}
@@ -300,31 +304,52 @@ const DashboardHeader = () => {
               <path d="M18 8C18 6.4087 17.3679 4.88258 16.2426 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.88258 2.63214 7.75736 3.75736C6.63214 4.88258 6 6.4087 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M13.73 21C13.5542 21.3031 13.3019 21.5547 12.9982 21.7295C12.6946 21.9044 12.3504 21.9965 12 21.9965C11.6496 21.9965 11.3054 21.9044 11.0018 21.7295C10.6981 21.5547 10.4458 21.3031 10.27 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <div className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border-2 border-white" />
+            {!notificationsRead && (
+              <div className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border-2 border-white" />
+            )}
           </button>
 
           <div className={`absolute top-14 right-0 w-80 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xl transition-all duration-300 origin-top
               ${showNotifications ? 'opacity-100 scale-100 translate-y-0 visible' : 'opacity-0 scale-95 -translate-y-2 invisible pointer-events-none'}`}>
             <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
-              <span className="font-jetbrains text-[8px] text-amber-600 tracking-[0.2em] font-black uppercase">{t('recentDispatches')}</span>
-              <span className="font-jetbrains text-[8px] text-slate-500 uppercase tracking-widest cursor-pointer hover:text-slate-800">{t('markAllRead')}</span>
+              <span className="font-inter text-xs text-[#0B315B] font-bold">{t('recentDispatches')}</span>
+              <button
+                type="button"
+                onClick={() => setNotificationsRead(true)}
+                className="font-inter text-xs text-slate-500 cursor-pointer hover:text-[#0B315B] font-medium"
+              >
+                {notificationsRead ? 'All Read' : t('markAllRead')}
+              </button>
             </div>
             <div className="space-y-3">
-              {[
-                { title: t('protocolXPAcquired'), desc: t('xpDesc'), tech: 'SYSTEM' },
-                { title: t('moduleUploaded'), desc: t('moduleUploadedDesc'), tech: 'CURATOR' },
-                { title: t('communitySignal'), desc: t('communitySignalDesc'), tech: 'COMMS' }
-              ].map((item, i) => (
-                <div key={i} className="group cursor-pointer p-3 rounded-lg hover:bg-slate-50 transition-colors border-l-2 border-transparent hover:border-accent">
+              {alertsList.map((item, i) => (
+                <div
+                  key={i}
+                  onClick={() => {
+                    setNotificationsRead(true)
+                    setShowNotifications(false)
+                    navigate(item.path)
+                  }}
+                  className={`group cursor-pointer p-3 rounded-lg hover:bg-[#F3F6FB] transition-colors border-l-2 border-transparent hover:border-[#0B315B] ${notificationsRead ? 'opacity-70' : ''}`}
+                >
                   <div className="flex justify-between items-start mb-1">
-                    <h5 className="text-xs font-bold text-slate-900 group-hover:text-accent transition-colors">{item.title}</h5>
-                    <span className="text-[10px] text-accent bg-blue-50 border border-blue-200/80 px-1.5 py-0.5 rounded font-bold">{item.tech}</span>
+                    <h5 className="text-xs font-bold text-[#0B315B] group-hover:text-[#14559A] transition-colors">{item.title}</h5>
+                    <span className="text-[10px] text-[#0B315B] bg-blue-50 border border-blue-200/80 px-1.5 py-0.5 rounded font-bold">{item.tech}</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-tight">{item.desc}</p>
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 uppercase tracking-wider hover:bg-accent hover:text-white font-bold transition-all">{t('viewAllAlerts')}</button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowNotifications(false)
+                setShowAllAlertsModal(true)
+              }}
+              className="w-full mt-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-[#0B315B] hover:bg-[#0B315B] hover:text-white font-semibold transition-all cursor-pointer"
+            >
+              {t('viewAllAlerts')}
+            </button>
           </div>
         </div>
 
@@ -344,7 +369,7 @@ const DashboardHeader = () => {
               ${showProfileMenu ? 'opacity-100 scale-100 translate-y-0 visible' : 'opacity-0 scale-95 -translate-y-2 invisible pointer-events-none'}`}>
             <div className="mb-4 pb-3 border-b border-slate-100">
               <p className="text-sm font-bold text-slate-900 leading-none mb-1">{user?.fullName || user?.name || 'User'}</p>
-              <p className="text-[10px] text-accent font-bold tracking-wider uppercase">Student</p>
+              <p className="text-xs text-[#14559A] font-semibold">Student</p>
             </div>
             <div className="space-y-1">
               {[
@@ -354,14 +379,14 @@ const DashboardHeader = () => {
               ].map((item, i) => (
                 <Link
                   key={i} to={item.path}
-                  className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-50 transition-colors group"
+                  className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#F3F6FB] transition-colors group"
                 >
-                  <div className="w-1.5 h-1.5 rounded-full bg-accent group-hover:scale-125 transition-transform" />
-                  <span className="font-jetbrains text-[9px] text-slate-700 group-hover:text-slate-950 font-bold uppercase tracking-widest">{item.name}</span>
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#0B315B] group-hover:scale-125 transition-transform" />
+                  <span className="font-inter text-xs text-[#344054] group-hover:text-[#0B315B] font-semibold">{item.name}</span>
                 </Link>
               ))}
             </div>
-            <button onClick={() => setShowLogoutConfirm(true)} className="w-full mt-4 py-3 bg-red-50 border border-red-200 text-red-600 rounded-xl font-jetbrains text-[8px] font-black uppercase tracking-[0.4em] hover:bg-red-600 hover:text-white transition-all">{t('logOut')}</button>
+            <button onClick={() => setShowLogoutConfirm(true)} className="w-full mt-4 py-2.5 bg-red-50 border border-red-200 text-red-600 rounded-xl font-inter text-xs font-semibold hover:bg-red-600 hover:text-white transition-all">{t('logOut')}</button>
           </div>
         </div>
 
@@ -379,6 +404,75 @@ const DashboardHeader = () => {
       </div>
 
       {mobileOverlay}
+
+      {showAllAlertsModal && createPortal(
+        <div
+          className="fixed inset-0 z-[9500] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 font-inter"
+          onClick={() => setShowAllAlertsModal(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white rounded-3xl border border-[#0B315B]/15 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 bg-[#0B315B] text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold">{t('recentDispatches')}</h3>
+                <p className="text-xs text-white/75">Latest platform updates and activity</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAllAlertsModal(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Close alerts"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
+              {alertsList.map((item, i) => (
+                <div
+                  key={i}
+                  onClick={() => {
+                    setNotificationsRead(true)
+                    setShowAllAlertsModal(false)
+                    navigate(item.path)
+                  }}
+                  className="p-4 rounded-2xl border border-[#0B315B]/10 hover:border-[#14559A] hover:bg-[#F3F6FB] transition-all cursor-pointer flex items-start justify-between gap-4"
+                >
+                  <div className="space-y-1">
+                    <h4 className="text-sm font-bold text-[#0B315B]">{item.title}</h4>
+                    <p className="text-xs text-[#344054]">{item.desc}</p>
+                  </div>
+                  <span className="text-[11px] font-bold text-[#14559A] bg-blue-50 border border-blue-200/80 px-2.5 py-0.5 rounded-full shrink-0">
+                    {item.tech}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="px-6 py-4 bg-[#F8FAFD] border-t border-[#0B315B]/10 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setNotificationsRead(true)}
+                className="text-xs font-semibold text-[#14559A] hover:text-[#0B315B] cursor-pointer"
+              >
+                {notificationsRead ? 'All Marked as Read' : t('markAllRead')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAllAlertsModal(false)}
+                className="px-5 py-2 rounded-xl bg-[#0B315B] hover:bg-[#14559A] text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </header>
   )
 }

@@ -22,7 +22,7 @@ const CustomSelect = ({ label, value, options, onChange, name, placeholder = "Se
 
   return (
     <div className="space-y-1.5 relative" ref={dropdownRef}>
-      <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">{label}</label>
+      <label className="text-xs font-bold text-slate-700 tracking-wide">{label}</label>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -249,7 +249,7 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
            {/* Basic Info */}
            <div className="space-y-4">
               <div className="space-y-1.5">
-                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">{t('jobTitleLabel') || 'Job Title *'}</label>
+                 <label className="text-xs font-bold text-slate-700 tracking-wide">{t('jobTitleLabel') || 'Job Title *'}</label>
                  <input 
                    name="title"
                    required
@@ -261,7 +261,7 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
               </div>
 
               <div className="space-y-1.5">
-                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">{t('jobDescriptionLabel') || 'Job Description *'}</label>
+                 <label className="text-xs font-bold text-slate-700 tracking-wide">{t('jobDescriptionLabel') || 'Job Description *'}</label>
                  <textarea 
                    name="description"
                    required
@@ -275,7 +275,7 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
 
            {/* Job Details Grid */}
            <div className="space-y-4 pt-2">
-              <h3 className="text-xs font-bold text-slate-900 tracking-wider uppercase border-b border-slate-100 pb-2">{t('jobDetailsHeader') || 'Role Details'}</h3>
+              <h3 className="text-xs font-bold text-slate-900 tracking-wider border-b border-slate-100 pb-2">{t('jobDetailsHeader') || 'Role Details'}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <CustomSelect 
                    label="Category *"
@@ -348,14 +348,14 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
 
            {/* Budget Range */}
            <div className="space-y-4 pt-2">
-              <h3 className="text-xs font-bold text-slate-900 tracking-wider uppercase border-b border-slate-100 pb-2">
+              <h3 className="text-xs font-bold text-slate-900 tracking-wider border-b border-slate-100 pb-2">
                 {formData.currency === 'INR' ? (t('budgetDetailsHeader') || 'Budget (INR)') : (t('budgetRangeHeader') || 'Budget Range')}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  {formData.currency === 'INR' ? (
                    <div className="space-y-2 md:col-span-2">
-                     <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+                     <label className="text-xs font-bold text-slate-700 tracking-wide">
                        Budget in LPA (Lakhs Per Annum)
                      </label>
                      <input 
@@ -370,7 +370,7 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
                  ) : (
                    <>
                      <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">{t('minBudgetLabel') || 'Minimum Budget'}</label>
+                        <label className="text-xs font-bold text-slate-700 tracking-wide">{t('minBudgetLabel') || 'Minimum Budget'}</label>
                         <input 
                           type="number"
                           name="minBudget"
@@ -380,7 +380,7 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
                         />
                      </div>
                      <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">{t('maxBudgetLabel') || 'Maximum Budget'}</label>
+                        <label className="text-xs font-bold text-slate-700 tracking-wide">{t('maxBudgetLabel') || 'Maximum Budget'}</label>
                         <input 
                           type="number"
                           name="maxBudget"
@@ -396,10 +396,10 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
 
            {/* Duration */}
            <div className="space-y-4 pt-2">
-              <h3 className="text-xs font-bold text-slate-900 tracking-wider uppercase border-b border-slate-100 pb-2">{t('durationHeader') || 'Estimated Duration'}</h3>
+              <h3 className="text-xs font-bold text-slate-900 tracking-wider border-b border-slate-100 pb-2">{t('durationHeader') || 'Estimated Duration'}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">{t('durationValueLabel') || 'Duration Value'}</label>
+                    <label className="text-xs font-bold text-slate-700 tracking-wide">{t('durationValueLabel') || 'Duration Value'}</label>
                     <input 
                       type="number"
                       name="durationValue"
@@ -426,7 +426,7 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
 
            {/* Skills */}
            <div className="space-y-4 pt-2">
-              <h3 className="text-xs font-bold text-slate-900 tracking-wider uppercase border-b border-slate-100 pb-2">{t('requiredSkillsHeader') || 'Required Skills'}</h3>
+              <h3 className="text-xs font-bold text-slate-900 tracking-wider border-b border-slate-100 pb-2">{t('requiredSkillsHeader') || 'Required Skills'}</h3>
               <div className="flex gap-3">
                  <input 
                    value={currentSkill}
@@ -438,7 +438,7 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
                  <button 
                    type="button"
                    onClick={addSkill}
-                   className="bg-accent hover:bg-accent/90 text-white px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wide transition-all shadow-sm"
+                   className="bg-accent hover:bg-accent/90 text-white px-6 py-3 rounded-xl text-xs font-bold tracking-wide transition-all shadow-sm"
                  >
                     {t('addSkillBtn') || 'Add'}
                  </button>
@@ -468,7 +468,7 @@ const CreateJobModal = ({ isOpen, onClose, editData = null }) => {
            <button 
              onClick={handleSubmit}
              disabled={loading}
-             className="bg-accent hover:bg-accent/90 text-white px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
+             className="bg-accent hover:bg-accent/90 text-white px-6 py-3 rounded-xl text-xs font-bold tracking-wider flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
            >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

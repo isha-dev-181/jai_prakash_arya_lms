@@ -53,7 +53,7 @@ const MyForum = () => {
   };
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-slate-50 relative pb-16">
+    <div ref={containerRef} className="min-h-screen bg-[#F3F6FB] font-inter relative pb-16">
       <DashboardHeader />
       
       <main className="pt-24 pb-12 px-6 md:px-12">
@@ -77,17 +77,17 @@ const MyForum = () => {
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 forum-reveal opacity-0">
             <div className="bg-white border border-slate-200/80 p-6 rounded-2xl shadow-sm flex flex-col gap-1.5 group hover:border-blue-200 transition-all">
-               <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">{t('totalThreads') || 'Total Threads'}</span>
+               <span className="text-xs text-slate-500 font-bold tracking-wider">{t('totalThreads') || 'Total Threads'}</span>
                <span className="text-3xl font-extrabold text-slate-900">{myTotal || 0}</span>
             </div>
             <div className="bg-white border border-slate-200/80 p-6 rounded-2xl shadow-sm flex flex-col gap-1.5 group hover:border-blue-200 transition-all">
-               <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">{t('engagement') || 'Likes Received'}</span>
+               <span className="text-xs text-slate-500 font-bold tracking-wider">{t('engagement') || 'Likes Received'}</span>
                <span className="text-3xl font-extrabold text-slate-900">
                   {myThreads.reduce((acc, thread) => acc + (thread.likes?.length || 0), 0)}
                </span>
             </div>
             <div className="bg-white border border-slate-200/80 p-6 rounded-2xl shadow-sm flex flex-col gap-1.5 group hover:border-blue-200 transition-all">
-               <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">{t('calibrations') || 'Total Replies'}</span>
+               <span className="text-xs text-slate-500 font-bold tracking-wider">{t('calibrations') || 'Total Replies'}</span>
                <span className="text-3xl font-extrabold text-slate-900">
                   {myThreads.reduce((acc, thread) => acc + (thread.replies?.length || 0), 0)}
                </span>
@@ -106,13 +106,13 @@ const MyForum = () => {
                      <div className="flex flex-col gap-4">
                         <div className="flex items-center justify-between">
                            <div className="flex items-center gap-2.5">
-                              <span className="text-[10px] text-accent font-bold tracking-wider px-3 py-1 rounded-full border border-blue-200 bg-blue-50 uppercase">
-                                 {thread.tags?.[0]?.toUpperCase() || '#GENERAL'}
+                              <span className="text-[10px] text-accent font-bold tracking-wider px-3 py-1 rounded-full border border-blue-200 bg-blue-50 ">
+                                 {thread.tags?.[0] || '#General'}
                               </span>
                               <span className="text-xs text-slate-500 font-medium">{timeAgo(thread.createdAt)}</span>
                            </div>
                            {thread.isPinned && (
-                              <div className="flex items-center gap-1.5 px-3 py-0.5 bg-blue-50 border border-blue-200 text-accent rounded-full text-[10px] font-bold uppercase">
+                              <div className="flex items-center gap-1.5 px-3 py-0.5 bg-blue-50 border border-blue-200 text-accent rounded-full text-[10px] font-bold ">
                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10h-8V2l-7 12h5v8l7-12h-3z"/></svg>
                                  Pinned
                               </div>
@@ -137,7 +137,7 @@ const MyForum = () => {
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                               <span>{thread.replies?.length || 0} {t('replies') || 'Replies'}</span>
                            </div>
-                           <Link to={`/dashboard/forum`} className="ml-auto text-xs text-white font-bold uppercase tracking-wider bg-accent hover:bg-blue-800 px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+                           <Link to={`/dashboard/forum`} className="ml-auto text-xs text-white font-bold tracking-wider bg-accent hover:bg-blue-800 px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
                               {t('viewDetails') || 'View Discourse'}
                            </Link>
                         </div>
@@ -156,7 +156,7 @@ const MyForum = () => {
                 </div>
                 <Link 
                   to="/dashboard/forum"
-                  className="mt-2 text-xs text-white font-bold uppercase tracking-wider bg-accent hover:bg-blue-800 px-6 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
+                  className="mt-2 text-xs text-white font-bold tracking-wider bg-accent hover:bg-blue-800 px-6 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
                 >
                   {t('startNewTopic') || 'Join the conversation'}
                 </Link>

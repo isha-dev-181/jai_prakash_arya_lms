@@ -143,14 +143,14 @@ const DashboardSupport = () => {
                         <div className="flex items-center gap-2 bg-slate-100 p-1.5 border border-slate-200 rounded-2xl w-full md:w-auto">
                             <button 
                                 onClick={() => setActiveTab('raise')}
-                                className={`text-xs font-bold uppercase tracking-wider transition-all px-6 py-2.5 rounded-xl cursor-pointer
+                                className={`text-xs font-bold tracking-wider transition-all px-6 py-2.5 rounded-xl cursor-pointer
                                   ${activeTab === 'raise' ? 'text-white bg-accent shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
                             >
                                 {t('raiseTicket') || 'Raise a Ticket'}
                             </button>
                             <button 
                                 onClick={() => setActiveTab('my')}
-                                className={`text-xs font-bold uppercase tracking-wider transition-all px-6 py-2.5 rounded-xl cursor-pointer
+                                className={`text-xs font-bold tracking-wider transition-all px-6 py-2.5 rounded-xl cursor-pointer
                                   ${activeTab === 'my' ? 'text-white bg-accent shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}`}
                             >
                                 {t('myTickets') || 'My Tickets'}
@@ -336,7 +336,7 @@ const DashboardSupport = () => {
                                 <button 
                                     onClick={handleSubmit}
                                     disabled={submitting}
-                                    className="bg-accent hover:bg-blue-800 text-white px-8 py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm disabled:opacity-50 cursor-pointer"
+                                    className="bg-accent hover:bg-blue-800 text-white px-8 py-3.5 rounded-xl text-xs font-bold tracking-wider transition-all shadow-sm disabled:opacity-50 cursor-pointer"
                                 >
                                     {submitting ? 'Submitting...' : (t('submitDispatch') || 'Submit Ticket')}
                                 </button>
@@ -353,7 +353,7 @@ const DashboardSupport = () => {
                             <div className="overflow-hidden border border-slate-200 bg-white rounded-2xl shadow-sm">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
-                                        <tr className="bg-slate-50 border-b border-slate-200 text-xs text-slate-700 uppercase tracking-wider font-bold">
+                                        <tr className="bg-slate-50 border-b border-slate-200 text-xs text-slate-700 tracking-wider font-bold">
                                             <th className="p-4 pl-6 border-r border-slate-200">Ticket ID</th>
                                             <th className="p-4 border-r border-slate-200">Subject</th>
                                             <th className="p-4 border-r border-slate-200">Category</th>

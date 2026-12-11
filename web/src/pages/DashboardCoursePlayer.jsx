@@ -524,7 +524,7 @@ const DashboardCoursePlayer = () => {
 
     if (deviceAccess === 'checking') {
         return (
-            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+            <div className="min-h-screen bg-[#F3F6FB] font-inter flex flex-col items-center justify-center gap-4">
                 <div className="h-12 w-12 animate-spin rounded-full border-2 border-sky-100 border-t-sky-500" />
                 <p className="text-sm font-medium text-slate-500">Checking browser approval...</p>
             </div>
@@ -533,16 +533,16 @@ const DashboardCoursePlayer = () => {
 
     if (deviceAccess === 'error') {
         return (
-            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-5 px-6 text-center">
+            <div className="min-h-screen bg-[#F3F6FB] font-inter flex flex-col items-center justify-center gap-5 px-6 text-center">
                 <p role="alert" className="max-w-lg text-sm text-red-700">{deviceAccessError}</p>
                 <button
                     type="button"
                     onClick={() => setDeviceCheckAttempt((attempt) => attempt + 1)}
-                    className="rounded-full bg-sky-500 px-6 py-3 text-xs font-bold uppercase tracking-widest text-white"
+                    className="rounded-full bg-[#0B315B] hover:bg-[#14559A] px-6 py-3 text-xs font-bold text-white transition-colors"
                 >
                     Retry
                 </button>
-                <Link to="/dashboard/my-courses" className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                <Link to="/dashboard/my-courses" className="text-xs font-bold text-slate-500 hover:text-[#0B315B]">
                     Back to my courses
                 </Link>
             </div>
@@ -561,11 +561,11 @@ const DashboardCoursePlayer = () => {
         return (
             <div className="min-h-screen bg-dark flex flex-col items-center justify-center p-8 space-y-6">
                 <div className="bg-red-500/10 border border-red-500/20 p-12 text-center space-y-4 max-w-xl">
-                    <p className="font-jetbrains text-[10px] text-red-500 uppercase tracking-[0.4em] font-black italic">Decryption Error</p>
-                    <p className="font-newsreader italic text-2xl text-red-500/80">{error}</p>
+                    <p className="font-inter text-xs text-red-500 font-bold">Decryption Error</p>
+                    <p className="font-inter text-xl text-red-500/80 font-semibold">{error}</p>
                     <button 
                         onClick={() => dispatch(fetchCourseDetail(id))}
-                        className="px-12 py-4 bg-red-500/20 text-red-500 font-jetbrains text-[10px] uppercase tracking-widest hover:bg-red-500/30 transition-all"
+                        className="px-10 py-3.5 bg-red-500/20 text-red-600 font-inter text-xs font-bold rounded-xl hover:bg-red-500/30 transition-all"
                     >
                         Re-establish Protocol
                     </button>
@@ -683,7 +683,7 @@ const DashboardCoursePlayer = () => {
                                             {user?.email && (
                                                 <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-50 rounded-2xl">
                                                     <div className="absolute animate-float-slow opacity-[0.03] md:opacity-[0.05] whitespace-nowrap">
-                                                        <p className="font-mono text-[10px] md:text-xs text-white uppercase font-bold">
+                                                        <p className="font-inter text-xs text-white font-bold">
                                                             {user.email} • {user.email} • {user.email}
                                                         </p>
                                                     </div>
@@ -786,16 +786,16 @@ const DashboardCoursePlayer = () => {
                             </div>
 
                             <div className="space-y-2">
-                                <p className="font-jetbrains text-[10px] text-red-500 uppercase tracking-[0.4em] font-black">Security Violation</p>
-                                <h3 className="font-newsreader italic text-3xl md:text-4xl text-normal tracking-tight">Warning Issued.</h3>
-                                <p className="font-jetbrains text-[11px] text-normal/70 uppercase tracking-widest mt-4 leading-relaxed">
+                                <p className="font-inter text-xs text-red-500 font-bold">Security Violation</p>
+                                <h3 className="font-inter text-2xl md:text-3xl font-extrabold text-[#0B315B] tracking-tight">Warning Issued.</h3>
+                                <p className="font-inter text-xs text-slate-600 mt-3 leading-relaxed">
                                     {securityWarning}
                                 </p>
                             </div>
 
                             <button 
                                 onClick={() => setSecurityWarning('')}
-                                className="mt-4 w-full bg-red-500/20 text-red-500 py-5 font-jetbrains text-xs font-black uppercase tracking-[0.4em] hover:bg-red-500/30 transition-all duration-300 border border-red-500/30"
+                                className="mt-4 w-full bg-red-500/20 text-red-600 py-4 rounded-xl font-inter text-xs font-bold hover:bg-red-500/30 transition-all duration-300 border border-red-500/30"
                             >
                                 Acknowledge
                             </button>
